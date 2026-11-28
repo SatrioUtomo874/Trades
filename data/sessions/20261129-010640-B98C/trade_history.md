@@ -732,3 +732,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:10:40.079324+00:00 | Reason: SIZE_REJECTED
+## BASUSDT SHORT — CANCELED
+- Trade ID: `BASUSDT-20261129-061531-6D16FD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:16:09.974866+00:00 | Reason: SIZE_REJECTED
+## AZTECUSDT SHORT — CANCELED
+- Trade ID: `AZTECUSDT-20261129-061528-EC731D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:16:11.708381+00:00 | Reason: SIZE_REJECTED
