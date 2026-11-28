@@ -840,3 +840,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:34:22.848696+00:00 | Reason: SIZE_REJECTED
+## BEATUSDT SHORT — CANCELED
+- Trade ID: `BEATUSDT-20261129-063038-481406`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:36:02.415650+00:00 | Reason: SIZE_REJECTED
