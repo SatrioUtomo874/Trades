@@ -366,3 +366,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:55:30.993667+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOWNSUSDT SHORT — CANCELED
+- Trade ID: `TOWNSUSDT-20261129-034634-5AB5AC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:58:31.298581+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PLUMEUSDT SHORT — CANCELED
+- Trade ID: `PLUMEUSDT-20261129-034620-312789`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:58:35.292485+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
