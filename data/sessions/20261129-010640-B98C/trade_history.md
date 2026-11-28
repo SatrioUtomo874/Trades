@@ -354,3 +354,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:54:49.107490+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PROVEUSDT SHORT — CANCELED
+- Trade ID: `PROVEUSDT-20261129-034627-B9E80A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:55:11.392554+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
