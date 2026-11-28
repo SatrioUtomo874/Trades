@@ -48,3 +48,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:22:24.506822+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KSMUSDT SHORT — EXPIRED
+- Trade ID: `KSMUSDT-20261129-020033-451EFF`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:30:00.121181+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CELRUSDT SHORT — EXPIRED
+- Trade ID: `CELRUSDT-20261129-020023-AA74BA`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:30:00.170972+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
