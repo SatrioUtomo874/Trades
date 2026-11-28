@@ -612,3 +612,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:56:29.729475+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RECALLUSDT SHORT — CANCELED
+- Trade ID: `RECALLUSDT-20261129-044537-94470B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:56:36.904834+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
