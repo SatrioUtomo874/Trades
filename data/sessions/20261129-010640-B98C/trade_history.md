@@ -660,3 +660,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T22:11:22.543208+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BANKUSDT SHORT — EXPIRED
+- Trade ID: `BANKUSDT-20261129-044512-E5A1DF`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T22:15:00.119521+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XNYUSDT SHORT — EXPIRED
+- Trade ID: `XNYUSDT-20261129-044540-5384FD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T22:15:00.435449+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JCTUSDT SHORT — EXPIRED
+- Trade ID: `JCTUSDT-20261129-044527-DF463F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T22:15:00.748032+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
