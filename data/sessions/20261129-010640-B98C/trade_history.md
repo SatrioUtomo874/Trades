@@ -288,3 +288,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:12:47.522747+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## JCTUSDT SHORT — EXPIRED
+- Trade ID: `JCTUSDT-20261129-024548-5DCB38`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:15:00.127527+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
