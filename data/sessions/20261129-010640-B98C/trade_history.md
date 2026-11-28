@@ -444,3 +444,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:06:17.292492+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## JTOUSDT SHORT — CANCELED
+- Trade ID: `JTOUSDT-20261129-034613-571897`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:08:08.658656+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
