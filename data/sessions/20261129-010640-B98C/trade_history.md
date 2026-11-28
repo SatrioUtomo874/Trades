@@ -258,3 +258,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:50:26.405346+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZKUSDT SHORT — CANCELED
+- Trade ID: `ZKUSDT-20261129-023109-BE70E8`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:51:07.652942+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
