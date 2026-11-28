@@ -90,3 +90,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:32:39.287441+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ORDIUSDT SHORT — CANCELED
+- Trade ID: `ORDIUSDT-20261129-023055-6B71F2`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:32:58.194538+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## OPGUSDT LONG — CANCELED
+- Trade ID: `OPGUSDT-20261129-023054-45C7F5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:33:00.504955+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SUSHIUSDT SHORT — CANCELED
+- Trade ID: `SUSHIUSDT-20261129-023103-467F66`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:33:02.496442+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
