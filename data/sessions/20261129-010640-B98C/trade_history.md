@@ -72,3 +72,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:31:06.748299+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DYDXUSDT SHORT — CANCELED
+- Trade ID: `DYDXUSDT-20261129-023037-CA2481`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:32:15.760526+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
