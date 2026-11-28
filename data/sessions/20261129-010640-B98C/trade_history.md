@@ -888,3 +888,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:45:01.051972+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ONUSDT SHORT — CANCELED
+- Trade ID: `ONUSDT-20261129-064541-00F002`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:46:24.003778+00:00 | Reason: SIZE_REJECTED
