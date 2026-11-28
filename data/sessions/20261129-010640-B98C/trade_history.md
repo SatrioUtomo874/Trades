@@ -606,3 +606,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:54:19.141745+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HUSDT SHORT — CANCELED
+- Trade ID: `HUSDT-20261129-044525-704EED`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:56:29.729475+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
