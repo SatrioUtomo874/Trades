@@ -528,3 +528,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:18:08.325829+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XLMUSDT SHORT — CANCELED
+- Trade ID: `XLMUSDT-20261129-043045-82C6B3`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:31:26.996631+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
