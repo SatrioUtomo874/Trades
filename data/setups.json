@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-28T23:05:03.064378+00:00",
+  "updated_at": "2026-11-28T23:06:30.102706+00:00",
   "active_trades": [
     {
       "trade_id": "SUNUSDT-20261129-033034-BEE20B",
@@ -78,12 +78,12 @@
       "pnl_usdt": null,
       "initial_risk": "0.000035937447347555",
       "realized_r": null,
-      "quantity": "627",
-      "margin_usdt": "0.8994315",
+      "quantity": "272",
+      "margin_usdt": "0.390184",
       "leverage": 10,
       "min_margin_mode": false,
       "target_notional": "9",
-      "actual_notional": "8.994315",
+      "actual_notional": "3.90184",
       "real_enabled": true,
       "real_state": "REAL_FILLED",
       "position_side": "BOTH",
@@ -91,7 +91,7 @@
       "entry_client_order_id": "VT7fb152bac466fc20c0b488d6177b",
       "real_error": null,
       "real_submit_ambiguous": false,
-      "entry_executed_qty": "627",
+      "entry_executed_qty": "272",
       "entry_order_status": "FILLED",
       "entry_order_terminal": true,
       "pending_cancel_reason": null,
