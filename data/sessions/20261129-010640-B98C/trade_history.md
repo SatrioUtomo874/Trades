@@ -774,3 +774,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:30:59.794905+00:00 | Reason: SIZE_REJECTED
+## RSRUSDT SHORT — CANCELED
+- Trade ID: `RSRUSDT-20261129-063115-F7BB2C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:31:18.679059+00:00 | Reason: SIZE_REJECTED
