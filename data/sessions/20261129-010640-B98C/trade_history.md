@@ -360,3 +360,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:55:11.392554+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## WETUSDT SHORT — CANCELED
+- Trade ID: `WETUSDT-20261129-034640-3FCDF7`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:55:30.993667+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
