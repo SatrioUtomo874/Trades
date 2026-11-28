@@ -378,3 +378,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:58:35.292485+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZECUSDT SHORT — EXPIRED
+- Trade ID: `ZECUSDT-20261129-033037-383B06`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:00:00.122998+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## NEOUSDT SHORT — EXPIRED
+- Trade ID: `NEOUSDT-20261129-033028-B364B4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:00:00.424029+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AGTUSDT SHORT — EXPIRED
+- Trade ID: `AGTUSDT-20261129-033012-B9C76A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:00:00.731763+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ASTERUSDT SHORT — EXPIRED
+- Trade ID: `ASTERUSDT-20261129-033018-016971`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:00:01.033223+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
