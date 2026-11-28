@@ -4,7 +4,7 @@
 H4 trend filter: strict three-price order: LONG EMA100 < ST10x3 < Close;
 SHORT Close < ST10x3 < EMA100. Any other order is consolidation.
 M15 entry gate: LONG needs last closed close and entry price (bubble close) > EMA100; SHORT needs both < EMA100.
-M15 signal: Pine-compatible Volumatic LEN100 visual marker (plotshape offset=-1).
+M15 signal: Pine-compatible Volumatic visual marker (LEN default 9) (plotshape offset=-1).
 Entry target: close of the candle carrying that visual marker; a live retest
 triggers MARKET execution within a four-candle M15 lifetime.
 Protection: initial M15 SuperTrend ATR14 Factor2.5, fixed 2R TP, and a
@@ -21,8 +21,8 @@ import numpy as np
 
 STRATEGY_NAME = "VOLUMATIC_TREND"
 STRATEGY_VERSION = "4.0.0"
-DEFAULT_TREND_LENGTH = 100
-TREND_LENGTH = DEFAULT_TREND_LENGTH  # locked Volumatic LEN100
+DEFAULT_TREND_LENGTH = 9  # Pine default is 40; bot default 9, runtime override via /len
+TREND_LENGTH = DEFAULT_TREND_LENGTH
 MIN_TREND_LENGTH = 1
 MAX_TREND_LENGTH = (2 ** 63) - 1
 ATR_LENGTH = 200
@@ -1884,7 +1884,7 @@ def detect_distance_filter_signal(
     *,
     symbol: str,
     btc_h4_closed: Any | None,
-    trend_length: int = 100,
+    trend_length: int = DEFAULT_TREND_LENGTH,
     supertrend_atr_length: int = 14,
     supertrend_factor: float = 2.5,
     rr_min: float = 3.0,
@@ -2292,7 +2292,7 @@ def detect_new_strategy_signal(
     h4_closed: Any,
     *,
     symbol: str,
-    trend_length: int = 100,
+    trend_length: int = DEFAULT_TREND_LENGTH,
     btc_h4_closed: Any | None = None,
     btc_filter_enabled: bool = True,
 ) -> dict[str, Any] | None:
