@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T18:53:38.829870+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PLUMEUSDT SHORT — CANCELED
+- Trade ID: `PLUMEUSDT-20261129-021611-6E6195`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:16:31.177248+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
