@@ -1,0 +1,1 @@
+{"event_id":"44349f39f4ed44e0b311dbe82d36573e","event":"POSITION_CLOSED","timestamp":"2026-11-28T15:32:24.044311+00:00","timestamp_wib":"28-11-2026 22:32 WIB","strategy":"VOLUMATIC_TREND","trade_id":"AKEUSDT-20261128-223128-79E2F5","pair":"AKEUSDT","direction":"SHORT","timeframe":"M15","reason":"EXCHANGE_POSITION_FLAT_WS","exit_price":"0.001085"}
