@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-28T12:10:00.251751+00:00",
+  "updated_at": "2026-11-28T12:15:01.531333+00:00",
   "active_trades": [
     {
       "trade_id": "AKEUSDT-20261128-163017-6C8B0D",
@@ -107,7 +107,7 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": true,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1795867200000,
+      "trailing_last_close_ms": 1795868100000,
       "trailing_last_st": "0.001185843506989928",
       "trailing_last_reason": "UNCHANGED_AFTER_TICKSIZE_ROUNDING",
       "trailing_pending_algo_client_id": null,
