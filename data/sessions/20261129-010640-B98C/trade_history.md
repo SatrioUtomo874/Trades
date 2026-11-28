@@ -348,3 +348,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:52:33.234653+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HMSTRUSDT SHORT — CANCELED
+- Trade ID: `HMSTRUSDT-20261129-034607-666C2C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:54:49.107490+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
