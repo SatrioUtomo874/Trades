@@ -24,3 +24,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T18:39:24.283255+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## IOUSDT SHORT — CANCELED
+- Trade ID: `IOUSDT-20261129-011536-30F995`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T18:43:15.288258+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
