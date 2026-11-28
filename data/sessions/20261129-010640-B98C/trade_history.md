@@ -846,3 +846,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:36:02.415650+00:00 | Reason: SIZE_REJECTED
+## WLFIUSDT SHORT — CANCELED
+- Trade ID: `WLFIUSDT-20261129-063122-09A59B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:36:32.857883+00:00 | Reason: SIZE_REJECTED
