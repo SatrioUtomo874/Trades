@@ -324,3 +324,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:45:00.745754+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## INUSDT SHORT — CANCELED
+- Trade ID: `INUSDT-20261129-034610-97187B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:47:45.752185+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
