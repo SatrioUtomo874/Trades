@@ -654,3 +654,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T22:09:53.027313+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BEATUSDT SHORT — CANCELED
+- Trade ID: `BEATUSDT-20261129-044513-A8BDA4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T22:11:22.543208+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
