@@ -450,3 +450,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:08:08.658656+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## POWERUSDT SHORT — CANCELED
+- Trade ID: `POWERUSDT-20261129-034625-42C0B9`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:10:55.908231+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
