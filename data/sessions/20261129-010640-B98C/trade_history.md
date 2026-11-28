@@ -432,3 +432,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:03:30.647663+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## COAIUSDT SHORT — CANCELED
+- Trade ID: `COAIUSDT-20261129-034547-EA760E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:04:58.363448+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
