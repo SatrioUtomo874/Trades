@@ -810,3 +810,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:31:35.167868+00:00 | Reason: SIZE_REJECTED
+## 1INCHUSDT SHORT — CANCELED
+- Trade ID: `1INCHUSDT-20261129-063011-982B2D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:31:59.773357+00:00 | Reason: SIZE_REJECTED
