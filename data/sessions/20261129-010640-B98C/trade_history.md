@@ -594,3 +594,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:49:48.186535+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BIOUSDT SHORT — CANCELED
+- Trade ID: `BIOUSDT-20261129-043013-C33FDA`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:51:21.631015+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
