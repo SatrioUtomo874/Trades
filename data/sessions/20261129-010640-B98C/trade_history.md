@@ -684,3 +684,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T22:28:51.580434+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## GMXUSDT LONG — EXPIRED
+- Trade ID: `GMXUSDT-20261129-050027-0F726D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T22:30:00.136673+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
