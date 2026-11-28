@@ -858,3 +858,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:38:02.792565+00:00 | Reason: SIZE_REJECTED
+## CKBUSDT SHORT — EXPIRED
+- Trade ID: `CKBUSDT-20261129-061539-D7F1E2`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:45:00.124293+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CUSDT SHORT — EXPIRED
+- Trade ID: `CUSDT-20261129-061543-5FB19F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:45:00.477494+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARIAUSDT LONG — EXPIRED
+- Trade ID: `ARIAUSDT-20261129-061518-B9316A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:45:00.722067+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IRYSUSDT SHORT — EXPIRED
+- Trade ID: `IRYSUSDT-20261129-061552-DE12DB`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:45:00.822359+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## REUSDT SHORT — EXPIRED
+- Trade ID: `REUSDT-20261129-061603-E71FB2`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:45:01.051972+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
