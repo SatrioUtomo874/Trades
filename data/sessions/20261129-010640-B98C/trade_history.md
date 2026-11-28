@@ -408,3 +408,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:00:09.863602+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CETUSUSDT SHORT — CANCELED
+- Trade ID: `CETUSUSDT-20261129-040021-AFD322`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:00:21.956717+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
