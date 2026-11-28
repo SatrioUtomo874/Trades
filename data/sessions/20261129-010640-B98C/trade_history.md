@@ -552,3 +552,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:35:18.147658+00:00 | Reason: SIZE_REJECTED
+## LUMIAUSDT SHORT — EXPIRED
+- Trade ID: `LUMIAUSDT-20261129-041545-9FB23E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:45:00.124775+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CGPTUSDT SHORT — EXPIRED
+- Trade ID: `CGPTUSDT-20261129-041528-88BD49`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:45:00.428053+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## NILUSDT SHORT — EXPIRED
+- Trade ID: `NILUSDT-20261129-041547-EC31FA`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:45:00.546552+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PROVEUSDT SHORT — EXPIRED
+- Trade ID: `PROVEUSDT-20261129-041553-5AED98`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:45:00.736682+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
