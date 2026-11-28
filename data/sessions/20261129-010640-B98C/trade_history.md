@@ -456,3 +456,69 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:10:55.908231+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AVAXUSDT SHORT — EXPIRED
+- Trade ID: `AVAXUSDT-20261129-034533-962D45`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:00.121098+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIAUSDT SHORT — EXPIRED
+- Trade ID: `AIAUSDT-20261129-034521-A6EF27`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:00.324607+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DYDXUSDT SHORT — EXPIRED
+- Trade ID: `DYDXUSDT-20261129-034553-4AD878`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:00.425662+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARPAUSDT SHORT — EXPIRED
+- Trade ID: `ARPAUSDT-20261129-034530-1C9A9D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:00.630554+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ORDIUSDT SHORT — EXPIRED
+- Trade ID: `ORDIUSDT-20261129-034618-833875`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:00.730692+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BERAUSDT SHORT — EXPIRED
+- Trade ID: `BERAUSDT-20261129-034538-BF19EB`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:00.932895+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EIGENUSDT SHORT — EXPIRED
+- Trade ID: `EIGENUSDT-20261129-034556-D349A2`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:01.040846+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DRIFTUSDT SHORT — EXPIRED
+- Trade ID: `DRIFTUSDT-20261129-034550-457B93`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:01.095949+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RIVERUSDT SHORT — EXPIRED
+- Trade ID: `RIVERUSDT-20261129-034630-CF178D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:01.235179+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SYRUPUSDT SHORT — EXPIRED
+- Trade ID: `SYRUPUSDT-20261129-034632-7998F9`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:01.346264+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TURTLEUSDT SHORT — EXPIRED
+- Trade ID: `TURTLEUSDT-20261129-034637-8156BE`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:15:01.402824+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
