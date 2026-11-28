@@ -894,3 +894,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:46:24.003778+00:00 | Reason: SIZE_REJECTED
+## GMXUSDT LONG — CANCELED
+- Trade ID: `GMXUSDT-20261129-064529-56BE60`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:50:47.149634+00:00 | Reason: SIZE_REJECTED
