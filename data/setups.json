@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-28T20:50:01.109820+00:00",
+  "updated_at": "2026-11-28T20:50:03.060944+00:00",
   "active_trades": [
     {
       "trade_id": "ENSUSDT-20261129-023042-E1917F",
