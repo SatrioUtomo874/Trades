@@ -582,3 +582,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:45:19.494980+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HUMAUSDT SHORT — CANCELED
+- Trade ID: `HUMAUSDT-20261129-044524-3D89FC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:48:20.819472+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
