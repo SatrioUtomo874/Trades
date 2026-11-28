@@ -30,3 +30,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T18:43:15.288258+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BEAMXUSDT SHORT — CANCELED
+- Trade ID: `BEAMXUSDT-20261129-014526-1A77FC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T18:53:38.829870+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
