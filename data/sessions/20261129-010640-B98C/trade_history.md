@@ -252,3 +252,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:48:42.562628+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## REUSDT SHORT — CANCELED
+- Trade ID: `REUSDT-20261129-024557-9DBD8E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:50:26.405346+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
