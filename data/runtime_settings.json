@@ -209,12 +209,18 @@
     "M15:FLOWUSDT": 1795887900000,
     "M15:FLUIDUSDT": 1795887900000,
     "M15:FLUXUSDT": 1795887900000,
-    "M15:FOGOUSDT": 1795887900000
+    "M15:FOGOUSDT": 1795887900000,
+    "M15:FOLKSUSDT": 1795887900000,
+    "M15:FORMUSDT": 1795887900000,
+    "M15:FRAXUSDT": 1795887900000,
+    "M15:FUSDT": 1795887900000,
+    "M15:GALAUSDT": 1795887900000,
+    "M15:GASUSDT": 1795887900000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 194,
+  "scan_resume_cursor": 200,
   "scan_resume_boundary_ms": 1795888800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-11-28T18:10:29.003518+00:00"
+  "updated_at": "2026-11-28T18:10:35.936874+00:00"
 }
