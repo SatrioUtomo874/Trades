@@ -108,3 +108,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:33:02.496442+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOWNSUSDT SHORT — CANCELED
+- Trade ID: `TOWNSUSDT-20261129-023105-00A858`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:33:22.198408+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
