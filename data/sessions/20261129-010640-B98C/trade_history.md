@@ -18,3 +18,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T18:33:35.715575+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HOMEUSDT SHORT — CANCELED
+- Trade ID: `HOMEUSDT-20261129-011532-A53E72`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T18:39:24.283255+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
