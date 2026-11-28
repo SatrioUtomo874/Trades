@@ -762,3 +762,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:30:00.123335+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## APRUSDT SHORT — CANCELED
+- Trade ID: `APRUSDT-20261129-063025-5E20B4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T23:30:46.819881+00:00 | Reason: SIZE_REJECTED
