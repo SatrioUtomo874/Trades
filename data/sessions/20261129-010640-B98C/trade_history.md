@@ -66,3 +66,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T19:30:21.997716+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CUSDT SHORT — CANCELED
+- Trade ID: `CUSDT-20261129-021548-CC82C1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T19:31:06.748299+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
