@@ -522,3 +522,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:15:01.402824+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DEXEUSDT SHORT — CANCELED
+- Trade ID: `DEXEUSDT-20261129-041534-1FD8C5`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:18:08.325829+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
