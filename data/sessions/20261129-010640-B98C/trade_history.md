@@ -426,3 +426,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T21:02:52.685965+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1000RATSUSDT SHORT — CANCELED
+- Trade ID: `1000RATSUSDT-20261129-034513-F0FE61`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T21:03:30.647663+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
