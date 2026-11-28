@@ -336,3 +336,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T20:49:01.012271+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HIVEUSDT SHORT — CANCELED
+- Trade ID: `HIVEUSDT-20261129-034605-942210`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:52:31.113236+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZBTUSDT SHORT — CANCELED
+- Trade ID: `ZBTUSDT-20261129-034642-6BC12B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-28T20:52:33.234653+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
