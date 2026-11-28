@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-28T18:17:33.191594+00:00",
+  "updated_at": "2026-11-28T18:17:48.990854+00:00",
   "active_trades": [
     {
       "trade_id": "1000PEPEUSDT-20261129-010730-8B1111",
@@ -147,13 +147,13 @@
       "supertrend_atr_length": 14,
       "supertrend_factor": 2.5,
       "sl_algo_id": 4000002220253715,
-      "tp_algo_id": null,
+      "tp_algo_id": 4000002220253763,
       "retired_sl_algo_orders": [],
       "sl_client_algo_id": "VTSLSDT-20261129-010806-C566F6",
       "tp_client_algo_id": "VTTPSDT-20261129-010806-C566F6",
       "sl_algo_status": "NEW",
-      "tp_algo_status": "NOT_PLACED",
-      "protection_state": "WAITING_FOR_EXCHANGE",
+      "tp_algo_status": "NEW",
+      "protection_state": "ACTIVE",
       "protection_error": null,
       "protection_warning_sent": false,
       "protection_exit_reason": null,
