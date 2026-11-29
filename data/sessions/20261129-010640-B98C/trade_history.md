@@ -1572,3 +1572,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T07:00:19.245655+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ELSAUSDT LONG — CANCELED
+- Trade ID: `ELSAUSDT-20261129-134544-A5517C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:00:39.216686+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
