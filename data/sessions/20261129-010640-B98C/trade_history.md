@@ -1620,3 +1620,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T07:15:01.011291+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000PEPEUSDT SHORT — CANCELED
+- Trade ID: `1000PEPEUSDT-20261129-140018-9F17AE`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:15:32.523144+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
