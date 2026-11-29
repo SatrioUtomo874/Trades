@@ -1494,3 +1494,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:39:56.788808+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SIGNUSDT SHORT — CANCELED
+- Trade ID: `SIGNUSDT-20261129-131617-5ED618`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:43:34.147432+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
