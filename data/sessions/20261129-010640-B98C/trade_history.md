@@ -990,3 +990,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T03:48:07.847623+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LUNA2USDT SHORT — CANCELED
+- Trade ID: `LUNA2USDT-20261129-104616-EA8F5F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T03:50:24.800699+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
