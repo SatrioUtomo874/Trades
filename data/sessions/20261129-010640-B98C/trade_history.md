@@ -936,3 +936,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T01:00:00.124685+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BATUSDT SHORT — CANCELED
+- Trade ID: `BATUSDT-20261129-080015-69DB1E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T01:02:34.796416+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
