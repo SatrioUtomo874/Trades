@@ -4,7 +4,7 @@
   "trend_length": 9,
   "len_override": null,
   "ema_filter_length": null,
-  "btc_filter_enabled": true,
+  "btc_filter_enabled": false,
   "forced_close_enabled": false,
   "h1_enabled": false,
   "supertrend_atr_length": 10,
@@ -22,5 +22,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-11-29T15:23:26.241521+00:00"
+  "updated_at": "2026-11-29T15:23:28.743601+00:00"
 }
