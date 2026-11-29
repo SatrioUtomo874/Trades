@@ -1320,3 +1320,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:53:43.475913+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SKLUSDT SHORT — CANCELED
+- Trade ID: `SKLUSDT-20261129-123055-E6942E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:54:11.448528+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MAVUSDT SHORT — CANCELED
+- Trade ID: `MAVUSDT-20261129-124546-C0598F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:54:12.316242+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ALLUSDT SHORT — CANCELED
+- Trade ID: `ALLUSDT-20261129-123017-E7E320`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:54:16.094255+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LUNA2USDT SHORT — CANCELED
+- Trade ID: `LUNA2USDT-20261129-123040-6B93E8`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:54:18.210157+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
