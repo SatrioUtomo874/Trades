@@ -1410,3 +1410,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:15:00.514820+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## APEUSDT SHORT — CANCELED
+- Trade ID: `APEUSDT-20261129-131526-0CFC12`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:17:17.610779+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
