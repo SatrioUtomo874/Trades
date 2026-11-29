@@ -1848,3 +1848,39 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T08:30:31.825630+00:00 | Reason: BINANCE_MARKET_REJECTED
+## AEROUSDT SHORT — EXPIRED
+- Trade ID: `AEROUSDT-20261129-151515-899954`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:45:00.004738+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RIVERUSDT SHORT — EXPIRED
+- Trade ID: `RIVERUSDT-20261129-151607-461D23`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:45:00.167275+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CCUSDT SHORT — EXPIRED
+- Trade ID: `CCUSDT-20261129-151543-45F160`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:45:00.324883+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IRYSUSDT SHORT — EXPIRED
+- Trade ID: `IRYSUSDT-20261129-151555-860791`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:45:00.453010+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — EXPIRED
+- Trade ID: `USUSDT-20261129-151629-95AAA5`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:45:00.582757+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PRLUSDT SHORT — EXPIRED
+- Trade ID: `PRLUSDT-20261129-151604-137A53`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:45:00.702568+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
