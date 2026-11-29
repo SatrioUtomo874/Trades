@@ -1242,3 +1242,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:51:02.195243+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1INCHUSDT SHORT — EXPIRED
+- Trade ID: `1INCHUSDT-20261129-113011-9A4AA0`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:00:00.230325+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
