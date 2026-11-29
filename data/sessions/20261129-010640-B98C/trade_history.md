@@ -1170,3 +1170,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:28:15.735323+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ATOMUSDT SHORT — EXPIRED
+- Trade ID: `ATOMUSDT-20261129-110107-0AEA7E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.033701+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EGLDUSDT SHORT — EXPIRED
+- Trade ID: `EGLDUSDT-20261129-110244-ABD510`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.134851+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BANANAS31USDT SHORT — EXPIRED
+- Trade ID: `BANANAS31USDT-20261129-110121-4A670C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.370551+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KSMUSDT SHORT — EXPIRED
+- Trade ID: `KSMUSDT-20261129-110419-E62F82`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.488361+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ILVUSDT SHORT — EXPIRED
+- Trade ID: `ILVUSDT-20261129-110347-B63054`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.718290+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUNUSDT SHORT — EXPIRED
+- Trade ID: `SUNUSDT-20261129-110652-50126D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.835261+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KMNOUSDT SHORT — EXPIRED
+- Trade ID: `KMNOUSDT-20261129-110414-C5C8A6`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:00.940488+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MEUSDT SHORT — EXPIRED
+- Trade ID: `MEUSDT-20261129-110453-73479E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:30:01.059417+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
