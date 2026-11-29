@@ -1224,3 +1224,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:34:20.188470+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MANAUSDT SHORT — EXPIRED
+- Trade ID: `MANAUSDT-20261129-111551-84B4B5`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:45:00.118944+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — EXPIRED
+- Trade ID: `USUSDT-20261129-111606-192A3F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:45:00.488525+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
