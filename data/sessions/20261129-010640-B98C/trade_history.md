@@ -1488,3 +1488,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:39:17.788303+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RLCUSDT SHORT — CANCELED
+- Trade ID: `RLCUSDT-20261129-131612-5F0FDD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:39:56.788808+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
