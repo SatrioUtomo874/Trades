@@ -7942,32 +7942,19 @@ class TradingEngine:
             touch_armed = False
             touch_now = False
             if live is not None:
+                # Price already at/through the target on the FAVOURABLE side
+                # (LONG: at or below it, SHORT: at or above it) -> the retest is
+                # satisfied, enter MARKET immediately at the better price.
                 if direction == "LONG":
                     if live > entry:
                         touch_armed = True
-                    elif live == entry:
-                        touch_now = True
                     else:
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_MISSED_BEFORE_ARM", None,
-                            pair=pair, direction=direction,
-                            entry_price=decimal_to_str(entry), live_price=decimal_to_str(live),
-                            reason="Harga sudah berada di bawah level retest LONG saat trace terdeteksi.",
-                        )
-                        return "MISSED"
+                        touch_now = True
                 else:
                     if live < entry:
                         touch_armed = True
-                    elif live == entry:
-                        touch_now = True
                     else:
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_MISSED_BEFORE_ARM", None,
-                            pair=pair, direction=direction,
-                            entry_price=decimal_to_str(entry), live_price=decimal_to_str(live),
-                            reason="Harga sudah berada di atas level retest SHORT saat trace terdeteksi.",
-                        )
-                        return "MISSED"
+                        touch_now = True
 
             trade = Trade(
                 trade_id=generate_trade_id(pair),
@@ -8034,7 +8021,7 @@ class TradingEngine:
                 f"{SIGNAL_TF}: Volumatic LEN{self.trend_length} visual marker\n"
                 f"Bubble candle: {format_wib(bubble_time)}\n"
                 f"TARGET ENTRY: {fmt_price(entry)} (close candle pembentuk bubble)\n"
-                f"Trigger: sentuh level dari sisi yang benar → MARKET segera\n"
+                f"Trigger: harga di level/sisi lebih baik → MARKET segera; sisi lain → tunggu retest\n"
                 f"ST{volumatic.SUPERTREND_ATR_LENGTH}×{volumatic.SUPERTREND_FACTOR:g} {SIGNAL_TF} = {fmt_price(stop)} (acuan arah, bukan SL)\n"
                 f"Tanpa SL/TP · exit saat bubble berlawanan close {SIGNAL_TF}\n"
                 f"Expiry: {format_wib(expires_at)} · 4 candle {SIGNAL_TF} termasuk candle bubble\n"
@@ -11998,17 +11985,8 @@ class TradingEngine:
                             side_of_entry="ABOVE", live_price=decimal_to_str(price),
                         )
                         await self._save_active_state()
-                    elif price == target:
-                        touched = True
                     else:
-                        trade.entry_touch_missed = True
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_MISSED_GAP", trade,
-                            live_price=decimal_to_str(price), entry_price=decimal_to_str(target),
-                            reason="Harga sudah melewati target LONG sebelum sisi pendekatan teramati.",
-                        )
-                        await self._cancel_pending_trade(trade, "SIGNAL_TRACE_PRICE_GAP_MISSED")
-                        continue
+                        touched = True  # price at/below target: better LONG entry
                 else:
                     if price < target:
                         trade.entry_touch_armed = True
@@ -12017,17 +11995,8 @@ class TradingEngine:
                             side_of_entry="BELOW", live_price=decimal_to_str(price),
                         )
                         await self._save_active_state()
-                    elif price == target:
-                        touched = True
                     else:
-                        trade.entry_touch_missed = True
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_MISSED_GAP", trade,
-                            live_price=decimal_to_str(price), entry_price=decimal_to_str(target),
-                            reason="Harga sudah melewati target SHORT sebelum sisi pendekatan teramati.",
-                        )
-                        await self._cancel_pending_trade(trade, "SIGNAL_TRACE_PRICE_GAP_MISSED")
-                        continue
+                        touched = True  # price at/above target: better SHORT entry
             elif trade.direction == "LONG":
                 touched = price <= target
             else:
