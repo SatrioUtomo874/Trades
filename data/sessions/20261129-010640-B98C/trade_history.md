@@ -1632,3 +1632,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T07:22:43.816674+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XVGUSDT SHORT — CANCELED
+- Trade ID: `XVGUSDT-20261129-141556-E2068E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:24:49.633051+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
