@@ -1,0 +1,1 @@
+{"event_id":"0bb16bb0dc254ab6a8359599436363cf","event":"POSITION_CLOSED","timestamp":"2026-11-29T14:51:00.781182+00:00","timestamp_wib":"29-11-2026 21:51 WIB","strategy":"VOLUMATIC_TREND","trade_id":"QUSDT-20261129-215046-544BA7","pair":"QUSDT","direction":"SHORT","timeframe":"H4","reason":"EXCHANGE_POSITION_FLAT_WS","exit_price":"0.02432"}
