@@ -1638,3 +1638,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T07:24:49.633051+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ALTUSDT SHORT — EXPIRED
+- Trade ID: `ALTUSDT-20261129-140124-5E0B23`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:30:00.137719+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## METISUSDT SHORT — EXPIRED
+- Trade ID: `METISUSDT-20261129-140137-54BF30`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:30:00.485495+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CTKUSDT SHORT — EXPIRED
+- Trade ID: `CTKUSDT-20261129-140129-BB7F6E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:30:00.615961+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DIAUSDT SHORT — EXPIRED
+- Trade ID: `DIAUSDT-20261129-140133-5EA580`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:30:00.845831+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
