@@ -162,3 +162,9 @@
 - Entry: 0.00847 | Exit: 0.00847
 - PnL: 0 USDT (0%) | R: None
 - Closed: 2026-11-29T13:23:30.049448+00:00 | Reason: EXTERNAL_CLOSE_RECONCILED
+## RIFUSDT SHORT — EXPIRED
+- Trade ID: `RIFUSDT-20261129-201535-86F4F1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T13:45:00.128543+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
