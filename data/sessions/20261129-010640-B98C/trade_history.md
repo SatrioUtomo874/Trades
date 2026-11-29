@@ -1524,3 +1524,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:45:38.289456+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ETCUSDT SHORT — CANCELED
+- Trade ID: `ETCUSDT-20261129-134546-9C6CB0`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:46:49.649675+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AAVEUSDT SHORT — CANCELED
+- Trade ID: `AAVEUSDT-20261129-134520-93916A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:46:50.516889+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TWTUSDT SHORT — CANCELED
+- Trade ID: `TWTUSDT-20261129-134604-849536`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:46:51.381955+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
