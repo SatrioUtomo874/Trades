@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
 """VOLUMATIC TREND v4.0.0.
 
-H4 trend filter: strict three-price order: LONG EMA100 < ST10x3 < Close;
+D1 trend filter: strict three-price order: LONG EMA100 < ST10x3 < Close;
 SHORT Close < ST10x3 < EMA100. Any other order is consolidation.
-M15 entry gate: LONG needs last closed close and entry price (bubble close) > EMA100; SHORT needs both < EMA100.
-M15 signal: Pine-compatible Volumatic visual marker (LEN default 9) (plotshape offset=-1).
+H4 signal: Pine-compatible Volumatic visual marker (LEN default 9) (plotshape offset=-1).
 Entry target: close of the candle carrying that visual marker; a live retest
-triggers MARKET execution within a four-candle M15 lifetime.
-Protection: initial M15 SuperTrend ATR14 Factor2.5, fixed 2R TP, and a
-one-way trailing stop updated after each confirmed M15 close.
+triggers MARKET execution within a four-candle H4 lifetime.
+No SL and no TP: the position is closed when the opposite bubble is confirmed
+on a closed H4 candle. H4 SuperTrend 10x3 is only a side-of-entry validity check.
 
 Original indicator attribution/license notice: © ChartPrime, MPL-2.0.
 """
@@ -33,17 +32,17 @@ MAX_EMA_FILTER_LENGTH = (2 ** 63) - 1
 DEFAULT_EMA_FILTER_LENGTH = None
 TIMEFRAME_MS = {"M15": 900_000, "H4": 14_400_000, "D1": 86_400_000}
 TIMEFRAME_INTERVALS = {"M15": "15m", "H4": "4h", "D1": "1d"}
-SUPPORTED_TIMEFRAMES = ("M15",)
+SUPPORTED_TIMEFRAMES = ("H4",)
 EMA_TIMEFRAME = "H4"
-SIGNAL_TIMEFRAME = "M15"
-SUPERTREND_ATR_LENGTH = 14
-SUPERTREND_FACTOR = 2.5
+SIGNAL_TIMEFRAME = "H4"
+TREND_TIMEFRAME = "D1"
+SIGNAL_MODE = "H4_BUBBLE_CLOSE_RETEST"
+USE_SL_TP = False
+SUPERTREND_ATR_LENGTH = 10
+SUPERTREND_FACTOR = 3.0
 H4_SUPERTREND_ATR_LENGTH = 10
 H4_SUPERTREND_FACTOR = 3.0
 H4_EMA_LENGTH = 100
-H1_EMA_FAST = 9  # H1 alt entry gate + forced close: LONG EMA9 > EMA21, SHORT EMA9 < EMA21
-H1_EMA_SLOW = 21
-ENTRY_EMA_LENGTH = 100  # M15 entry gate: LONG close > EMA100, SHORT close < EMA100
 ENTRY_RR = 2.0
 SIGNAL_TRACE_CANDLES = 4
 MIN_SUPERTREND_ATR_LENGTH = 1
@@ -2241,7 +2240,7 @@ def _h4_trend_snapshot(
         ts, _o, high, low, close, _v = _extract_columns(candles)
     except (TypeError, ValueError, IndexError):
         return None
-    h4_ms = int(TIMEFRAME_MS["H4"])
+    h4_ms = int(TIMEFRAME_MS[TREND_TIMEFRAME])
     expected_open_ms = (int(confirmation_close_ms) // h4_ms) * h4_ms - h4_ms
     h4_index = int(np.searchsorted(ts, expected_open_ms, side="right") - 1)
     if (
@@ -2270,21 +2269,6 @@ def _h4_trend_snapshot(
         "supertrend": st_value,
         "ema100": ema_value,
     }
-
-
-def h1_ema_gate(direction: str, h1_closed: Any) -> tuple[bool, float, float]:
-    """Closed H1 EMA9 vs EMA21 of the alt: LONG needs fast > slow, SHORT fast < slow. Returns (ok, fast, slow)."""
-    try:
-        close = np.asarray(_extract_columns(h1_closed)[4], dtype=np.float64)
-    except Exception:
-        return False, float("nan"), float("nan")
-    if len(close) < H1_EMA_SLOW + 30:
-        return False, float("nan"), float("nan")
-    fast = float(calculate_ema_tv(close, H1_EMA_FAST)[-1])
-    slow = float(calculate_ema_tv(close, H1_EMA_SLOW)[-1])
-    if not (np.isfinite(fast) and np.isfinite(slow) and fast > 0 and slow > 0):
-        return False, fast, slow
-    return (fast > slow if str(direction).upper() == "LONG" else fast < slow), fast, slow
 
 
 def detect_new_strategy_signal(
@@ -2341,27 +2325,12 @@ def detect_new_strategy_signal(
     direction = "LONG" if signal_code > 0 else "SHORT"
     bubble_open_ms = int(closed_ts[bubble_index])
     confirmation_open_ms = int(closed_ts[signal_index])
-    interval_ms = int(TIMEFRAME_MS["M15"])
+    interval_ms = int(TIMEFRAME_MS[SIGNAL_TIMEFRAME])
     if confirmation_open_ms != bubble_open_ms + interval_ms:
         return None
 
-    # M15 entry gate: last closed candle must sit on the signal side of EMA100.
-    m15_ema = calculate_ema_tv(closed_c, ENTRY_EMA_LENGTH)
-    m15_ema_value = float(m15_ema[-1]) if len(m15_ema) else float("nan")
-    m15_close_value = float(closed_c[-1])
-    m15_entry_value = float(closed_c[bubble_index])  # limit entry = close candle bubble
-    if len(closed_c) < ENTRY_EMA_LENGTH or not all(
-        np.isfinite(x) and x > 0 for x in (m15_ema_value, m15_close_value, m15_entry_value)
-    ):
-        return None
-    if direction == "LONG":
-        if not (m15_close_value > m15_ema_value and m15_entry_value > m15_ema_value):
-            return None
-    elif not (m15_close_value < m15_ema_value and m15_entry_value < m15_ema_value):
-        return None
-
-    # Altcoin H4 reference must itself have closed by the time the confirming
-    # M15 candle closed. Never use a forming H4 candle or future H4 values.
+    # Altcoin D1 reference must itself have closed by the time the confirming
+    # H4 candle closed. Never use a forming H4 candle or future H4 values.
     confirmation_close_ms = confirmation_open_ms + interval_ms
     alt_trend_state = _h4_trend_snapshot(
         {"t": h4_ts, "o": h4_o, "h": h4_h, "l": h4_l, "c": h4_c, "v": h4_v},
@@ -2415,13 +2384,13 @@ def detect_new_strategy_signal(
     return {
         "strategy": STRATEGY_NAME,
         "strategy_version": STRATEGY_VERSION,
-        "signal_mode": "M15_BUBBLE_CLOSE_RETEST",
+        "signal_mode": SIGNAL_MODE,
         "symbol": str(symbol).upper(),
-        "timeframe": "M15",
+        "timeframe": SIGNAL_TIMEFRAME,
         "direction": direction,
         "signal": "BLUE" if direction == "LONG" else "RED",
         "trend": trend,
-        "trend_timeframe": "H4",
+        "trend_timeframe": TREND_TIMEFRAME,
         "trend_h4_open_time_ms": int(alt_trend_state["open_time_ms"]),
         "trend_h4_close": h4_close,
         "trend_h4_supertrend": h4_st_value,
@@ -2429,9 +2398,6 @@ def detect_new_strategy_signal(
         "trend_h4_supertrend_atr": H4_SUPERTREND_ATR_LENGTH,
         "trend_h4_supertrend_factor": H4_SUPERTREND_FACTOR,
         "trend_h4_ema_length": H4_EMA_LENGTH,
-        "m15_entry_ema_length": ENTRY_EMA_LENGTH,
-        "m15_entry_ema_value": m15_ema_value,
-        "m15_entry_close": m15_close_value,
         "btc_filter_enabled": bool(btc_filter_enabled),
         "btc_trend": (str(btc_trend_state["trend"]) if btc_trend_state is not None else "OFF"),
         "btc_h4_open_time_ms": (int(btc_trend_state["open_time_ms"]) if btc_trend_state is not None else None),
@@ -2459,9 +2425,9 @@ def detect_new_strategy_signal(
         "rr_target": ENTRY_RR,
         "rr_min": ENTRY_RR,
         "rr_max": ENTRY_RR,
-        "take_profit": (entry + risk * ENTRY_RR if direction == "LONG" else entry - risk * ENTRY_RR),
-        "take_profit_source": "FIXED_RR_2R",
-        "take_profit_rr": ENTRY_RR,
+        "take_profit": None,
+        "take_profit_source": "NONE",
+        "take_profit_rr": None,
         "trend_length": length,
         "expires_at_ms": expires_ms,
         "signal_index": signal_index,
