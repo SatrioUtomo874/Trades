@@ -12,15 +12,17 @@
   "rr_target": "1",
   "rr_min": "1",
   "rr_max": "1",
-  "max_active_trades": 100,
+  "max_active_trades": 5,
   "margin_usdt": "0.5",
   "leverage": 10,
   "min_margin_enabled": false,
-  "last_processed_candles": {},
+  "last_processed_candles": {
+    "M15:0GUSDT": 1795942800000
+  },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 1,
+  "scan_resume_boundary_ms": 1795943700000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-11-29T09:26:19.822363+00:00"
+  "updated_at": "2026-11-29T09:26:23.576491+00:00"
 }
