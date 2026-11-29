@@ -1026,3 +1026,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:06:38.823127+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TRXUSDT SHORT — CANCELED
+- Trade ID: `TRXUSDT-20261129-110718-D6908B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:07:28.949947+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
