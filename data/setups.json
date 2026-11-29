@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-29T02:40:03.053060+00:00",
+  "updated_at": "2026-11-29T02:45:03.369849+00:00",
   "active_trades": [
     {
       "trade_id": "GENIUSUSDT-20261129-060028-244D31",
@@ -107,7 +107,7 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": true,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1795919400000,
+      "trailing_last_close_ms": 1795920300000,
       "trailing_last_st": "0.25148132497027587",
       "trailing_last_reason": "UNCHANGED_AFTER_TICKSIZE_ROUNDING",
       "trailing_pending_algo_client_id": null,
@@ -226,7 +226,7 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": true,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1795919400000,
+      "trailing_last_close_ms": 1795920300000,
       "trailing_last_st": "0.00011805471138152333",
       "trailing_last_reason": "UNCHANGED_AFTER_TICKSIZE_ROUNDING",
       "trailing_pending_algo_client_id": null,
@@ -345,7 +345,7 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": true,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1795919400000,
+      "trailing_last_close_ms": 1795920300000,
       "trailing_last_st": "0.014365219129869095",
       "trailing_last_reason": "UNCHANGED_AFTER_TICKSIZE_ROUNDING",
       "trailing_pending_algo_client_id": null,
