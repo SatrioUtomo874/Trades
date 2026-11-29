@@ -1452,3 +1452,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:30:38.407869+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## UMAUSDT SHORT — CANCELED
+- Trade ID: `UMAUSDT-20261129-133118-3C9F80`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:31:19.367844+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
