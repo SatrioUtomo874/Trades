@@ -1164,3 +1164,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:24:01.683009+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ATHUSDT SHORT — CANCELED
+- Trade ID: `ATHUSDT-20261129-110103-BDDAA4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:28:15.735323+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
