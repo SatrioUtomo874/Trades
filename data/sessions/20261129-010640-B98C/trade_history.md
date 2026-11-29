@@ -1278,3 +1278,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:15:00.801911+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DIAUSDT SHORT — CANCELED
+- Trade ID: `DIAUSDT-20261129-123033-F3CC96`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:37:18.781461+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
