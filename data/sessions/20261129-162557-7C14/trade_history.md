@@ -36,3 +36,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T10:30:00.122953+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRTUSDT SHORT — EXPIRED
+- Trade ID: `GRTUSDT-20261129-171540-22E92B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T10:45:00.140751+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CTSIUSDT SHORT — EXPIRED
+- Trade ID: `CTSIUSDT-20261129-171534-0AD677`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T10:45:00.431561+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BEATUSDT SHORT — EXPIRED
+- Trade ID: `BEATUSDT-20261129-171524-6FDD21`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T10:45:00.715927+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BIRBUSDT SHORT — EXPIRED
+- Trade ID: `BIRBUSDT-20261129-171525-B3BEBE`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T10:45:00.772254+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
