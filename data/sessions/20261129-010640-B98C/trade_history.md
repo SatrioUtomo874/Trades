@@ -1470,3 +1470,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:37:02.921504+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DEXEUSDT SHORT — CANCELED
+- Trade ID: `DEXEUSDT-20261129-133054-E37325`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:38:49.680915+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
