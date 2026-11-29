@@ -1032,3 +1032,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:07:28.949947+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## JCTUSDT SHORT — CANCELED
+- Trade ID: `JCTUSDT-20261129-110400-43FC24`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:08:34.004020+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HOTUSDT SHORT — CANCELED
+- Trade ID: `HOTUSDT-20261129-110337-FE01B1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:08:37.323695+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
