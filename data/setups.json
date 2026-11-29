@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-29T08:03:36.619837+00:00",
+  "updated_at": "2026-11-29T08:03:40.964258+00:00",
   "active_trades": [
     {
       "trade_id": "GENIUSUSDT-20261129-060028-244D31",
@@ -742,13 +742,13 @@
       "supertrend_atr_length": 14,
       "supertrend_factor": 2.5,
       "sl_algo_id": 4000002221807993,
-      "tp_algo_id": null,
+      "tp_algo_id": 4000002221808132,
       "retired_sl_algo_orders": [],
       "sl_client_algo_id": "VTSLSDT-20261129-150321-102E9D",
       "tp_client_algo_id": "VTTPSDT-20261129-150321-102E9D",
       "sl_algo_status": "NEW",
-      "tp_algo_status": "NOT_PLACED",
-      "protection_state": "WAITING_FOR_EXCHANGE",
+      "tp_algo_status": "NEW",
+      "protection_state": "ACTIVE",
       "protection_error": null,
       "protection_warning_sent": false,
       "protection_exit_reason": null,
