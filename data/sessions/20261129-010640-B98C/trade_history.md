@@ -930,3 +930,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T00:35:01.753773+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BASUSDT SHORT — EXPIRED
+- Trade ID: `BASUSDT-20261129-073022-E9B9A9`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T01:00:00.124685+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
