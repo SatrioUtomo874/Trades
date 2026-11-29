@@ -1464,3 +1464,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:35:43.104181+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## EDGEUSDT SHORT — CANCELED
+- Trade ID: `EDGEUSDT-20261129-131542-A23248`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:37:02.921504+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
