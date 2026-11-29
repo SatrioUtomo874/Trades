@@ -4,14 +4,14 @@
   "trend_length": 9,
   "len_override": null,
   "ema_filter_length": null,
-  "btc_filter_enabled": true,
+  "btc_filter_enabled": false,
   "forced_close_enabled": false,
   "h1_enabled": false,
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
-  "rr_target": "2",
-  "rr_min": "2",
-  "rr_max": "2",
+  "rr_target": "1",
+  "rr_min": "1",
+  "rr_max": "1",
   "max_active_trades": 100,
   "margin_usdt": "0.5",
   "leverage": 10,
@@ -20,7 +20,7 @@
   "last_position_candles": {},
   "signal_retries": {},
   "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_boundary_ms": 1795953600000,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-11-29T14:50:49.907583+00:00"
+  "updated_at": "2026-11-29T14:50:53.626361+00:00"
 }
