@@ -1518,3 +1518,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:45:00.666040+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CETUSUSDT SHORT — CANCELED
+- Trade ID: `CETUSUSDT-20261129-134537-EFD038`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:45:38.289456+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
