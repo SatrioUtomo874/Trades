@@ -266,9 +266,9 @@
     "M15:JCTUSDT": 1795943700000,
     "M15:JELLYJELLYUSDT": 1795943700000,
     "M15:JOEUSDT": 1795943700000,
-    "M15:JSTUSDT": 1795942800000,
-    "M15:JTOUSDT": 1795942800000,
-    "M15:JUPUSDT": 1795942800000,
+    "M15:JSTUSDT": 1795943700000,
+    "M15:JTOUSDT": 1795943700000,
+    "M15:JUPUSDT": 1795943700000,
     "M15:KAIAUSDT": 1795943700000,
     "M15:KAITOUSDT": 1795943700000,
     "M15:KASUSDT": 1795943700000,
@@ -536,8 +536,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 250,
+  "scan_resume_cursor": 350,
   "scan_resume_boundary_ms": 1795944600000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-11-29T09:34:14.197506+00:00"
+  "updated_at": "2026-11-29T09:34:16.352918+00:00"
 }
