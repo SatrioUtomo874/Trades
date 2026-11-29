@@ -1902,3 +1902,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T09:00:00.620977+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUNUSDT SHORT — EXPIRED
+- Trade ID: `SUNUSDT-20261129-154555-1C05AE`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T09:15:00.133601+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
