@@ -1398,3 +1398,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:02:31.052523+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ATHUSDT SHORT — EXPIRED
+- Trade ID: `ATHUSDT-20261129-124523-CB2131`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:15:00.128649+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BARDUSDT SHORT — EXPIRED
+- Trade ID: `BARDUSDT-20261129-124528-15C885`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:15:00.514820+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
