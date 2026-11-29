@@ -1626,3 +1626,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T07:15:32.523144+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AEROUSDT SHORT — CANCELED
+- Trade ID: `AEROUSDT-20261129-141518-C14E93`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:22:43.816674+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
