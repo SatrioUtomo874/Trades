@@ -1476,3 +1476,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:38:49.680915+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## JTOUSDT SHORT — CANCELED
+- Trade ID: `JTOUSDT-20261129-133101-2ABDA5`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:39:16.154941+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PHAUSDT SHORT — CANCELED
+- Trade ID: `PHAUSDT-20261129-131604-CA635D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:39:17.788303+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
