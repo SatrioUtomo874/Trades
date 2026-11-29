@@ -365,12 +365,20 @@
     "M15:PIXELUSDT": 1795943700000,
     "M15:PLAYUSDT": 1795943700000,
     "M15:PLUMEUSDT": 1795943700000,
-    "M15:PNUTUSDT": 1795943700000
+    "M15:PNUTUSDT": 1795943700000,
+    "M15:POLUSDT": 1795943700000,
+    "M15:POLYXUSDT": 1795943700000,
+    "M15:PONSUSDT": 1795943700000,
+    "M15:POPCATUSDT": 1795943700000,
+    "M15:PORTALUSDT": 1795943700000,
+    "M15:POWERUSDT": 1795943700000,
+    "M15:POWRUSDT": 1795943700000,
+    "M15:PRLUSDT": 1795943700000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 350,
+  "scan_resume_cursor": 359,
   "scan_resume_boundary_ms": 1795943700000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-11-29T09:31:39.096540+00:00"
+  "updated_at": "2026-11-29T09:31:47.848837+00:00"
 }
