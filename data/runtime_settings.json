@@ -17,8 +17,8 @@
   "leverage": 10,
   "min_margin_enabled": false,
   "last_processed_candles": {
-    "M15:0GUSDT": 1795910400000,
-    "M15:1000000MOGUSDT": 1795910400000,
+    "M15:0GUSDT": 1795911300000,
+    "M15:1000000MOGUSDT": 1795911300000,
     "M15:1000BONKUSDT": 1795911300000,
     "M15:1000CATUSDT": 1795911300000,
     "M15:1000CHEEMSUSDT": 1795911300000,
@@ -536,8 +536,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 400,
+  "scan_resume_boundary_ms": 1795912200000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-11-29T00:30:57.910524+00:00"
+  "updated_at": "2026-11-29T00:34:41.396100+00:00"
 }
