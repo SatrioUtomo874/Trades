@@ -1260,3 +1260,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:02:02.849883+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MMTUSDT SHORT — EXPIRED
+- Trade ID: `MMTUSDT-20261129-114555-EA6385`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:15:00.057883+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZAMAUSDT SHORT — EXPIRED
+- Trade ID: `ZAMAUSDT-20261129-114609-1E79D4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:15:00.438544+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ELSAUSDT LONG — EXPIRED
+- Trade ID: `ELSAUSDT-20261129-114541-0B194D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:15:00.801911+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
