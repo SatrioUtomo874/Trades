@@ -1044,3 +1044,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:08:37.323695+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## NEOUSDT SHORT — CANCELED
+- Trade ID: `NEOUSDT-20261129-110513-4C0283`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:10:16.466715+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
