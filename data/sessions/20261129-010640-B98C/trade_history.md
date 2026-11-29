@@ -1344,3 +1344,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:54:18.210157+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AXLUSDT SHORT — EXPIRED
+- Trade ID: `AXLUSDT-20261129-123022-C9C73C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:00.039760+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MOCAUSDT SHORT — EXPIRED
+- Trade ID: `MOCAUSDT-20261129-123045-259101`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:00.173291+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BIRBUSDT SHORT — EXPIRED
+- Trade ID: `BIRBUSDT-20261129-123025-7DDF3E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:00.409338+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## REDUSDT SHORT — EXPIRED
+- Trade ID: `REDUSDT-20261129-123050-3EEB4E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:00.559852+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
