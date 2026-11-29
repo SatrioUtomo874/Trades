@@ -1236,3 +1236,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:45:00.488525+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EULUSDT SHORT — CANCELED
+- Trade ID: `EULUSDT-20261129-114545-CB82AF`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:51:02.195243+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
