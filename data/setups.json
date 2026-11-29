@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-29T07:55:03.058862+00:00",
+  "updated_at": "2026-11-29T07:56:20.102723+00:00",
   "active_trades": [
     {
       "trade_id": "GENIUSUSDT-20261129-060028-244D31",
@@ -316,12 +316,12 @@
       "pnl_usdt": null,
       "initial_risk": "0.00017937857414092",
       "realized_r": null,
-      "quantity": "92",
-      "margin_usdt": "0.502228",
+      "quantity": "75",
+      "margin_usdt": "0.409425",
       "leverage": 10,
       "min_margin_mode": false,
       "target_notional": "5",
-      "actual_notional": "5.02228",
+      "actual_notional": "4.09425",
       "real_enabled": true,
       "real_state": "REAL_FILLED",
       "position_side": "BOTH",
@@ -329,7 +329,7 @@
       "entry_client_order_id": "VT66c8aac5ffe1566e6bf9ec78ee2b",
       "real_error": null,
       "real_submit_ambiguous": false,
-      "entry_executed_qty": "92",
+      "entry_executed_qty": "75",
       "entry_order_status": "FILLED",
       "entry_order_terminal": true,
       "pending_cancel_reason": null,
