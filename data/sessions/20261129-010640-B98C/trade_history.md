@@ -1254,3 +1254,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:00:53.305933+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MUBARAKUSDT SHORT — CANCELED
+- Trade ID: `MUBARAKUSDT-20261129-120041-5CD6CC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:02:02.849883+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
