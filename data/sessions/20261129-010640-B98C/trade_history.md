@@ -948,3 +948,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T01:02:52.347213+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## POLUSDT SHORT — EXPIRED
+- Trade ID: `POLUSDT-20261129-093044-EF96A2`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T03:00:00.116566+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OPENUSDT SHORT — EXPIRED
+- Trade ID: `OPENUSDT-20261129-093042-09CD2C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T03:00:00.484973+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
