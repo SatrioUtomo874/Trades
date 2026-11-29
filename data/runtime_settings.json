@@ -513,12 +513,13 @@
     "M15:XTZUSDT": 1795943700000,
     "M15:XVGUSDT": 1795943700000,
     "M15:XVSUSDT": 1795943700000,
-    "M15:YBUSDT": 1795943700000
+    "M15:YBUSDT": 1795943700000,
+    "M15:YFIUSDT": 1795943700000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 499,
+  "scan_resume_cursor": 500,
   "scan_resume_boundary_ms": 1795943700000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-11-29T09:33:49.226055+00:00"
+  "updated_at": "2026-11-29T09:33:50.604054+00:00"
 }
