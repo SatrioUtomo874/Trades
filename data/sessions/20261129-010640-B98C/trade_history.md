@@ -1446,3 +1446,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:30:04.327586+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ICPUSDT SHORT — CANCELED
+- Trade ID: `ICPUSDT-20261129-131553-1AA2BE`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:30:38.407869+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
