@@ -978,3 +978,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T03:46:22.042672+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XNYUSDT SHORT — CANCELED
+- Trade ID: `XNYUSDT-20261129-104647-D39FA1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T03:47:53.373906+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
