@@ -30,3 +30,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T10:15:00.703731+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## UAIUSDT SHORT — EXPIRED
+- Trade ID: `UAIUSDT-20261129-170040-584BBB`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T10:30:00.122953+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
