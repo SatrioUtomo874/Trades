@@ -1686,3 +1686,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T07:39:16.178673+00:00 | Reason: SIZE_REJECTED
+## AGTUSDT SHORT — CANCELED
+- Trade ID: `AGTUSDT-20261129-141519-F2C299`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:41:44.732444+00:00 | Reason: SIZE_REJECTED
