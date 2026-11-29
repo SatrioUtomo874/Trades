@@ -66,3 +66,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T11:00:00.119633+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CYSUSDT SHORT — EXPIRED
+- Trade ID: `CYSUSDT-20261129-174535-747F5A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T11:15:00.134027+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
