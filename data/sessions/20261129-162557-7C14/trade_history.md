@@ -168,3 +168,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T13:45:00.128543+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BTWUSDT LONG — EXPIRED
+- Trade ID: `BTWUSDT-20261129-204639-C378CA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T14:15:00.074099+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MUSDT SHORT — EXPIRED
+- Trade ID: `MUSDT-20261129-204845-DA7CFC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T14:15:00.379259+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
