@@ -1134,3 +1134,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:15:02.230865+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DOSUSDT SHORT — CANCELED
+- Trade ID: `DOSUSDT-20261129-111538-8D34AD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:15:50.356441+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## METISUSDT SHORT — CANCELED
+- Trade ID: `METISUSDT-20261129-110449-5F5099`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:15:57.434161+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
