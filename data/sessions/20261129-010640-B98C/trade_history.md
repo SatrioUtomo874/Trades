@@ -1014,3 +1014,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T03:52:34.686801+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## APEUSDT SHORT — CANCELED
+- Trade ID: `APEUSDT-20261129-110048-FBF359`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:01:36.749516+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
