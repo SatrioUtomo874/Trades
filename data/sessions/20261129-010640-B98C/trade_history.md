@@ -1284,3 +1284,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:37:18.781461+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AGTUSDT SHORT — CANCELED
+- Trade ID: `AGTUSDT-20261129-123014-B20328`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:37:35.803992+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
