@@ -1368,3 +1368,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:00:00.559852+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KNCUSDT SHORT — CANCELED
+- Trade ID: `KNCUSDT-20261129-130035-EE9138`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:36.638658+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
