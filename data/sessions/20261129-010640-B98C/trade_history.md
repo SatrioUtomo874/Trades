@@ -942,3 +942,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T01:02:34.796416+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## POLUSDT SHORT — CANCELED
+- Trade ID: `POLUSDT-20261129-075006-77A4B6`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T01:02:52.347213+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
