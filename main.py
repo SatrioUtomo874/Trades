@@ -2549,7 +2549,7 @@ class BinanceREST:
         return self._kline_disk_cache_dir / f"{safe_symbol}_{safe_interval}_{count}_{digest}.npy"
 
     def _load_kline_disk_cache(
-        self, key: tuple[str, str, int], count: int
+        self, key: tuple[str, str, int], count: int, min_rows: int | None = None
     ) -> tuple[float, np.ndarray] | None:
         """Load a validated read-only .npy memmap; disk is only a rebuildable cache."""
         path = self._kline_disk_path(key)
@@ -2567,7 +2567,7 @@ class BinanceREST:
                 not isinstance(rows, np.ndarray)
                 or rows.ndim != 1
                 or rows.dtype != KLINE_CACHE_DTYPE
-                or rows.shape[0] < int(count)
+                or rows.shape[0] < int(min_rows or count)
             ):
                 try:
                     rows._mmap.close()
@@ -2662,7 +2662,7 @@ class BinanceREST:
 
     async def get_klines(
         self, symbol: str, interval: str, count: int, interval_ms: int | None = None,
-        *, force_refresh: bool = False,
+        *, force_refresh: bool = False, min_count: int | None = None,
     ) -> np.ndarray:
         """Single-flight wrapper; returns a read-only-by-convention compact kline array."""
         symbol = normalize_symbol(symbol)
@@ -2671,7 +2671,8 @@ class BinanceREST:
         lock = self._kline_locks.setdefault(lock_key, asyncio.Lock())
         async with lock:
             result = await self._get_klines_locked(
-                symbol, api_interval, count, interval_ms, force_refresh=force_refresh
+                symbol, api_interval, count, interval_ms,
+                force_refresh=force_refresh, min_count=min_count,
             )
         if len(self._kline_locks) > 512:
             for old_key, old_lock in list(self._kline_locks.items()):
@@ -2835,7 +2836,7 @@ class BinanceREST:
 
     async def _get_klines_locked(
         self, symbol: str, interval: str, count: int, interval_ms: int | None = None,
-        *, force_refresh: bool = False,
+        *, force_refresh: bool = False, min_count: int | None = None,
     ) -> np.ndarray:
         """Return closed USD-M klines in compact arrays; refresh only bars after the cached close."""
         symbol = normalize_symbol(symbol)
@@ -2843,9 +2844,13 @@ class BinanceREST:
         api_interval = self._binance_interval(interval)
         span_ms = int(interval_ms or self._interval_ms(api_interval))
         key = (symbol, api_interval, count)
+        # `floor` = minimum rows the caller can actually work with. Recently
+        # listed symbols may have fewer than `count` candles on the exchange.
+        floor = min(int(min_count), count) if min_count else count
+        floor = max(1, floor)
         cached_exact = self._kline_cache.get(key)
         if cached_exact is None:
-            disk_cached = self._load_kline_disk_cache(key, count)
+            disk_cached = self._load_kline_disk_cache(key, count, floor)
             if disk_cached is not None:
                 self._adopt_disk_kline_cache(key, disk_cached)
                 cached_exact = self._kline_cache.get(key)
@@ -2855,14 +2860,14 @@ class BinanceREST:
                 (cache_key, cache_value)
                 for cache_key, cache_value in self._kline_cache.items()
                 if cache_key[0] == symbol and cache_key[1] == api_interval
-                and cache_value[1].shape[0] >= count
+                and cache_value[1].shape[0] >= floor
             ]
             if reusable:
                 _cache_key, cached = min(reusable, key=lambda item: item[1][1].shape[0])
                 self._store_kline_cache(key, cached[1][-count:])
                 cached_exact = self._kline_cache.get(key)
 
-        if cached_exact and cached_exact[1].shape[0] >= count:
+        if cached_exact and cached_exact[1].shape[0] >= floor:
             cached_rows, ws_gap, ws_changed = self._merge_ws_closed_klines(
                 symbol, api_interval, cached_exact[1][-count:], count
             )
@@ -2916,7 +2921,7 @@ class BinanceREST:
             rows, _ws_gap_after_rest, _ws_changed_after_rest = self._merge_ws_closed_klines(
                 symbol, api_interval, rows, count
             )
-            if rows.shape[0] < count:
+            if rows.shape[0] < floor:
                 raise RuntimeError(
                     f"Riwayat incremental Binance {symbol} {api_interval} tidak lengkap: "
                     f"{rows.shape[0]}/{count}."
@@ -2932,6 +2937,7 @@ class BinanceREST:
         chunks: list[np.ndarray] = []
         collected_count = 0
         attempts = 0
+        exchange_exhausted = False
         while collected_count < count and attempts < 24:
             attempts += 1
             remaining = count - collected_count
@@ -2940,7 +2946,10 @@ class BinanceREST:
                 "symbol": symbol, "interval": api_interval,
                 "endTime": end_ms, "limit": page_limit,
             })
-            if not isinstance(payload, list) or not payload:
+            if not isinstance(payload, list):
+                break
+            if not payload:
+                exchange_exhausted = True
                 break
             oldest: int | None = None
             for row in payload:
@@ -2955,11 +2964,15 @@ class BinanceREST:
                 chunks.append(packed)
                 collected_count += int(packed.shape[0])
             if oldest is None or len(payload) < page_limit:
+                exchange_exhausted = True
                 break
             end_ms = oldest - 1
 
         rows = self._merge_packed_klines(chunks, count)
-        if rows.shape[0] < count:
+        # A short result is acceptable only when Binance has no older candles
+        # (new listing); a transient partial fetch must still fail.
+        need = floor if exchange_exhausted else count
+        if rows.shape[0] < need:
             error = RuntimeError(
                 f"Riwayat closed candle Binance {symbol} {api_interval}: {rows.shape[0]}/{count}; "
                 "History OHLCV H4/D1 belum mencukupi warm-up indikator."
@@ -7288,6 +7301,7 @@ class TradingEngine:
                     btc_h4_closed = await self.rest.get_klines(
                         BTC_EMA_FILTER_SYMBOL, TREND_API, 499,
                         TREND_MS, force_refresh=False,
+                        min_count=volumatic.H4_EMA_LENGTH + 10,
                     )
                     if btc_h4_closed is None or len(btc_h4_closed) < volumatic.H4_EMA_LENGTH + 10:
                         raise RuntimeError("BTC D1 history belum cukup untuk EMA100 + SuperTrend.")
@@ -7358,6 +7372,7 @@ class TradingEngine:
                         h4 = await self.rest.get_klines(
                             symbol, TREND_API, 499, TREND_MS,
                             force_refresh=False,
+                            min_count=volumatic.H4_EMA_LENGTH + 10,
                         )
                         if m15 is None or len(m15) < 25 or h4 is None or len(h4) < 110:
                             stats["warmup"] += 1
@@ -7448,6 +7463,14 @@ class TradingEngine:
                         )
                         break
                     except Exception as exc:
+                        if getattr(exc, "insufficient_history", False):
+                            # New listing without enough D1/H4 history: warm-up, not an error.
+                            stats["warmup"] += 1
+                            self._scan_resume_cursor = absolute_index + 1
+                            log.info("[SCAN V4] %s warm-up: %s", symbol, str(exc)[:160])
+                            if SCAN_PAIR_DELAY_SECONDS > 0:
+                                await asyncio.sleep(SCAN_PAIR_DELAY_SECONDS)
+                            continue
                         stats["errors"] += 1
                         errors_total += 1
                         self._scan_resume_cursor = absolute_index + 1
