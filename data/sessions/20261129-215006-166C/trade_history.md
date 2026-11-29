@@ -1,0 +1,8 @@
+# Volumatic Trend Trade Journal
+
+## QUSDT SHORT — CLOSED
+- Trade ID: `QUSDT-20261129-215046-544BA7`
+- Timeframe: H4 | Signal: RED
+- Entry: 0.02419 | Exit: 0.02432
+- PnL: -0.02691 USDT (-0.5374121537825547747002893758%) | R: None
+- Closed: 2026-11-29T14:51:00.781069+00:00 | Reason: EXCHANGE_POSITION_FLAT_WS
