@@ -1290,3 +1290,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:37:35.803992+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ALTUSDT SHORT — CANCELED
+- Trade ID: `ALTUSDT-20261129-123019-B50402`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:44:36.500544+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RONINUSDT SHORT — CANCELED
+- Trade ID: `RONINUSDT-20261129-123053-E1FB85`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:44:37.377431+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
