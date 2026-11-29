@@ -996,3 +996,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T03:50:24.800699+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SKRUSDT SHORT — CANCELED
+- Trade ID: `SKRUSDT-20261129-104637-1A91CF`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T03:50:43.605745+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
