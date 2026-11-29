@@ -1314,3 +1314,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T05:49:17.375710+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LINEAUSDT SHORT — CANCELED
+- Trade ID: `LINEAUSDT-20261129-124543-30D7D1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T05:53:43.475913+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
