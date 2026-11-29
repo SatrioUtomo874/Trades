@@ -1500,3 +1500,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:43:34.147432+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BATUSDT SHORT — EXPIRED
+- Trade ID: `BATUSDT-20261129-131534-3B4A89`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:45:00.320490+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRASSUSDT SHORT — EXPIRED
+- Trade ID: `GRASSUSDT-20261129-131549-A8B202`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:45:00.422188+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HIVEUSDT SHORT — EXPIRED
+- Trade ID: `HIVEUSDT-20261129-131551-EF8EAE`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:45:00.666040+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
