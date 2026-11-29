@@ -60,3 +60,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T10:45:00.772254+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CUSDT SHORT — EXPIRED
+- Trade ID: `CUSDT-20261129-173031-E2CEF4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T11:00:00.119633+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
