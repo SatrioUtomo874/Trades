@@ -1542,3 +1542,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:46:51.381955+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## C98USDT SHORT — EXPIRED
+- Trade ID: `C98USDT-20261129-133047-B1D0EC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:00:00.114721+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ALPINEUSDT SHORT — EXPIRED
+- Trade ID: `ALPINEUSDT-20261129-133028-CA445D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:00:00.262907+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BANANAS31USDT SHORT — EXPIRED
+- Trade ID: `BANANAS31USDT-20261129-133041-EAEC4B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:00:00.506519+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TURTLEUSDT SHORT — EXPIRED
+- Trade ID: `TURTLEUSDT-20261129-133115-4DA9A3`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T07:00:00.661036+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
