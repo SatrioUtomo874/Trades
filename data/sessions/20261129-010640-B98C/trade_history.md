@@ -1374,3 +1374,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T06:00:36.638658+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LYNUSDT SHORT — CANCELED
+- Trade ID: `LYNUSDT-20261129-130038-99AE74`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:49.009598+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DYMUSDT SHORT — CANCELED
+- Trade ID: `DYMUSDT-20261129-130029-A70C43`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:57.432494+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZILUSDT SHORT — CANCELED
+- Trade ID: `ZILUSDT-20261129-130046-E97FFD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T06:00:59.788313+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
