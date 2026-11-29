@@ -1842,3 +1842,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T08:30:01.297786+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AKEUSDT SHORT — CANCELED
+- Trade ID: `AKEUSDT-20261129-153014-24168F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T08:30:31.825630+00:00 | Reason: BINANCE_MARKET_REJECTED
