@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-29T12:00:00.606809+00:00",
+  "updated_at": "2026-11-29T12:00:03.123622+00:00",
   "active_trades": [
     {
       "trade_id": "ENSOUSDT-20261129-162612-00B340",
@@ -107,9 +107,9 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": false,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1795952700000,
+      "trailing_last_close_ms": 1795953600000,
       "trailing_last_st": "0.34727786295344065",
-      "trailing_last_reason": "EXCHANGE_SL_TP_ADOPTED_FROM_OPEN_ALGO_ORDERS",
+      "trailing_last_reason": "UNCHANGED_AFTER_TICKSIZE_ROUNDING",
       "trailing_pending_algo_client_id": null,
       "trailing_pending_algo_trigger": null,
       "trailing_replace_phase": null,
@@ -226,7 +226,7 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": true,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1795952700000,
+      "trailing_last_close_ms": 1795953600000,
       "trailing_last_st": "0.0030759678312317156",
       "trailing_last_reason": "UNCHANGED_AFTER_TICKSIZE_ROUNDING",
       "trailing_pending_algo_client_id": null,
