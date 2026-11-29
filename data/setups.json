@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-11-29T12:20:03.052056+00:00",
+  "updated_at": "2026-11-29T12:20:05.092742+00:00",
   "active_trades": [
     {
       "trade_id": "ENSOUSDT-20261129-162612-00B340",
@@ -197,12 +197,12 @@
       "pnl_usdt": null,
       "initial_risk": "0.0000159678312317156",
       "realized_r": null,
-      "quantity": "1636",
-      "margin_usdt": "0.500616",
+      "quantity": "875",
+      "margin_usdt": "0.26775",
       "leverage": 10,
       "min_margin_mode": false,
       "target_notional": "5",
-      "actual_notional": "5.00616",
+      "actual_notional": "2.6775",
       "real_enabled": true,
       "real_state": "REAL_FILLED",
       "position_side": "BOTH",
@@ -210,7 +210,7 @@
       "entry_client_order_id": "VT5a4650beec55945bc230960b47c5",
       "real_error": null,
       "real_submit_ambiguous": false,
-      "entry_executed_qty": "1636",
+      "entry_executed_qty": "875",
       "entry_order_status": "FILLED",
       "entry_order_terminal": true,
       "pending_cancel_reason": null,
