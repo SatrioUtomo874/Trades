@@ -1020,3 +1020,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T04:01:36.749516+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MASKUSDT SHORT — CANCELED
+- Trade ID: `MASKUSDT-20261129-110441-FB6522`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T04:06:38.823127+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
