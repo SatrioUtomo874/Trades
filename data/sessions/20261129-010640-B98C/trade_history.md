@@ -1884,3 +1884,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-29T08:45:00.702568+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000PEPEUSDT SHORT — EXPIRED
+- Trade ID: `1000PEPEUSDT-20261129-153009-A0795E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T09:00:00.066523+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ATOMUSDT SHORT — EXPIRED
+- Trade ID: `ATOMUSDT-20261129-153018-285252`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T09:00:00.464510+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IDUSDT SHORT — EXPIRED
+- Trade ID: `IDUSDT-20261129-153030-F059CC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T09:00:00.620977+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
