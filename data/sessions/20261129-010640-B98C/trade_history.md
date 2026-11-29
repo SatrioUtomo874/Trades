@@ -900,3 +900,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-28T23:50:47.149634+00:00 | Reason: SIZE_REJECTED
+## CGPTUSDT SHORT — EXPIRED
+- Trade ID: `CGPTUSDT-20261129-063050-B56959`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T00:00:00.116324+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AWEUSDT SHORT — EXPIRED
+- Trade ID: `AWEUSDT-20261129-063033-25338A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-29T00:00:00.481686+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
