@@ -66,3 +66,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T12:48:30.415630+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DUSKUSDT SHORT — CANCELED
+- Trade ID: `DUSKUSDT-20261130-190026-731DE9`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T12:51:18.720608+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
