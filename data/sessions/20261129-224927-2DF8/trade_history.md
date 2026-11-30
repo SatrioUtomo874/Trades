@@ -102,3 +102,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T15:06:04.291545+00:00 | Reason: MANUAL_CANCEL
+## SOPHUSDT SHORT — CANCELED
+- Trade ID: `SOPHUSDT-20261130-190100-48DCEF`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T15:06:12.020838+00:00 | Reason: MANUAL_CANCEL
