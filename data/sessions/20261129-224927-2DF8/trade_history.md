@@ -54,3 +54,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T12:12:56.481322+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RSRUSDT SHORT — CANCELED
+- Trade ID: `RSRUSDT-20261130-190057-ABB56F`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T12:35:55.817471+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
