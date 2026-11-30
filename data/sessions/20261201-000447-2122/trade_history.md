@@ -168,3 +168,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:37:51.296973+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## GMTUSDT SHORT — CANCELED
+- Trade ID: `GMTUSDT-20261201-030036-A30087`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:38:43.330062+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FLOWUSDT SHORT — CANCELED
+- Trade ID: `FLOWUSDT-20261201-030035-7DBEDE`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:38:48.512871+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
