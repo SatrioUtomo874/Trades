@@ -96,3 +96,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:04:12.130146+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## THETAUSDT SHORT — CANCELED
+- Trade ID: `THETAUSDT-20261201-030050-30D916`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:06:53.198821+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
