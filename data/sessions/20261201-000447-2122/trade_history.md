@@ -180,3 +180,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:38:48.512871+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RONINUSDT SHORT — CANCELED
+- Trade ID: `RONINUSDT-20261201-030049-9F6F3D`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:39:21.312781+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
