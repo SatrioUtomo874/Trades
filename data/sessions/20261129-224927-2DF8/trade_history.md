@@ -168,3 +168,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T16:18:45.085556+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BATUSDT SHORT — CANCELED
+- Trade ID: `BATUSDT-20261130-230209-32F6E9`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T16:36:34.204164+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
