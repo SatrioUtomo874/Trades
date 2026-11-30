@@ -90,3 +90,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:02:49.632488+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MANTAUSDT SHORT — CANCELED
+- Trade ID: `MANTAUSDT-20261201-030038-8260CE`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:04:12.130146+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
