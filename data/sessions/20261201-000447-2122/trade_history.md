@@ -192,3 +192,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:39:58.292378+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## C98USDT SHORT — CANCELED
+- Trade ID: `C98USDT-20261201-030029-20421E`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:43:44.693133+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
