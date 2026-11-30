@@ -150,3 +150,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:35:38.878113+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BELUSDT SHORT — CANCELED
+- Trade ID: `BELUSDT-20261201-030029-8C8B2A`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:35:55.077735+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
