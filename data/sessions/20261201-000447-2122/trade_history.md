@@ -78,3 +78,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:00:56.644988+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PNUTUSDT SHORT — CANCELED
+- Trade ID: `PNUTUSDT-20261201-030041-736E6B`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:01:25.416606+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
