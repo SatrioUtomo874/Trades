@@ -156,3 +156,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:35:55.077735+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SUSHIUSDT SHORT — CANCELED
+- Trade ID: `SUSHIUSDT-20261201-030050-12F843`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:37:43.851060+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DOLOUSDT SHORT — CANCELED
+- Trade ID: `DOLOUSDT-20261201-030035-D304E9`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:37:51.296973+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
