@@ -108,3 +108,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T15:06:12.020838+00:00 | Reason: MANUAL_CANCEL
+## AAVEUSDT SHORT — CANCELED
+- Trade ID: `AAVEUSDT-20261130-230049-CF013C`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T16:02:21.299213+00:00 | Reason: SIZE_REJECTED
