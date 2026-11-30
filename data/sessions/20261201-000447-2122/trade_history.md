@@ -264,3 +264,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T21:05:58.321479+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SPELLUSDT SHORT — CANCELED
+- Trade ID: `SPELLUSDT-20261201-030050-869305`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T21:06:09.321339+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TSTUSDT SHORT — CANCELED
+- Trade ID: `TSTUSDT-20261201-030051-19D9E9`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T21:06:10.191034+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
