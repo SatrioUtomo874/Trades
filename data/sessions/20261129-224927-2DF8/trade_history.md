@@ -114,3 +114,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T16:02:21.299213+00:00 | Reason: SIZE_REJECTED
+## TREEUSDT SHORT — CANCELED
+- Trade ID: `TREEUSDT-20261130-230438-1475D8`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T16:15:04.541023+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
