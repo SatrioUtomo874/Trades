@@ -198,3 +198,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:43:44.693133+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZRXUSDT SHORT — CANCELED
+- Trade ID: `ZRXUSDT-20261201-030053-904A15`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:43:56.351292+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SNXUSDT SHORT — CANCELED
+- Trade ID: `SNXUSDT-20261201-030050-F63856`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:43:58.267548+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## IMXUSDT SHORT — CANCELED
+- Trade ID: `IMXUSDT-20261201-030036-B1FA88`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:44:04.787151+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1000RATSUSDT SHORT — CANCELED
+- Trade ID: `1000RATSUSDT-20261201-030024-B09A65`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:44:05.649987+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## JOEUSDT SHORT — CANCELED
+- Trade ID: `JOEUSDT-20261201-030037-4CAF88`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:44:07.153654+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
