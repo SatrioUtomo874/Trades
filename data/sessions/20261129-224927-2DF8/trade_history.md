@@ -24,3 +24,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T08:06:05.198129+00:00 | Reason: MANUAL_CANCEL
+## ASTERUSDT SHORT — CANCELED
+- Trade ID: `ASTERUSDT-20261130-110014-8882C0`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T08:06:15.710761+00:00 | Reason: MANUAL_CANCEL
