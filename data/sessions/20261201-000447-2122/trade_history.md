@@ -276,3 +276,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T21:06:10.191034+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TWTUSDT SHORT — CANCELED
+- Trade ID: `TWTUSDT-20261201-030051-70020F`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T22:09:51.198551+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
