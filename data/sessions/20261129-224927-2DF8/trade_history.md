@@ -84,3 +84,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T15:05:41.008913+00:00 | Reason: MANUAL_CANCEL
+## KASUSDT SHORT — CANCELED
+- Trade ID: `KASUSDT-20261130-190033-07A8AF`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T15:05:45.678140+00:00 | Reason: MANUAL_CANCEL
