@@ -78,3 +78,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T12:52:54.302320+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CYSUSDT SHORT — CANCELED
+- Trade ID: `CYSUSDT-20261130-190021-BD399C`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T15:05:41.008913+00:00 | Reason: MANUAL_CANCEL
