@@ -90,3 +90,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T15:05:45.678140+00:00 | Reason: MANUAL_CANCEL
+## KMNOUSDT SHORT — CANCELED
+- Trade ID: `KMNOUSDT-20261130-190036-1F3F0E`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T15:05:58.188668+00:00 | Reason: MANUAL_CANCEL
