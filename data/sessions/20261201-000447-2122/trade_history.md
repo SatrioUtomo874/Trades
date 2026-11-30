@@ -138,3 +138,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:35:17.164686+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## VTHOUSDT SHORT — CANCELED
+- Trade ID: `VTHOUSDT-20261201-030052-80ED6E`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:35:34.376505+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## NEIROUSDT SHORT — CANCELED
+- Trade ID: `NEIROUSDT-20261201-030040-EA2F0F`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:35:38.878113+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
