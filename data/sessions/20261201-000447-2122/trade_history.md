@@ -132,3 +132,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T20:32:53.622520+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CTKUSDT SHORT — CANCELED
+- Trade ID: `CTKUSDT-20261201-030030-DA5C8D`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:35:17.164686+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
