@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T08:06:23.492221+00:00 | Reason: MANUAL_CANCEL
+## MELANIAUSDT SHORT — CANCELED
+- Trade ID: `MELANIAUSDT-20261130-150026-C037D0`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T10:29:44.788318+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
