@@ -1,0 +1,80 @@
+# Volumatic Trend Trade Journal
+
+## 1000000MOGUSDT SHORT — CANCELED
+- Trade ID: `1000000MOGUSDT-20261201-030011-F9C2C7`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:28.808790+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AKTUSDT SHORT — CANCELED
+- Trade ID: `AKTUSDT-20261201-030028-C68679`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:30.550990+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AUSDT SHORT — CANCELED
+- Trade ID: `AUSDT-20261201-030028-FDDD1E`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:33.937178+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AZTECUSDT SHORT — CANCELED
+- Trade ID: `AZTECUSDT-20261201-030029-F45F62`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:36.510666+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FILUSDT SHORT — CANCELED
+- Trade ID: `FILUSDT-20261201-030035-FBA170`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:38.336523+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FUSDT SHORT — CANCELED
+- Trade ID: `FUSDT-20261201-030035-7DB45B`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:40.988158+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HUMAUSDT SHORT — CANCELED
+- Trade ID: `HUMAUSDT-20261201-030036-0E63FE`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:42.835548+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MAVUSDT SHORT — CANCELED
+- Trade ID: `MAVUSDT-20261201-030040-BCAFDF`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:46.236699+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ORDIUSDT SHORT — CANCELED
+- Trade ID: `ORDIUSDT-20261201-030041-BB94A8`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:49.648480+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SANDUSDT SHORT — CANCELED
+- Trade ID: `SANDUSDT-20261201-030049-FD7D78`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:50.511137+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOWNSUSDT SHORT — CANCELED
+- Trade ID: `TOWNSUSDT-20261201-030051-7A82FC`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:52.274175+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## WUSDT SHORT — CANCELED
+- Trade ID: `WUSDT-20261201-030052-EEC205`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:54.080034+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XVGUSDT SHORT — CANCELED
+- Trade ID: `XVGUSDT-20261201-030053-B35FC5`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T20:00:56.644988+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
