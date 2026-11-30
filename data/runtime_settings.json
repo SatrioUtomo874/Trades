@@ -1,8 +1,8 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "timeframe": "H4",
-  "trend_length": 40,
-  "len_override": 40,
+  "trend_length": 9,
+  "len_override": null,
   "ema_filter_length": null,
   "btc_filter_enabled": false,
   "forced_close_enabled": false,
@@ -536,5 +536,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-11-30T08:00:40.598685+00:00"
+  "updated_at": "2026-11-30T11:53:44.148403+00:00"
 }
