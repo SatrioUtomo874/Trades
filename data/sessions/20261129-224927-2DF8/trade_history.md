@@ -30,3 +30,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T08:06:15.710761+00:00 | Reason: MANUAL_CANCEL
+## ALGOUSDT SHORT — CANCELED
+- Trade ID: `ALGOUSDT-20261130-110010-B1201E`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T08:06:23.492221+00:00 | Reason: MANUAL_CANCEL
