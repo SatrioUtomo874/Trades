@@ -150,3 +150,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-11-30T16:18:33.020585+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ENJUSDT SHORT — CANCELED
+- Trade ID: `ENJUSDT-20261130-230400-608C35`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T16:18:41.438827+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ACHUSDT SHORT — CANCELED
+- Trade ID: `ACHUSDT-20261130-230058-70AA90`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T16:18:44.212085+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## OPENUSDT SHORT — CANCELED
+- Trade ID: `OPENUSDT-20261130-230419-A661EC`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-11-30T16:18:45.085556+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
