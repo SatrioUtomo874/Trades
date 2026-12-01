@@ -4,7 +4,7 @@ from __future__ import annotations
 """Volumatic strategy v4 live engine.
 
 Analysis: H4 SuperTrend(10, 3) + EMA100 alignment; M15 Volumatic (LEN default 9, ubah via /len)
-visual marker (Pine offset=-1) with a four-candle retest window at the visual
+visual marker (Pine offset=0) with a four-candle retest window at the visual
 marker candle's close. A valid retest sends one MARKET order. Initial SL and
 M15-close trailing uses SuperTrend(14, 2.5); TP uses the runtime-configured RR
 from actual fill and initial risk. Legacy filled positions retain v3 management.
@@ -6856,7 +6856,7 @@ class TradingEngine:
             "Runtime state : CLEAN (trade/sesi lama tidak dimuat otomatis)\n"
             f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
             "Trend filter  : D1 SuperTrend ATR10 Factor3 + EMA100 Close\n"
-            f"Signal        : {SIGNAL_TF} Volumatic LEN{self.trend_length} visual marker (Pine offset -1)\n"
+            f"Signal        : {SIGNAL_TF} Volumatic LEN{self.trend_length} visual marker (Pine offset 0)\n"
             "Entry         : close candle marker saat retest → MARKET\n"
             f"Signal trace  : 4 candle {SIGNAL_TF} total termasuk candle marker\n"
             f"Exit          : tanpa SL/TP · tutup saat bubble berlawanan close {SIGNAL_TF}\n"
@@ -15230,7 +15230,7 @@ class TradingEngine:
             f"Strategy: {volumatic.STRATEGY_NAME} {volumatic.STRATEGY_VERSION}\n"
             "ALT D1 trend: LONG EMA100 < ST10×3 < Close; SHORT Close < ST10×3 < EMA100; other/equal = SKIP\n"
             f"BTC D1 trend filter: {'ON' if self.btc_filter_enabled else 'OFF'} (/BTC ON|OFF)\n"
-            f"Volumatic: {SIGNAL_TF} LEN{self.trend_length} visual marker (Pine offset -1)\nEntry: close candle marker ketika retest; MARKET segera; trace 4 candle total\nExit: tanpa SL/TP, tutup saat bubble berlawanan close {SIGNAL_TF}\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
+            f"Volumatic: {SIGNAL_TF} LEN{self.trend_length} visual marker (Pine offset 0)\nEntry: close candle marker ketika retest; MARKET segera; trace 4 candle total\nExit: tanpa SL/TP, tutup saat bubble berlawanan close {SIGNAL_TF}\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
             f"Scan schedule: {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}\n"
             f"Universe: {len(self.symbols)} | Market WS: {self.ws.status} | User WS: {self.user_ws.status} | Fresh prices: {fresh}\n"
             f"Pending setups (not counted): {pending} | Active positions: {filled}/{self.max_active_trades} | Live LIMITs: {live_limits}\n"
@@ -15362,7 +15362,7 @@ class TradingEngine:
             f"TAKE PROFIT RR: 1:{decimal_to_str(self.rr_target)} (/RR angka; contoh /RR 1.5).\n"
             "STRATEGI TERKUNCI: SHORT jika Close D1 < ST10×3 < EMA100; LONG jika EMA100 < ST10×3 < Close D1. "
             f"D1 selain kondisi tersebut dianggap konsolidasi. Pada {SIGNAL_TF}, bubble Volumatic LEN{self.trend_length} harus searah trend. "
-            "Entry adalah close candle visual marker (Pine offset -1), hanya ketika harga retest dari sisi pendekatan yang benar. "
+            "Entry adalah close candle visual marker (Pine offset 0), hanya ketika harga retest dari sisi pendekatan yang benar. "
             f"Signal trace berlaku 4 candle {SIGNAL_TF} total termasuk candle marker; gap melewati target dianggap terlewat. "
             f"Tanpa SL dan TP. Bubble lawan membatalkan trace yang belum entry dan menutup posisi yang sudah entry saat close {SIGNAL_TF}."
         )
