@@ -3,7 +3,7 @@
 
 D1 trend filter: strict three-price order: LONG EMA100 < ST10x3 < Close;
 SHORT Close < ST10x3 < EMA100. Any other order is consolidation.
-H4 signal: Pine-compatible Volumatic visual marker (LEN default 9) (plotshape offset=-1).
+H4 signal: Pine-compatible Volumatic visual marker (LEN default 9) (plotshape offset=0).
 Entry target: close of the candle carrying that visual marker; a live retest
 triggers MARKET execution within a four-candle H4 lifetime.
 No SL and no TP: the position is closed when the opposite bubble is confirmed
@@ -512,7 +512,7 @@ def _signal_from_indicators(
     code = int(indicators["signal"][i])
     if code == 0:
         return None
-    bubble_index = i - 1
+    bubble_index = i
     bubble_price = float(indicators["ema1"][bubble_index])
     signal_atr = float(indicators["atr"][bubble_index])
     if not (np.isfinite(bubble_price) and np.isfinite(signal_atr) and signal_atr > 0):
@@ -1100,8 +1100,8 @@ def confirmed_bubble_events_since(
     """Return confirmed BLUE/RED M15 bubbles after a candle-open checkpoint.
 
     Bubble time is the visual marker candle's open time. The trend flip is
-    confirmed on the following M15 candle and Pine plotshape(offset=-1) moves
-    the marker back to this prior candle.
+    confirmed on that same candle and Pine plotshape(offset=0) leaves the
+    marker on it.
     """
     length = normalize_trend_length(trend_length)
     timestamps, _opens, _highs, _lows, closes, _volumes = _extract_columns(candles)
@@ -1109,10 +1109,8 @@ def confirmed_bubble_events_since(
     checkpoint = int(after_open_time_ms or 0)
     output: list[dict[str, Any]] = []
     for index in np.flatnonzero(events).tolist():
-        # Pine plotshape(..., offset=-1) places the marker on the prior candle.
-        marker_index = int(index) - 1
-        if marker_index < 0:
-            continue
+        # Pine plotshape(..., offset=0) places the marker on the flip candle.
+        marker_index = int(index)
         bubble_time_ms = int(timestamps[marker_index])
         if bubble_time_ms <= checkpoint:
             continue
@@ -1218,9 +1216,9 @@ def advance_bubble_trace_state(
         event = {
             "signal": "BLUE" if current_trend > 0 else "RED",
             "direction": "LONG" if current_trend > 0 else "SHORT",
-            # plotshape(offset=-1) draws the flip marker on the preceding bar.
-            "bubble_time_ms": current_open - int(interval_ms),
-            "bubble_close_time_ms": current_open,
+            # plotshape(offset=0) draws the flip marker on the flip bar itself.
+            "bubble_time_ms": current_open,
+            "bubble_close_time_ms": current_open + int(interval_ms),
             "confirmation_time_ms": current_open + int(interval_ms),
         }
     return next_state, event
@@ -2183,8 +2181,8 @@ def find_m15_forced_exit(
 # ---------------------------------------------------------------------------
 # Strategy v4.0.0: H4 trend gate + M15 Volumatic visual-marker retest entry.
 # Pine source: combined Supertrend / Volumatic / EMA indicator supplied by user.
-# The visual Volumatic marker is plotted with offset=-1; it is therefore anchored
-# to the candle immediately BEFORE the bar that confirms the trend flip.
+# The visual Volumatic marker is plotted with offset=0; it is therefore anchored
+# to the same candle that confirms the trend flip.
 # ---------------------------------------------------------------------------
 
 def calculate_supertrend(
@@ -2283,8 +2281,8 @@ def detect_new_strategy_signal(
     """Evaluate the newest confirmed visual Volumatic marker against H4 trend.
 
     m15_with_forming contains closed M15 rows plus one forming row. Pine's
-    plotshape(offset=-1) puts the marker on signal_index-1, so target entry is
-    the close of that visual candle, not the close used to confirm the flip.
+    plotshape(offset=0) puts the marker on signal_index, so target entry is
+    the close of the candle that confirms the flip.
     """
     length = normalize_trend_length(trend_length)
     m15 = _extract_columns(m15_with_forming)
@@ -2305,7 +2303,7 @@ def detect_new_strategy_signal(
 
     # calculate_indicators mirrors the supplied Pine vtTrend expression:
     # ta.ema(EMA-SWMA(close, LEN)[1] < ta.ema(close, LEN)). A transition on
-    # bar i is drawn on bar i-1 by plotshape(..., offset=-1).
+    # bar i is drawn on bar i by plotshape(..., offset=0).
     indicators = calculate_indicators(
         {
             "t": closed_ts, "o": closed_o, "h": closed_h, "l": closed_l,
@@ -2321,13 +2319,11 @@ def detect_new_strategy_signal(
     signal_code = int(indicators["signal"][signal_index])
     if signal_code == 0:
         return None
-    bubble_index = signal_index - 1
+    bubble_index = signal_index
     direction = "LONG" if signal_code > 0 else "SHORT"
     bubble_open_ms = int(closed_ts[bubble_index])
     confirmation_open_ms = int(closed_ts[signal_index])
     interval_ms = int(TIMEFRAME_MS[SIGNAL_TIMEFRAME])
-    if confirmation_open_ms != bubble_open_ms + interval_ms:
-        return None
 
     # Altcoin D1 reference must itself have closed by the time the confirming
     # H4 candle closed. Never use a forming H4 candle or future H4 values.
@@ -2360,9 +2356,8 @@ def detect_new_strategy_signal(
         if btc_trend != trend:
             return None
 
-    # M15 initial SL is the latest fully closed M15 candle (the confirmation
-    # candle), not the visually marked candle. The target entry remains the
-    # close of the visual marker candle.
+    # Reference stop and target entry both come from the latest fully closed
+    # candle, which is also the visual marker candle (offset=0).
     m15_st, m15_st_direction = _backtest_supertrend(
         closed_h, closed_l, closed_c,
         SUPERTREND_ATR_LENGTH, SUPERTREND_FACTOR,
