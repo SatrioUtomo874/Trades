@@ -158,12 +158,19 @@
     "M15:CRVUSDT": 1796068800000,
     "M15:CTKUSDT": 1796068800000,
     "M15:CTRUSDT": 1796068800000,
-    "M15:CTSIUSDT": 1796068800000
+    "M15:CTSIUSDT": 1796068800000,
+    "M15:CUSDT": 1796068800000,
+    "M15:CVCUSDT": 1796068800000,
+    "M15:CVXUSDT": 1796068800000,
+    "M15:CYBERUSDT": 1796068800000,
+    "M15:CYSUSDT": 1796068800000,
+    "M15:DASHUSDT": 1796068800000,
+    "M15:DATAIPUSDT": 1796068800000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 142,
+  "scan_resume_cursor": 150,
   "scan_resume_boundary_ms": 1796083200000,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-01T00:12:32.699260+00:00"
+  "updated_at": "2026-12-01T00:12:40.882026+00:00"
 }
