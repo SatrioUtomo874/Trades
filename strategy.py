@@ -43,6 +43,7 @@ H4_SUPERTREND_FACTOR = 3.0
 H4_EMA_LENGTH = 100
 ENTRY_RR = 1.0
 SIGNAL_TRACE_CANDLES = 4
+BUBBLE_OFFSET = -1  # Pine plotshape offset: marker sits one candle before the confirming flip candle
 MIN_SUPERTREND_ATR_LENGTH = 1
 # Binance Futures returns at most 1,500 klines per request; reserve 20 bars
 # beyond the configured ATR window for adjacent indicator calculations.
@@ -1108,7 +1109,7 @@ def confirmed_bubble_events_since(
     output: list[dict[str, Any]] = []
     for index in np.flatnonzero(events).tolist():
         # Pine plotshape(..., offset=0) places the marker on the flip candle.
-        marker_index = int(index)
+        marker_index = max(0, int(index) + BUBBLE_OFFSET)
         bubble_time_ms = int(timestamps[marker_index])
         if bubble_time_ms <= checkpoint:
             continue
@@ -1215,8 +1216,8 @@ def advance_bubble_trace_state(
             "signal": "BLUE" if current_trend > 0 else "RED",
             "direction": "LONG" if current_trend > 0 else "SHORT",
             # plotshape(offset=0) draws the flip marker on the flip bar itself.
-            "bubble_time_ms": current_open,
-            "bubble_close_time_ms": current_open + int(interval_ms),
+            "bubble_time_ms": current_open + BUBBLE_OFFSET * int(interval_ms),
+            "bubble_close_time_ms": current_open + (BUBBLE_OFFSET + 1) * int(interval_ms),
             "confirmation_time_ms": current_open + int(interval_ms),
         }
     return next_state, event
@@ -2232,10 +2233,11 @@ def detect_new_strategy_signal(
 ) -> dict[str, Any] | None:
     """Detect the H4 bubble + EMA100 + SuperTrend confluence on the newest closed candle.
 
-    The last row is the forming candle and is ignored. The latest bubble inside
-    the last SIGNAL_TRACE_CANDLES closed candles sets the direction. The newest
-    closed candle must satisfy the strict three-price order and no earlier candle
-    since the bubble may have satisfied it (entry = first satisfying close).
+    The last row is the forming candle and is ignored. The bubble marker is drawn
+    one candle before the flip candle (offset -1); the latest marker still inside
+    its SIGNAL_TRACE_CANDLES window sets the direction. Entry = close of the first
+    candle from the marker candle onward satisfying the strict three-price order;
+    the signal fires on the first closed candle where both flip and entry are known.
     """
     length = normalize_trend_length(trend_length)
     ts, op, hi, lo, cl, vol = _extract_columns(h4_with_forming)
@@ -2249,12 +2251,13 @@ def detect_new_strategy_signal(
     )
     events = ind["signal"]
     last = n - 1
-    first = max(0, last - SIGNAL_TRACE_CANDLES + 1)
+    first = max(1, last - SIGNAL_TRACE_CANDLES + 1 - BUBBLE_OFFSET)
     hits = np.flatnonzero(events[first:last + 1])
     if not hits.size:
         return None
-    bubble_index = first + int(hits[-1])
-    code = int(events[bubble_index])
+    flip_index = first + int(hits[-1])
+    bubble_index = flip_index + BUBBLE_OFFSET
+    code = int(events[flip_index])
     direction = "LONG" if code > 0 else "SHORT"
     wanted = "BULLISH" if code > 0 else "BEARISH"
 
@@ -2264,15 +2267,16 @@ def detect_new_strategy_signal(
     def aligned(i: int) -> bool:
         return classify_h4_trend(cl[i], st[i], ema[i]) == wanted
 
-    if not aligned(last) or any(aligned(i) for i in range(bubble_index, last)):
+    entry_index = next((i for i in range(bubble_index, last + 1) if aligned(i)), None)
+    if entry_index is None or last != max(entry_index, flip_index):
         return None
 
     interval_ms = int(TIMEFRAME_MS[SIGNAL_TIMEFRAME])
     bubble_open_ms = int(ts[bubble_index])
     confirm_open_ms = int(ts[last])
     confirm_close_ms = confirm_open_ms + interval_ms
-    entry = float(cl[last])
-    stop = float(st[last])
+    entry = float(cl[entry_index])
+    stop = float(st[entry_index])
     protective = stop < entry if direction == "LONG" else stop > entry
     if not (np.isfinite(entry) and np.isfinite(stop) and entry > 0 and stop > 0 and protective):
         return None
@@ -2288,7 +2292,7 @@ def detect_new_strategy_signal(
         "trend": wanted,
         "h4_close": entry,
         "h4_supertrend": stop,
-        "h4_ema100": float(ema[last]),
+        "h4_ema100": float(ema[entry_index]),
         "bubble_open_time_ms": bubble_open_ms,
         "bubble_close_time_ms": bubble_open_ms + interval_ms,
         "bubble_candles_ago": int(last - bubble_index),
@@ -2304,7 +2308,7 @@ def detect_new_strategy_signal(
         "reference_sl": stop,
         "initial_risk_at_signal": abs(entry - stop),
         "supertrend_line": stop,
-        "supertrend_direction": int(st_dir[last]),
+        "supertrend_direction": int(st_dir[entry_index]),
         "supertrend_atr_length": H4_SUPERTREND_ATR_LENGTH,
         "supertrend_factor": H4_SUPERTREND_FACTOR,
         "rr_target": ENTRY_RR,
@@ -2316,5 +2320,7 @@ def detect_new_strategy_signal(
         "trend_length": length,
         "expires_at_ms": int(expires_ms),
         "signal_index": last,
+        "flip_index": flip_index,
+        "entry_index": entry_index,
         "bubble_index": bubble_index,
     }
