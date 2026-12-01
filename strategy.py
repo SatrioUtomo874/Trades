@@ -1,13 +1,11 @@
 #!/usr/bin/env python3
-"""VOLUMATIC TREND v4.0.0.
+"""VOLUMATIC TREND v4.0.0 (H4 confluence).
 
-D1 trend filter: strict three-price order: LONG EMA100 < ST10x3 < Close;
-SHORT Close < ST10x3 < EMA100. Any other order is consolidation.
-H4 signal: Pine-compatible Volumatic visual marker (LEN default 9) (plotshape offset=0).
-Entry target: close of the candle carrying that visual marker; a live retest
-triggers MARKET execution within a four-candle H4 lifetime.
-No SL and no TP: the position is closed when the opposite bubble is confirmed
-on a closed H4 candle. H4 SuperTrend 10x3 is only a side-of-entry validity check.
+Analysis uses H4 only: Volumatic bubble (LEN default 9) + EMA100 + SuperTrend 10x3.
+After a bubble, the next four H4 candles (bubble candle included) are checked in
+order; the first closed candle with LONG EMA100 < ST10x3 < Close (SHORT mirrored)
+is the entry level. SL = SuperTrend H4, TP = RR 1:1, both trailing with ST.
+An opposite bubble cancels an unfilled signal or force-closes a filled position.
 
 Original indicator attribution/license notice: © ChartPrime, MPL-2.0.
 """
@@ -35,15 +33,15 @@ TIMEFRAME_INTERVALS = {"M15": "15m", "H4": "4h", "D1": "1d"}
 SUPPORTED_TIMEFRAMES = ("H4",)
 EMA_TIMEFRAME = "H4"
 SIGNAL_TIMEFRAME = "H4"
-TREND_TIMEFRAME = "D1"
-SIGNAL_MODE = "H4_BUBBLE_CLOSE_RETEST"
-USE_SL_TP = False
+TREND_TIMEFRAME = "H4"
+SIGNAL_MODE = "H4_BUBBLE_EMA_ST_CONFLUENCE"
+USE_SL_TP = True
 SUPERTREND_ATR_LENGTH = 10
 SUPERTREND_FACTOR = 3.0
 H4_SUPERTREND_ATR_LENGTH = 10
 H4_SUPERTREND_FACTOR = 3.0
 H4_EMA_LENGTH = 100
-ENTRY_RR = 2.0
+ENTRY_RR = 1.0
 SIGNAL_TRACE_CANDLES = 4
 MIN_SUPERTREND_ATR_LENGTH = 1
 # Binance Futures returns at most 1,500 klines per request; reserve 20 bars
@@ -2226,156 +2224,59 @@ def classify_h4_trend(close_price: Any, supertrend_price: Any, ema100_price: Any
     return "CONSOLIDATION"
 
 
-def _h4_trend_snapshot(
-    candles: Any, confirmation_close_ms: int,
-) -> dict[str, Any] | None:
-    """Return the H4 ST10/EMA100 trend from the latest fully closed H4 bar.
-
-    The selected bar must be the exact H4 candle known at the M15
-    confirmation close. This prevents both forming-candle use and look-ahead.
-    """
-    try:
-        ts, _o, high, low, close, _v = _extract_columns(candles)
-    except (TypeError, ValueError, IndexError):
-        return None
-    h4_ms = int(TIMEFRAME_MS[TREND_TIMEFRAME])
-    expected_open_ms = (int(confirmation_close_ms) // h4_ms) * h4_ms - h4_ms
-    h4_index = int(np.searchsorted(ts, expected_open_ms, side="right") - 1)
-    if (
-        h4_index < H4_EMA_LENGTH - 1
-        or h4_index >= len(close)
-        or int(ts[h4_index]) != expected_open_ms
-    ):
-        return None
-    prefix_close = close[:h4_index + 1]
-    ema = calculate_ema_tv(prefix_close, H4_EMA_LENGTH)
-    st, _direction = _backtest_supertrend(
-        high[:h4_index + 1], low[:h4_index + 1], prefix_close,
-        H4_SUPERTREND_ATR_LENGTH, H4_SUPERTREND_FACTOR,
-    )
-    close_value = float(prefix_close[-1])
-    ema_value = float(ema[-1]) if len(ema) else float("nan")
-    st_value = float(st[-1]) if len(st) else float("nan")
-    if not all(np.isfinite(x) and x > 0 for x in (close_value, ema_value, st_value)):
-        return None
-    # One canonical strict classifier is used for both the ALT and BTC H4 gates.
-    trend = classify_h4_trend(close_value, st_value, ema_value)
-    return {
-        "trend": trend,
-        "open_time_ms": int(ts[h4_index]),
-        "close": close_value,
-        "supertrend": st_value,
-        "ema100": ema_value,
-    }
-
-
 def detect_new_strategy_signal(
-    m15_with_forming: Any,
-    h4_closed: Any,
+    h4_with_forming: Any,
     *,
     symbol: str,
     trend_length: int = DEFAULT_TREND_LENGTH,
-    btc_h4_closed: Any | None = None,
-    btc_filter_enabled: bool = True,
 ) -> dict[str, Any] | None:
-    """Evaluate the newest confirmed visual Volumatic marker against H4 trend.
+    """Detect the H4 bubble + EMA100 + SuperTrend confluence on the newest closed candle.
 
-    m15_with_forming contains closed M15 rows plus one forming row. Pine's
-    plotshape(offset=0) puts the marker on signal_index, so target entry is
-    the close of the candle that confirms the flip.
+    The last row is the forming candle and is ignored. The latest bubble inside
+    the last SIGNAL_TRACE_CANDLES closed candles sets the direction. The newest
+    closed candle must satisfy the strict three-price order and no earlier candle
+    since the bubble may have satisfied it (entry = first satisfying close).
     """
     length = normalize_trend_length(trend_length)
-    m15 = _extract_columns(m15_with_forming)
-    m15_ts, m15_o, m15_h, m15_l, m15_c, m15_v = m15
-    h4_ts, h4_o, h4_h, h4_l, h4_c, h4_v = _extract_columns(h4_closed)
-    if len(m15_c) < max(12, length + 8) or len(h4_c) < H4_EMA_LENGTH + 10:
+    ts, op, hi, lo, cl, vol = _extract_columns(h4_with_forming)
+    n = len(cl) - 1
+    if n < H4_EMA_LENGTH + 10:
         return None
-
-    # Exclude the current, still-forming M15 bar.
-    closed_ts = m15_ts[:-1]
-    closed_o = m15_o[:-1]
-    closed_h = m15_h[:-1]
-    closed_l = m15_l[:-1]
-    closed_c = m15_c[:-1]
-    closed_v = m15_v[:-1]
-    if len(closed_c) < 3:
-        return None
-
-    # calculate_indicators mirrors the supplied Pine vtTrend expression:
-    # ta.ema(EMA-SWMA(close, LEN)[1] < ta.ema(close, LEN)). A transition on
-    # bar i is drawn on bar i by plotshape(..., offset=0).
-    indicators = calculate_indicators(
-        {
-            "t": closed_ts, "o": closed_o, "h": closed_h, "l": closed_l,
-            "c": closed_c, "v": closed_v,
-        },
-        trend_length=length,
-        atr_length=ATR_LENGTH,
-        ema_filter_length=None,
+    ts, op, hi, lo, cl, vol = ts[:n], op[:n], hi[:n], lo[:n], cl[:n], vol[:n]
+    ind = calculate_indicators(
+        {"t": ts, "o": op, "h": hi, "l": lo, "c": cl, "v": vol},
+        trend_length=length, atr_length=ATR_LENGTH, ema_filter_length=None,
     )
-    signal_index = len(closed_c) - 1
-    if signal_index < 2:
+    events = ind["signal"]
+    last = n - 1
+    first = max(0, last - SIGNAL_TRACE_CANDLES + 1)
+    hits = np.flatnonzero(events[first:last + 1])
+    if not hits.size:
         return None
-    signal_code = int(indicators["signal"][signal_index])
-    if signal_code == 0:
+    bubble_index = first + int(hits[-1])
+    code = int(events[bubble_index])
+    direction = "LONG" if code > 0 else "SHORT"
+    wanted = "BULLISH" if code > 0 else "BEARISH"
+
+    ema = calculate_ema_tv(cl, H4_EMA_LENGTH)
+    st, st_dir = _backtest_supertrend(hi, lo, cl, H4_SUPERTREND_ATR_LENGTH, H4_SUPERTREND_FACTOR)
+
+    def aligned(i: int) -> bool:
+        return classify_h4_trend(cl[i], st[i], ema[i]) == wanted
+
+    if not aligned(last) or any(aligned(i) for i in range(bubble_index, last)):
         return None
-    bubble_index = signal_index
-    direction = "LONG" if signal_code > 0 else "SHORT"
-    bubble_open_ms = int(closed_ts[bubble_index])
-    confirmation_open_ms = int(closed_ts[signal_index])
+
     interval_ms = int(TIMEFRAME_MS[SIGNAL_TIMEFRAME])
-
-    # Altcoin D1 reference must itself have closed by the time the confirming
-    # H4 candle closed. Never use a forming H4 candle or future H4 values.
-    confirmation_close_ms = confirmation_open_ms + interval_ms
-    alt_trend_state = _h4_trend_snapshot(
-        {"t": h4_ts, "o": h4_o, "h": h4_h, "l": h4_l, "c": h4_c, "v": h4_v},
-        confirmation_close_ms,
-    )
-    if alt_trend_state is None:
-        return None
-    trend = str(alt_trend_state["trend"])
-    h4_close = float(alt_trend_state["close"])
-    h4_st_value = float(alt_trend_state["supertrend"])
-    h4_ema_value = float(alt_trend_state["ema100"])
-    if trend == "CONSOLIDATION":
-        return None
-    if (trend == "BEARISH" and direction != "SHORT") or (trend == "BULLISH" and direction != "LONG"):
-        return None
-
-    # Optional BTC H4 trend gate. It is deliberately identical to the ALT gate
-    # and must agree with both the ALT trend and the M15 bubble direction.
-    btc_trend_state: dict[str, Any] | None = None
-    if bool(btc_filter_enabled):
-        if btc_h4_closed is None:
-            return None
-        btc_trend_state = _h4_trend_snapshot(btc_h4_closed, confirmation_close_ms)
-        if btc_trend_state is None:
-            return None
-        btc_trend = str(btc_trend_state["trend"])
-        if btc_trend != trend:
-            return None
-
-    # Reference stop and target entry both come from the latest fully closed
-    # candle, which is also the visual marker candle (offset=0).
-    m15_st, m15_st_direction = _backtest_supertrend(
-        closed_h, closed_l, closed_c,
-        SUPERTREND_ATR_LENGTH, SUPERTREND_FACTOR,
-    )
-    stop = float(m15_st[-1]) if len(m15_st) else float("nan")
-    entry = float(closed_c[bubble_index])
-    if not all(np.isfinite(x) and x > 0 for x in (entry, stop)):
-        return None
+    bubble_open_ms = int(ts[bubble_index])
+    confirm_open_ms = int(ts[last])
+    confirm_close_ms = confirm_open_ms + interval_ms
+    entry = float(cl[last])
+    stop = float(st[last])
     protective = stop < entry if direction == "LONG" else stop > entry
-    if not protective:
+    if not (np.isfinite(entry) and np.isfinite(stop) and entry > 0 and stop > 0 and protective):
         return None
-    risk = abs(entry - stop)
-    if risk <= max(1e-12, entry * 1e-12):
-        return None
-
-    # Four candles total including the visual-marker candle: bubble candle plus
-    # the next three M15 candles. Expiry is the open of candle number five.
-    expires_ms = bubble_open_ms + SIGNAL_TRACE_CANDLES * interval_ms
+    expires_ms = max(bubble_open_ms + SIGNAL_TRACE_CANDLES * interval_ms, confirm_close_ms + interval_ms)
     return {
         "strategy": STRATEGY_NAME,
         "strategy_version": STRATEGY_VERSION,
@@ -2383,48 +2284,37 @@ def detect_new_strategy_signal(
         "symbol": str(symbol).upper(),
         "timeframe": SIGNAL_TIMEFRAME,
         "direction": direction,
-        "signal": "BLUE" if direction == "LONG" else "RED",
-        "trend": trend,
-        "trend_timeframe": TREND_TIMEFRAME,
-        "trend_h4_open_time_ms": int(alt_trend_state["open_time_ms"]),
-        "trend_h4_close": h4_close,
-        "trend_h4_supertrend": h4_st_value,
-        "trend_h4_ema100": h4_ema_value,
-        "trend_h4_supertrend_atr": H4_SUPERTREND_ATR_LENGTH,
-        "trend_h4_supertrend_factor": H4_SUPERTREND_FACTOR,
-        "trend_h4_ema_length": H4_EMA_LENGTH,
-        "btc_filter_enabled": bool(btc_filter_enabled),
-        "btc_trend": (str(btc_trend_state["trend"]) if btc_trend_state is not None else "OFF"),
-        "btc_h4_open_time_ms": (int(btc_trend_state["open_time_ms"]) if btc_trend_state is not None else None),
-        "btc_h4_close": (float(btc_trend_state["close"]) if btc_trend_state is not None else None),
-        "btc_h4_supertrend": (float(btc_trend_state["supertrend"]) if btc_trend_state is not None else None),
-        "btc_h4_ema100": (float(btc_trend_state["ema100"]) if btc_trend_state is not None else None),
-        "trend_valid": True,
+        "signal": "BLUE" if code > 0 else "RED",
+        "trend": wanted,
+        "h4_close": entry,
+        "h4_supertrend": stop,
+        "h4_ema100": float(ema[last]),
         "bubble_open_time_ms": bubble_open_ms,
         "bubble_close_time_ms": bubble_open_ms + interval_ms,
-        "confirmation_open_time_ms": confirmation_open_ms,
-        "confirmation_close_time_ms": confirmation_close_ms,
+        "bubble_candles_ago": int(last - bubble_index),
+        "confirmation_open_time_ms": confirm_open_ms,
+        "confirmation_close_time_ms": confirm_close_ms,
         "signal_open_time_ms": bubble_open_ms,
-        "signal_close_time_ms": bubble_open_ms + interval_ms,
+        "signal_close_time_ms": confirm_close_ms,
         "entry_price": entry,
         "limit_price": entry,
         "close_price": entry,
         "signal_close_price": entry,
         "stop_loss": stop,
         "reference_sl": stop,
-        "initial_risk_at_signal": risk,
+        "initial_risk_at_signal": abs(entry - stop),
         "supertrend_line": stop,
-        "supertrend_direction": int(m15_st_direction[-1]),
-        "supertrend_atr_length": SUPERTREND_ATR_LENGTH,
-        "supertrend_factor": SUPERTREND_FACTOR,
+        "supertrend_direction": int(st_dir[last]),
+        "supertrend_atr_length": H4_SUPERTREND_ATR_LENGTH,
+        "supertrend_factor": H4_SUPERTREND_FACTOR,
         "rr_target": ENTRY_RR,
         "rr_min": ENTRY_RR,
         "rr_max": ENTRY_RR,
         "take_profit": None,
-        "take_profit_source": "NONE",
-        "take_profit_rr": None,
+        "take_profit_source": "RR_FIXED",
+        "take_profit_rr": ENTRY_RR,
         "trend_length": length,
-        "expires_at_ms": expires_ms,
-        "signal_index": signal_index,
+        "expires_at_ms": int(expires_ms),
+        "signal_index": last,
         "bubble_index": bubble_index,
     }
