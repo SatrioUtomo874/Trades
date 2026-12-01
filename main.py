@@ -3,11 +3,11 @@ from __future__ import annotations
 
 """Volumatic strategy v4 live engine.
 
-Analysis: H4 SuperTrend(10, 3) + EMA100 alignment; M15 Volumatic (LEN default 9, ubah via /len)
-visual marker (Pine offset=0) with a four-candle retest window at the visual
-marker candle's close. A valid retest sends one MARKET order. Initial SL and
-M15-close trailing uses SuperTrend(14, 2.5); TP uses the runtime-configured RR
-from actual fill and initial risk. Legacy filled positions retain v3 management.
+Analysis (H4 only): Volumatic bubble (LEN default 9, /len) + EMA100 + SuperTrend(10, 3).
+Within four H4 candles after a bubble, the first close with EMA100 > ST > Close (SHORT)
+or EMA100 < ST < Close (LONG) is the entry level. SL = SuperTrend H4, TP = RR 1:1 from
+the actual fill; SL trails the SuperTrend each H4 close and TP shifts by the same amount.
+Opposite bubble: cancels an unfilled signal, force-closes a filled position.
 
 The main process owns Binance REST/private execution, WebSocket streams,
 Telegram, PAPER/REAL ledger, scanner, logging, safety controls and persistence.
@@ -250,7 +250,7 @@ KLINE_HISTORY = max(400, min(499, int(os.getenv("VOLUMATIC_KLINE_HISTORY", "499"
 EXCLUDED_SYMBOLS = {"BTCUSDT", "ETHUSDT"} | {
     x.strip().upper() for x in (os.getenv("EXCLUDED_SYMBOLS", "") or "").split(",") if x.strip()
 }
-BTC_EMA_FILTER_SYMBOL = "BTCUSDT"  # TradingView BTCUSDT.P USD-M perpetual reference
+STRATEGY_PROFILE = "H4_CONFLUENCE_V1"
 
 REAL_PRIORITY: contextvars.ContextVar[bool] = contextvars.ContextVar("real_priority", default=False)
 REAL_EARLY: contextvars.ContextVar[bool] = contextvars.ContextVar("real_early", default=False)
@@ -835,6 +835,10 @@ class Trade:
     # Exchange-adopted positions must have their live Algo orders inventoried
     # before the engine is allowed to install/replace a protective stop.
     exchange_algo_sync_complete: bool = False
+    # TP shifts with every SL trail (same price delta); the target is persisted
+    # until Binance confirms the new SL, then the TP Algo order is repriced.
+    tp_follow_st: bool = False
+    trailing_tp_target: Decimal | None = None
 
     @property
     def entry_side(self) -> str:
@@ -935,8 +939,10 @@ class Trade:
             "trailing_replace_old_trigger": decimal_to_str(self.trailing_replace_old_trigger),
             "trailing_replace_submit_ambiguous": bool(self.trailing_replace_submit_ambiguous),
             "trailing_conflict_warning_sent": bool(self.trailing_conflict_warning_sent),
+            "tp_follow_st": bool(self.tp_follow_st),
+            "trailing_tp_target": decimal_to_str(self.trailing_tp_target),
             "exchange_algo_sync_complete": bool(self.exchange_algo_sync_complete),
-            "entry_reason": f"D1 SuperTrend10/3 + EMA100 trend gate; {SIGNAL_TF} Volumatic LEN{self.trend_length} visual marker close retest; no SL/TP; exit on opposite bubble close",
+            "entry_reason": f"{SIGNAL_TF} Volumatic LEN{self.trend_length} bubble + EMA100 + ST10x3 confluence; SL ST trailing, TP RR shifts with SL; opposite bubble cancels/force-closes",
             "price_exp_reason": (
                 "Unfilled local entry watch expires 1 hour after the M15 bubble candle formed; an opposite bubble cancels the trace."
             ),
@@ -1139,6 +1145,8 @@ class Trade:
             trailing_replace_submit_ambiguous=bool(row.get("trailing_replace_submit_ambiguous", False)),
             trailing_conflict_warning_sent=bool(row.get("trailing_conflict_warning_sent", False)),
             exchange_algo_sync_complete=bool(row.get("exchange_algo_sync_complete", False)),
+            tp_follow_st=bool(row.get("tp_follow_st", False)),
+            trailing_tp_target=dec("trailing_tp_target"),
         )
 
 
@@ -5219,12 +5227,11 @@ class TradingEngine:
         self._len_override: int | None = None
         self.trend_length = volumatic.DEFAULT_TREND_LENGTH
         self.ema_filter_length: int | tuple[int, int] | None = None
-        self.btc_filter_enabled = True  # Optional BTC H4 ST10x3 + EMA100 trend alignment gate
         self.h1_enabled = False  # Legacy compatibility field; H1 is not used by strategy v4
         self._h1_toggle_generation = 0
         self.supertrend_atr_length = 14
         self.supertrend_factor = 2.5
-        self.rr_target = Decimal("2")
+        self.rr_target = Decimal("1")
         self.rr_min = self.rr_target
         self.rr_max = self.rr_target
         self.scan_enabled = False
@@ -5760,20 +5767,22 @@ class TradingEngine:
                 self._len_override = None
             self.trend_length = self._len_override or volumatic.DEFAULT_TREND_LENGTH
             self.ema_filter_length = None
-            self.btc_filter_enabled = bool(payload.get("btc_filter_enabled", True))
             self.fc_enabled = bool(payload.get("forced_close_enabled", False))
             self.h1_enabled = False
             self.supertrend_atr_length = 14
             self.supertrend_factor = 2.5
-            raw_rr = payload.get("rr_target", payload.get("rr_min", "2"))
+            raw_rr = (
+                payload.get("rr_target", payload.get("rr_min", "1"))
+                if payload.get("strategy_profile") == STRATEGY_PROFILE else "1"
+            )
             try:
                 restored_rr = Decimal(str(raw_rr))
                 if not restored_rr.is_finite() or restored_rr <= 0 or restored_rr > Decimal("1000"):
                     raise ValueError("RR runtime di luar rentang")
                 self.rr_target = restored_rr
             except (InvalidOperation, ValueError, TypeError):
-                self.rr_target = Decimal("2")
-                log.warning("[SETTINGS] RR tidak valid; default 2R digunakan.")
+                self.rr_target = Decimal("1")
+                log.warning("[SETTINGS] RR tidak valid; default 1R digunakan.")
             self.rr_min = self.rr_target
             self.rr_max = self.rr_target
             # Scanner arming is intentionally SESSION-ONLY. A fresh /try (or
@@ -5919,7 +5928,7 @@ class TradingEngine:
                 "trend_length": self.trend_length,
                 "len_override": self._len_override,
                 "ema_filter_length": list(self.ema_filter_length) if isinstance(self.ema_filter_length, tuple) else self.ema_filter_length,
-                "btc_filter_enabled": bool(self.btc_filter_enabled),
+                "strategy_profile": STRATEGY_PROFILE,
                 "forced_close_enabled": bool(self.fc_enabled),
                 "h1_enabled": bool(self.h1_enabled),
                 "supertrend_atr_length": self.supertrend_atr_length,
@@ -6751,12 +6760,11 @@ class TradingEngine:
         self.timeframe = SIGNAL_TF
         self.trend_length = self._len_override or volumatic.DEFAULT_TREND_LENGTH
         self.ema_filter_length = None
-        self.btc_filter_enabled = True
         self.h1_enabled = False
         self._h1_toggle_generation = 0
         self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
         self.supertrend_factor = volumatic.SUPERTREND_FACTOR
-        self.rr_target = Decimal("2")
+        self.rr_target = Decimal("1")
         self.rr_min = self.rr_target
         self.rr_max = self.rr_target
         self.margin_usdt = DEFAULT_MARGIN_USDT
@@ -6847,19 +6855,18 @@ class TradingEngine:
         self._fc_reset_state()
         self._fc_task = asyncio.create_task(self._fc_guard_loop(), name="volumatic-fc-guard")
         log.info(
-            f"[START] FRESH Volumatic session | scanner=OFF | {SIGNAL_TF} LEN{self.trend_length} | D1 ST10x3 + EMA100 | "
-            "no SL/TP | permanent bans loaded=%s",
+            f"[START] FRESH Volumatic session | scanner=OFF | {SIGNAL_TF} LEN{self.trend_length} | EMA100 + ST10x3 | "
+            "SL ST trailing + TP RR | permanent bans loaded=%s",
             len(self.banned_symbols),
         )
         await self.reply(
             "🟢 VOLUMATIC TREND V4 / FRESH SESSION\n\n"
             "Runtime state : CLEAN (trade/sesi lama tidak dimuat otomatis)\n"
             f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
-            "Trend filter  : D1 SuperTrend ATR10 Factor3 + EMA100 Close\n"
-            f"Signal        : {SIGNAL_TF} Volumatic LEN{self.trend_length} visual marker (Pine offset 0)\n"
-            "Entry         : close candle marker saat retest → MARKET\n"
-            f"Signal trace  : 4 candle {SIGNAL_TF} total termasuk candle marker\n"
-            f"Exit          : tanpa SL/TP · tutup saat bubble berlawanan close {SIGNAL_TF}\n"
+            f"Analisa       : {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + SuperTrend ATR10 Factor3\n"
+            f"Signal trace  : 4 candle {SIGNAL_TF} setelah bubble (candle bubble termasuk)\n"
+            "Entry         : close pertama yang memenuhi EMA100/ST/Close searah\n"
+            f"Exit          : SL ST trailing · TP RR ikut ST · bubble lawan batal/force close {SIGNAL_TF}\n"
             f"Max positions : {self.max_active_trades}\n"
             "Scanner       : OFF — menunggu /scan on atau /scan schedule\n"
             "REAL          : OFF — menunggu /real on\n"
@@ -7066,9 +7073,9 @@ class TradingEngine:
         unknown = int(stats.get("unknown", 0))
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
-            f"ENGINE    : {SIGNAL_TF} VOLUMATIC VISUAL MARKER LEN{self.trend_length} · D1 ST10×3 + EMA100 · {SIGNAL_TF} ST10×3",
-            "ENTRY     : close candle visual bubble → retest → MARKET · trace 4 candles total",
-            f"EXIT      : no SL/TP · close on opposite bubble ({SIGNAL_TF} close)",
+            f"ENGINE    : {SIGNAL_TF} VOLUMATIC LEN{self.trend_length} + EMA100 + ST10×3",
+            "ENTRY     : close pertama (≤4 candle setelah bubble) dengan EMA100/ST/Close searah",
+            f"EXIT      : SL ST trailing · TP RR ikut ST · bubble lawan = batal/force close ({SIGNAL_TF})",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
             f"UNIVERSE  : {universe_total} symbols",
             f"STATE     : {state}",
@@ -7079,8 +7086,6 @@ class TradingEngine:
             f"BUBBLES   : BLUE {blue}  ·  RED {red}  ·  NONE {no_signal}",
             f"REJECTED  : {rejected}",
             f"EXECUTION : NEW {created}  ·  FILLED {filled}  ·  DEFERRED {deferred}  ·  UNKNOWN {unknown}",
-            "ALT D1 FILTER: LONG EMA100 < ST10×3 < Close; SHORT Close < ST10×3 < EMA100; other/equal = SKIP",
-            f"BTC D1 FILTER: {stats.get('btc_filter_status', 'UNKNOWN')} (same ST10×3 + EMA100 rule)",
             f"ENTRY GUARD: MAX BLOCK {int(stats.get('max_blocked', 0))}",
             f"OTHER     : DUPLICATE {int(stats.get('duplicate', 0))}  ·  ERRORS {int(stats.get('errors', 0))}",
             f"DURATION  : {elapsed:.1f}s",
@@ -7292,35 +7297,10 @@ class TradingEngine:
                 )
                 return
 
-            btc_filter_enabled = bool(self.btc_filter_enabled)
-            btc_h4_closed = None
-            btc_filter_status = "OFF"
-            if btc_filter_enabled:
-                btc_filter_status = "ON - DATA UNAVAILABLE (FAIL CLOSED)"
-                try:
-                    btc_h4_closed = await self.rest.get_klines(
-                        BTC_EMA_FILTER_SYMBOL, TREND_API, 499,
-                        TREND_MS, force_refresh=False,
-                        min_count=volumatic.H4_EMA_LENGTH + 10,
-                    )
-                    if btc_h4_closed is None or len(btc_h4_closed) < volumatic.H4_EMA_LENGTH + 10:
-                        raise RuntimeError("BTC D1 history belum cukup untuk EMA100 + SuperTrend.")
-                    btc_filter_status = f"ON - DATA READY ({len(btc_h4_closed)} H4 candles)"
-                except BinanceRateLimitError as exc:
-                    self._scan_interrupted_by_cooldown = True
-                    self._scan_trigger_now = True
-                    await self._notify_binance_cooldown(
-                        exc, source="BTC D1 TREND FILTER", symbol=BTC_EMA_FILTER_SYMBOL
-                    )
-                    log.warning("[SCAN V4] BTC D1 filter fetch ditahan rate limit; scan cycle ditunda.")
-                    return
-                except Exception as exc:
-                    log.warning("[SCAN V4] BTC D1 filter unavailable; all new entries fail closed: %s", exc)
             log.info(
-                f"[SCAN] start | {SIGNAL_TF} Volumatic LEN{self.trend_length} | ALT D1 ST10x3 + EMA100 | "
-                "BTC D1 filter=%s | no SL/TP | pairs=%s | batch_size=%s | cursor=%s",
-                "ON" if btc_filter_enabled else "OFF", len(universe),
-                SCAN_MAX_PAIRS_PER_CYCLE, self._scan_resume_cursor,
+                f"[SCAN] start | {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + ST10x3 | "
+                "SL ST trailing + TP RR | pairs=%s | batch_size=%s | cursor=%s",
+                len(universe), SCAN_MAX_PAIRS_PER_CYCLE, self._scan_resume_cursor,
             )
             await self._expire_due_pending()
             offset = self._scan_resume_cursor
@@ -7343,20 +7323,13 @@ class TradingEngine:
                     "blue": 0, "red": 0, "orders": 0, "filled": 0,
                     "deferred": 0, "unknown": 0, "max_blocked": 0,
                     "duplicate": 0, "ema_blocked": 0, "h1_ema_blocked": 0,
-                    "btc_ema_blocked": 0, "errors": 0, "details": [],
-                    "btc_filter_status": btc_filter_status,
+                    "errors": 0, "details": [],
                 }
                 interrupted = False
                 configuration_changed = False
                 for local_index, symbol in enumerate(batch):
                     absolute_index = offset + local_index
                     if not self._running or not self.scan_enabled:
-                        break
-                    if bool(self.btc_filter_enabled) != btc_filter_enabled:
-                        configuration_changed = True
-                        self._scan_resume_cursor = 0
-                        self._scan_resume_boundary_ms = 0
-                        self._scan_trigger_now = True
                         break
                     if self._binance_cooldown_remaining() > 0:
                         interrupted = True
@@ -7369,12 +7342,7 @@ class TradingEngine:
                         m15 = await self.rest.get_klines_with_forming(
                             symbol, SIGNAL_API, self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH), interval_ms
                         )
-                        h4 = await self.rest.get_klines(
-                            symbol, TREND_API, 499, TREND_MS,
-                            force_refresh=False,
-                            min_count=volumatic.H4_EMA_LENGTH + 10,
-                        )
-                        if m15 is None or len(m15) < 25 or h4 is None or len(h4) < 110:
+                        if m15 is None or len(m15) < volumatic.H4_EMA_LENGTH + 11:
                             stats["warmup"] += 1
                             self._scan_resume_cursor = absolute_index + 1
                             continue
@@ -7383,13 +7351,6 @@ class TradingEngine:
                         # confirmed M15 event model. This also catches/cancels
                         # opposite bubbles formed while an older trace is waiting.
                         await self._refresh_signal_trace_state(symbol, m15[:-1], 9)
-                        if bool(self.btc_filter_enabled) != btc_filter_enabled:
-                            configuration_changed = True
-                            self._scan_resume_cursor = 0
-                            self._scan_resume_boundary_ms = 0
-                            self._scan_trigger_now = True
-                            break
-
                         confirming_open_ms = int(m15["t"][-2])
                         forming_open_ms = int(m15["t"][-1])
                         key = f"M15:{symbol}"
@@ -7409,9 +7370,7 @@ class TradingEngine:
 
                         stats["analyzed"] += 1
                         signal = volumatic.detect_new_strategy_signal(
-                            m15, h4, symbol=symbol, trend_length=self.trend_length,
-                            btc_h4_closed=btc_h4_closed,
-                            btc_filter_enabled=btc_filter_enabled,
+                            m15, symbol=symbol, trend_length=self.trend_length,
                         )
                         self.last_processed_candles[key] = confirming_open_ms
                         if signal is None:
@@ -7435,11 +7394,11 @@ class TradingEngine:
                             stats["unknown"] += 1
                         elif outcome == "MAX_BLOCKED":
                             stats["max_blocked"] += 1
-                        elif outcome in {"DUPLICATE", "EXCHANGE_SLOT_EXISTS", "BANNED_SYMBOL", "MISSED", "BTC_FILTER_CHANGED", "SCANNER_OFF"}:
+                        elif outcome in {"DUPLICATE", "EXCHANGE_SLOT_EXISTS", "BANNED_SYMBOL", "MISSED", "SCANNER_OFF"}:
                             stats["duplicate"] += 1
                         stats["details"].append(
                             f"#{absolute_index + 1:04d} {symbol} {bubble}/{direction} "
-                            f"ALT-D1={signal.get('trend')} BTC-D1={signal.get('btc_trend', 'OFF')} "
+                            f"H4={signal.get('trend')} bubble={signal.get('bubble_candles_ago')}c lalu "
                             f"entry={fmt_num(signal.get('entry_price'), 10)} "
                             f"ST={fmt_num(signal.get('stop_loss'), 10)} {outcome}"[:220]
                         )
@@ -7479,9 +7438,9 @@ class TradingEngine:
                         await asyncio.sleep(SCAN_PAIR_DELAY_SECONDS)
 
                 await self._send_scan_batch_report(
-                    timeframe="M15 (Volumatic visual marker) + H4 trend",
+                    timeframe="H4 Volumatic + EMA100 + ST10x3",
                     trend_length=self.trend_length, ema_length=None,
-                    supertrend_atr_length=14, supertrend_factor=2.5,
+                    supertrend_atr_length=10, supertrend_factor=3.0,
                     rr_min=rr, rr_max=rr,
                     batch_number=batch_number,
                     batch_start=logical_start + 1, batch_end=logical_end,
@@ -7524,14 +7483,8 @@ class TradingEngine:
         self, signal: dict[str, Any], expiry_ms: int, *, source: str
     ) -> str:
         """Dispatch one closed M15 bubble; name kept for launcher/runtime compatibility."""
-        if (
-            not self.scan_enabled
-            or (
-                "btc_filter_enabled" in signal
-                and bool(signal.get("btc_filter_enabled")) != bool(self.btc_filter_enabled)
-            )
-        ):
-            return "SCANNER_OFF" if not self.scan_enabled else "BTC_FILTER_CHANGED"
+        if not self.scan_enabled:
+            return "SCANNER_OFF"
         pair = normalize_symbol(signal.get("symbol") or "")
         timeframe = SIGNAL_TF
         direction = str(signal.get("direction") or "").upper()
@@ -7842,11 +7795,6 @@ class TradingEngine:
         """Create a local retest watch at the visual Volumatic candle close."""
         if not self.scan_enabled:
             return "SCANNER_OFF"
-        if (
-            "btc_filter_enabled" in signal
-            and bool(signal.get("btc_filter_enabled")) != bool(self.btc_filter_enabled)
-        ):
-            return "BTC_FILTER_CHANGED"
         pair = normalize_symbol(signal.get("symbol") or "")
         direction = str(signal.get("direction") or "").upper()
         if not pair or direction not in {"LONG", "SHORT"}:
@@ -7854,7 +7802,7 @@ class TradingEngine:
         if pair in self.banned_symbols:
             return "BANNED_SYMBOL"
         if str(signal.get("signal_mode") or "").upper() != volumatic.SIGNAL_MODE:
-            raise ValueError("Signal ditolak: mode harus M15_BUBBLE_CLOSE_RETEST.")
+            raise ValueError(f"Signal ditolak: mode harus {volumatic.SIGNAL_MODE}.")
 
         bubble_open_ms = int(signal.get("bubble_open_time_ms") or 0)
         confirmation_close_ms = int(signal.get("confirmation_close_time_ms") or 0)
@@ -7885,11 +7833,6 @@ class TradingEngine:
         async with self._trade_lock:
             if not self.scan_enabled:
                 return "SCANNER_OFF"
-            if (
-                "btc_filter_enabled" in signal
-                and bool(signal.get("btc_filter_enabled")) != bool(self.btc_filter_enabled)
-            ):
-                return "BTC_FILTER_CHANGED"
             if pair in self.banned_symbols:
                 return "BANNED_SYMBOL"
             # An existing filled position (REAL or PAPER) always wins over a new
@@ -7976,9 +7919,10 @@ class TradingEngine:
                 rr_target=rr_target,
                 rr_min=rr_target,
                 rr_max=rr_target,
-                take_profit_source="NONE",
+                take_profit_source="RR_FIXED",
                 take_profit_rr=rr_target,
-                protection_state=NO_SLTP,
+                protection_state="NOT_REQUIRED",
+                tp_follow_st=True,
                 supertrend_atr_length=volumatic.SUPERTREND_ATR_LENGTH,
                 supertrend_factor=volumatic.SUPERTREND_FACTOR,
                 signal_close_price=entry,
@@ -8017,14 +7961,12 @@ class TradingEngine:
             await self.ws.add_symbol(pair)
             await self.reply(
                 f"{'🔵' if direction == 'LONG' else '🔴'} SIGNAL TRACE {direction} • {pair}\n"
-                f"D1 trend: {signal.get('trend')} | ST10×3 + EMA100\n"
-                f"{SIGNAL_TF}: Volumatic LEN{self.trend_length} visual marker\n"
-                f"Bubble candle: {format_wib(bubble_time)}\n"
-                f"TARGET ENTRY: {fmt_price(entry)} (close candle pembentuk bubble)\n"
+                f"{SIGNAL_TF}: Volumatic LEN{self.trend_length} bubble {signal.get('bubble_candles_ago', 0)} candle lalu ({format_wib(bubble_time)})\n"
+                f"EMA100 {fmt_price(self._safe_decimal(signal.get('h4_ema100')))} · ST10×3 {fmt_price(stop)} · Close {fmt_price(entry)}\n"
+                f"ENTRY: {fmt_price(entry)} (close candle konfirmasi)\n"
                 f"Trigger: harga di level/sisi lebih baik → MARKET segera; sisi lain → tunggu retest\n"
-                f"ST{volumatic.SUPERTREND_ATR_LENGTH}×{volumatic.SUPERTREND_FACTOR:g} {SIGNAL_TF} = {fmt_price(stop)} (acuan arah, bukan SL)\n"
-                f"Tanpa SL/TP · exit saat bubble berlawanan close {SIGNAL_TF}\n"
-                f"Expiry: {format_wib(expires_at)} · 4 candle {SIGNAL_TF} termasuk candle bubble\n"
+                f"SL: ST10×3 {SIGNAL_TF} {fmt_price(stop)} · TP RR 1:{decimal_to_str(rr_target)} (SL & TP ikut trailing ST)\n"
+                f"Batal jika bubble berlawanan sebelum terisi · expiry {format_wib(expires_at)}\n"
                 f"Mode: {'REAL' if trade.real_intent else 'PAPER'} · Margin {trade.margin_usdt} USDT · Leverage {trade.leverage}x"
             )
             if touch_now:
@@ -8474,6 +8416,26 @@ class TradingEngine:
         trade.real_state = "REAL_PENDING"
         await self._save_active_state()
 
+    def _notify_entry_filled(self, trade: Trade, source: str) -> None:
+        text = (
+            f"{'🟢' if trade.direction == 'LONG' else '🔴'} ENTRY TERCAPAI {trade.direction} • {trade.pair}\n"
+            f"Fill: {fmt_price(trade.fill_price)} · Mode {'REAL' if trade.real_enabled else 'PAPER'}\n"
+            f"SL ST10×3 {SIGNAL_TF}: {fmt_price(trade.stop_loss)} · TP RR 1:{decimal_to_str(trade.take_profit_rr)}: {fmt_price(trade.take_profit)}"
+        )
+        task = asyncio.create_task(self.reply(text), name=f"entry-filled-{trade.pair}")
+        self._entry_tasks.add(task)
+        task.add_done_callback(self._entry_tasks.discard)
+
+    def _spawn_tp_reprice(self, trade: Trade) -> None:
+        async def run() -> None:
+            try:
+                await self._ensure_real_protection(trade)
+            except Exception as exc:
+                log.warning("[TRAIL TP] %s reprice tertunda; maintenance mengulang: %s", trade.pair, str(exc)[:200])
+        task = asyncio.create_task(run(), name=f"tp-reprice-{trade.pair}")
+        self._entry_tasks.add(task)
+        task.add_done_callback(self._entry_tasks.discard)
+
     async def _install_protection_now(self, trade: Trade) -> None:
         """Place closePosition SL/TP immediately; maintenance continues on any failure."""
         if trade.protection_state in {"INVALID_RISK", NO_SLTP}:
@@ -8624,6 +8586,8 @@ class TradingEngine:
                 trade.protection_state = "WAITING_FOR_EXCHANGE" if trade.real_enabled else "PAPER_ACTIVE"
 
         trade.real_state = "REAL_FILLED" if trade.real_enabled else "PAPER_FILLED"
+        if first_fill and not trade.exchange_adopted and trade.strategy_version == volumatic.STRATEGY_VERSION:
+            self._notify_entry_filled(trade, source)
         event_name = "ORDER_FILLED" if first_fill else "ORDER_PARTIAL_FILL_UPDATED"
         event_extra = dict(
             fill_price=decimal_to_str(trade.fill_price), source=source,
@@ -8678,8 +8642,15 @@ class TradingEngine:
             raise _local_rate_limit_error("/fapi/v1/algoOrder")
         if trade.fill_price is None or trade.reference_sl is None:
             raise RuntimeError("Fill/SL reference belum tersedia untuk proteksi.")
-        risk_decimal = (trade.fill_price - trade.reference_sl if trade.direction == "LONG"
-                        else trade.reference_sl - trade.fill_price)
+        follow = bool(
+            trade.tp_follow_st and trade.take_profit is not None
+            and trade.initial_risk is not None and trade.initial_risk > 0
+        )
+        reprice = follow and str(trade.tp_algo_status or "").upper() == "REPRICE_REQUIRED"
+        risk_decimal = trade.initial_risk if follow else (
+            trade.fill_price - trade.reference_sl if trade.direction == "LONG"
+            else trade.reference_sl - trade.fill_price
+        )
         if risk_decimal <= 0:
             raise RuntimeError("SL Supertrend tidak berada di sisi protektif dari harga fill; proteksi ditolak.")
         trade.initial_risk = risk_decimal
@@ -8705,8 +8676,8 @@ class TradingEngine:
             close_side = "BUY"
 
         target = base_target
-        if tp_still_working and trade.take_profit is not None:
-            # Never alter an already-working Binance TP protection.
+        if (tp_still_working or follow) and trade.take_profit is not None:
+            # Never alter an already-working Binance TP; follow-ST trades carry their shifted TP.
             target = trade.take_profit
         elif trade.take_profit_source == "VOLUME_LIQUIDITY":
             candidate_pool = trade.liquidity_pool_price or trade.take_profit
@@ -8730,7 +8701,14 @@ class TradingEngine:
             trade.take_profit_rr = directional_reward_r(
                 trade.direction, trade.fill_price, base_target, trade.initial_risk
             ) or trade.rr_min
-        if stop <= 0 or target <= 0 or (trade.direction == "LONG" and not stop < trade.fill_price < target) or (trade.direction == "SHORT" and not target < trade.fill_price < stop):
+        if follow:
+            level_ok = stop < target if trade.direction == "LONG" else target < stop
+        else:
+            level_ok = (
+                stop < trade.fill_price < target if trade.direction == "LONG"
+                else target < trade.fill_price < stop
+            )
+        if stop <= 0 or target <= 0 or not level_ok:
             raise RuntimeError("Level TP/SL tidak valid pada harga fill aktual.")
         trade.stop_loss, trade.take_profit = stop, target
         trade.take_profit_rr = directional_reward_r(
@@ -8930,13 +8908,12 @@ class TradingEngine:
                                  sl_working_type="CONTRACT_PRICE",
                                  tp_working_type="MARK_PRICE", close_position=True)
         await self._save_active_state()
-        if trade.protection_state == "ACTIVE":
+        if trade.protection_state == "ACTIVE" and not reprice:
             await self.reply(
                 f"🛡️ BINANCE TP/SL AKTIF • {trade.pair} {trade.direction}\n"
-                f"Entry avg: {fmt_price(trade.fill_price)}\nSL Supertrend M15: {fmt_price(trade.stop_loss)}\n"
-                f"TP RR 1:{decimal_to_str(trade.take_profit_rr)} "
-                f"({('FIXED RR 1:' + (decimal_to_str(trade.rr_target) or '2')) if trade.strategy_version == volumatic.STRATEGY_VERSION else ('Volume Liquidity Trend' if trade.take_profit_source == 'VOLUME_LIQUIDITY' else 'legacy RR')}): "
-                f"{fmt_price(trade.take_profit)}\n"
+                f"Entry avg: {fmt_price(trade.fill_price)}\nSL Supertrend {SIGNAL_TF}: {fmt_price(trade.stop_loss)}\n"
+                f"TP RR 1:{decimal_to_str(trade.take_profit_rr)}: {fmt_price(trade.take_profit)}\n"
+                f"SL & TP ikut trailing ST tiap close {SIGNAL_TF}\n"
                 f"Trigger: SL Last Price / TP Mark Price\n"
                 "Mode: closePosition Algo Orders"
             )
@@ -9321,6 +9298,35 @@ class TradingEngine:
             final_reason = reason
         await self._finalize_trade(trade, "CLOSED", exit_price, final_reason)
 
+    _AMBIGUOUS_EXIT_REASONS = frozenset({
+        "EXCHANGE_POSITION_FLAT_WS", "EXCHANGE_POSITION_FLAT_RECONCILED",
+        "EXTERNAL_CLOSE_RECONCILED", "TP_SL_EXIT_RECONCILED",
+    })
+
+    @staticmethod
+    def _exit_by_levels(direction: str, price: Any, stop: Any, target: Any) -> str | None:
+        try:
+            px, sl, tp = Decimal(str(price)), Decimal(str(stop)), Decimal(str(target))
+        except (InvalidOperation, TypeError, ValueError):
+            return None
+        if direction == "LONG":
+            return "STOP_LOSS" if px <= sl else "TAKE_PROFIT" if px >= tp else None
+        return "STOP_LOSS" if px >= sl else "TAKE_PROFIT" if px <= tp else None
+
+    def _classify_exit_reason(self, trade: Trade, price: Decimal | None, reason: str) -> str:
+        """Exchange-detected flat: SL/TP if triggered or price reached it, else manual close."""
+        if reason not in self._AMBIGUOUS_EXIT_REASONS:
+            return reason
+        if str(trade.sl_algo_status or "").upper() in {"TRIGGERED", "FINISHED"}:
+            return "STOP_LOSS"
+        if str(trade.tp_algo_status or "").upper() in {"TRIGGERED", "FINISHED"}:
+            return "TAKE_PROFIT"
+        if price is not None and trade.stop_loss is not None and trade.take_profit is not None:
+            hit = self._exit_by_levels(trade.direction, price, trade.stop_loss, trade.take_profit)
+            if hit:
+                return hit
+        return "MANUAL_CLOSE_EXCHANGE"
+
     async def _finalize_trade(self, trade: Trade, result: str, exit_price: Decimal | None, reason: str) -> None:
         # Idempotent terminal transition: WS flat, Algo exit reconciliation, and
         # REST position reconciliation may all report the same close. The first
@@ -9333,6 +9339,8 @@ class TradingEngine:
         ):
             log.debug("[TRADE] duplicate terminal event ignored | id=%s status=%s reason=%s", trade.trade_id, trade.status, reason)
             return
+        if result == "CLOSED":
+            reason = self._classify_exit_reason(trade, exit_price, reason)
         trade.status = "CLOSED" if result == "CLOSED" else result
         trade.closed_at = now_utc()
         trade.result = result
@@ -10201,7 +10209,7 @@ class TradingEngine:
             )
 
     async def _exit_on_opposite_bubble(self, symbol: str, bubble: dict[str, Any]) -> None:
-        """Close filled no-SL/TP positions when an opposite bubble is confirmed after fill."""
+        """Force-close filled positions when an opposite bubble is confirmed after fill."""
         pair = normalize_symbol(symbol)
         direction = str(bubble.get("direction") or "").upper()
         confirm_ms = int(bubble.get("confirmation_time_ms") or 0)
@@ -10210,7 +10218,7 @@ class TradingEngine:
         victims = [
             t for t in self.active_trades.values()
             if t.pair == pair and t.status == "FILLED" and t.timeframe == SIGNAL_TF
-            and t.protection_state == NO_SLTP and t.direction != direction
+            and t.strategy_version == volumatic.STRATEGY_VERSION and t.direction != direction
             and int((t.filled_at or t.created_at).timestamp() * 1000) < confirm_ms
         ]
         if victims:
@@ -10289,7 +10297,7 @@ class TradingEngine:
         filled = [
             trade for trade in self.active_trades.values()
             if trade.pair == pair and trade.timeframe == SIGNAL_TF and trade.status == "FILLED"
-            and trade.protection_state == NO_SLTP
+            and trade.strategy_version == volumatic.STRATEGY_VERSION
         ]
         if filled:
             checkpoint = min(int((t.filled_at or t.created_at).timestamp() * 1000) for t in filled) - SIGNAL_MS * 2
@@ -10454,12 +10462,14 @@ class TradingEngine:
         trade.trailing_conflict_warning_sent = False
         trade.trailing_pending_algo_client_id = None
         trade.trailing_pending_algo_trigger = None
+        trade.trailing_tp_target = None
 
     async def _start_trailing_sl_replacement(
         self, trade: Trade, *, new_stop: Decimal, latest_st: Decimal,
-        close_ms: int, processed_close_ms: int,
+        close_ms: int, processed_close_ms: int, new_tp: Decimal | None = None,
     ) -> bool:
         """Persist a cancel-confirm-replace intent and advance it once immediately."""
+        trade.trailing_tp_target = new_tp
         old_id = trade.sl_algo_id
         old_client = trade.sl_client_algo_id
         old_stop = trade.stop_loss or trade.reference_sl
@@ -10908,6 +10918,8 @@ class TradingEngine:
     ) -> bool:
         old_trigger = trade.trailing_replace_old_trigger
         old_id = trade.trailing_replace_old_algo_id
+        tp_target = trade.trailing_tp_target
+        reprice_tp = False
         trade.sl_algo_id = int(algo_id)
         trade.sl_client_algo_id = client_id
         trade.sl_algo_status = str(status or "NEW").upper()
@@ -10933,8 +10945,15 @@ class TradingEngine:
                 previous_algo_id=old_id, new_algo_id=algo_id,
                 m15_close_time_ms=trade.trailing_last_close_ms,
             )
+            if tp_target is not None and tp_target > 0 and trade.tp_algo_id is not None:
+                trade.take_profit = tp_target
+                trade.tp_algo_status = "REPRICE_REQUIRED"
+                trade.protection_state = "PARTIAL"
+                reprice_tp = True
         self._clear_trailing_replace_state(trade)
         await self._save_active_state()
+        if reprice_tp:
+            self._spawn_tp_reprice(trade)
         log.info(
             "[TRAIL SL] %s REAL %s | SL=%s | algo=%s | status=%s",
             trade.pair, "previous SL restored" if restoring else "updated",
@@ -11024,7 +11043,8 @@ class TradingEngine:
                 raise RuntimeError("History M15 mengandung gap; trailing ditahan sampai data lengkap.")
 
             line, _direction = volumatic.calculate_supertrend(
-                history, atr_length=14, factor=2.5
+                history, atr_length=volumatic.H4_SUPERTREND_ATR_LENGTH,
+                factor=volumatic.H4_SUPERTREND_FACTOR,
             )
             latest_st_float = float(line[-1]) if len(line) else float("nan")
             if not math.isfinite(latest_st_float) or latest_st_float <= 0:
@@ -11173,9 +11193,19 @@ class TradingEngine:
             await self._save_active_state()
             return
 
+        new_tp = None
+        if trade.tp_follow_st and trade.take_profit is not None and old_stop is not None:
+            raw_tp = trade.take_profit + (new_stop - old_stop)
+            new_tp = (
+                quantized_price_ceiling(raw_tp, tick) if trade.direction == "LONG"
+                else quantized_price(raw_tp, tick)
+            )
+
         if not trade.real_enabled:
             trade.stop_loss = new_stop
             trade.reference_sl = new_stop
+            if new_tp is not None and new_tp > 0:
+                trade.take_profit = new_tp
             trade.trailing_last_st = latest_st
             trade.trailing_last_reason = "UPDATED_PAPER_FROM_LATEST_M15_ST"
             trade.trailing_last_close_ms = processed_close_ms
@@ -11225,7 +11255,7 @@ class TradingEngine:
 
         await self._start_trailing_sl_replacement(
             trade, new_stop=new_stop, latest_st=latest_st,
-            close_ms=close_ms, processed_close_ms=processed_close_ms,
+            close_ms=close_ms, processed_close_ms=processed_close_ms, new_tp=new_tp,
         )
 
     async def _backfill_m5_position_history(self, pair: str, before_open_ms: int, after_open_ms: int | None) -> bool:
@@ -13262,11 +13292,10 @@ class TradingEngine:
 
     async def _handle_timeframe(self, text: str) -> None:
         await self.reply(
-            "Timeframe strategi dikunci:\n"
-            "H4: SuperTrend ATR10 Factor3 + EMA100 close sebagai filter arah.\n"
-            f"M15: Volumatic LEN{self.trend_length} visual marker; entry pada close candle marker saat retest.\n"
-            "M15: SuperTrend ATR14 Factor2.5 sebagai initial SL dan trailing SL.\n"
-            f"TP tetap RR 1:{decimal_to_str(self.rr_target)} dari fill aktual dan initial risk. Gunakan /RR untuk mengubah RR entry baru."
+            "Timeframe strategi dikunci: H4 saja.\n"
+            f"Bubble Volumatic LEN{self.trend_length} → 4 candle H4 untuk EMA100 + SuperTrend ATR10 Factor3 searah; entry di close candle yang memenuhi.\n"
+            "SL = SuperTrend H4 (trailing tiap close H4); TP ikut bergeser sama besar dengan SL.\n"
+            f"TP awal RR 1:{decimal_to_str(self.rr_target)} dari fill aktual. Gunakan /RR untuk mengubah RR entry baru."
         )
 
     async def _handle_scan(self, text: str) -> None:
@@ -13284,9 +13313,9 @@ class TradingEngine:
             await self.reply(
                 "VOLUMATIC SCAN STATUS\n\n"
                 f"State: {state}\n"
-                "Strategy: ALT D1 ST10×3 + EMA100; BTC D1 filter " + ("ON" if self.btc_filter_enabled else "OFF") + f"; {SIGNAL_TF} Volumatic LEN{self.trend_length}\n"
-                "Entry: close candle marker → retest → MARKET; trace 4 candles total\n"
-                f"Exit: tanpa SL/TP · tutup saat bubble berlawanan close {SIGNAL_TF}\n"
+                f"Strategy: {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + ST10×3\n"
+                "Entry: close pertama dalam 4 candle setelah bubble yang memenuhi EMA100/ST/Close\n"
+                f"Exit: SL ST trailing + TP RR (ikut ST) · bubble berlawanan = batal/force close ({SIGNAL_TF} close)\n"
                 f"Active positions: {positions}/{self.max_active_trades}\n"
                 f"Pending retest traces: {pending_setups} · Legacy live LIMIT orders: {live_limits}\n"
                 "Rule: pending setup/order tidak memakai slot; scanner tetap mencari sinyal saat MAX penuh, tetapi entry baru diblokir.\n"
@@ -13414,8 +13443,8 @@ class TradingEngine:
                 ",".join(self.scan_schedule_slots) if self.scan_schedule_waiting else "none",
             )
             await self.reply(
-                f"🟢 Scanner ON • batch {SCAN_MAX_PAIRS_PER_CYCLE} • BTC D1 filter {'ON' if self.btc_filter_enabled else 'OFF'}\n"
-                f"ALT D1: ST10×3 + EMA100; {SIGNAL_TF} Volumatic LEN{self.trend_length} retest → MARKET; tanpa SL/TP, exit saat bubble berlawanan. Pending trace tidak memakai slot; scanner tetap memindai saat MAX penuh."
+                f"🟢 Scanner ON • batch {SCAN_MAX_PAIRS_PER_CYCLE}\n"
+                f"{SIGNAL_TF}: Volumatic LEN{self.trend_length} + EMA100 + ST10×3; SL ST trailing + TP RR ikut ST; bubble lawan = batal/force close. Pending tidak memakai slot; scanner tetap memindai saat MAX penuh."
             )
         else:
             # Acquire the same lock used by _handle_signal so no new trace can be
@@ -13474,37 +13503,6 @@ class TradingEngine:
             )
         await self._sync_ws_symbols()
         await self._save_runtime_settings()
-
-    async def _handle_btc_filter(self, text: str) -> None:
-        parts = str(text or "").split()
-        action = parts[1].lower() if len(parts) > 1 else "status"
-        if action == "status":
-            await self.reply(
-                f"BTC D1 TREND FILTER: {'ON' if self.btc_filter_enabled else 'OFF'}\n"
-                "Rule sama dengan ALT D1: LONG jika EMA100 < ST10×3 < Close; "
-                "SHORT jika Close < ST10×3 < EMA100.\n"
-                "Jika ON, arah BTC D1 wajib sama dengan trend ALT dan bubble H4. "
-                "Jika OFF, hanya gerbang BTC yang dilewati; filter ALT tetap wajib.\n"
-                "Command: /BTC ON atau /BTC OFF"
-            )
-            return
-        if action not in {"on", "off"} or len(parts) != 2:
-            await self.reply("Gunakan /BTC ON, /BTC OFF, atau /BTC untuk melihat status.")
-            return
-        enabled = action == "on"
-        if enabled == self.btc_filter_enabled:
-            await self.reply(f"BTC D1 Trend Filter sudah {'ON' if enabled else 'OFF'}; tidak ada perubahan.")
-            return
-        self.btc_filter_enabled = enabled
-        self._scan_resume_cursor = 0
-        self._scan_resume_boundary_ms = 0
-        self._scan_trigger_now = bool(self.scan_enabled and not self._autostop_triggered)
-        await self._save_runtime_settings()
-        await self.reply(
-            f"{'🟢' if enabled else '🟡'} BTC D1 TREND FILTER {'ON' if enabled else 'OFF'}.\n"
-            + ("Pair ALT hanya lolos jika arah BTC D1 sejalan dengan trend ALT dan bubble H4." if enabled
-               else "Filter BTC dilewati. Filter trend H4 ALT tetap wajib aktif.")
-        )
 
     async def _handle_len(self, text: str) -> None:
         """Read or change Volumatic M15 length for new scans and signal traces."""
@@ -14264,9 +14262,9 @@ class TradingEngine:
         lines = [
             f"ACTIVE POSITIONS • {slot_count}/{self.max_active_trades}\n"
             f"PENDING SETUPS (NOT COUNTED): {pending_slots} • LIVE LIMITS (NOT COUNTED): {live_limits}\n"
-            f"Strategy: D1 ST10×3 + EMA100 | {SIGNAL_TF} Volumatic LEN{self.trend_length} visual marker\n"
-            "Entry: marker-candle CLOSE retest → MARKET | tanpa SL/TP\n"
-            f"Exit: bubble berlawanan close {SIGNAL_TF}\n"
+            f"Strategy: {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + ST10×3\n"
+            "Entry: close konfirmasi → MARKET | SL ST trailing + TP RR ikut ST\n"
+            f"Exit: bubble berlawanan close {SIGNAL_TF} = batal/force close\n"
             f"Permanent bans: {len(self.banned_symbols)}\n"
             + (f"{snapshot_note}\n" if snapshot_note else "")
         ]
@@ -14302,7 +14300,7 @@ class TradingEngine:
                     f"⏳ {t.pair} • PENDING {t.direction} ({t.timeframe} • LEN {t.trend_length})\n"
                     f"Bubble candle close / ENTRY TARGET: {fmt_price(t.entry)}\n"
                     f"Trace status: {'ARMED' if t.entry_touch_armed else 'WAITING APPROACH'} | expires: {format_wib(t.expires_at)}\n"
-                    f"ST{volumatic.SUPERTREND_ATR_LENGTH}×{volumatic.SUPERTREND_FACTOR:g} acuan: {fmt_price(t.reference_sl)} | tanpa SL/TP\n"
+                    f"SL awal ST{volumatic.SUPERTREND_ATR_LENGTH}×{volumatic.SUPERTREND_FACTOR:g}: {fmt_price(t.reference_sl)} | TP RR 1:{decimal_to_str(t.take_profit_rr)} dari fill\n"
                     f"Qty: {format_qty(t.quantity or Decimal('0'))} | Margin: {t.margin_usdt} USDT | Lev: {t.leverage}x\n"
                     f"Sizing: {'MINIMUM AUTO' if t.min_margin_mode else 'FIXED TARGET'}\n"
                     + (
@@ -14314,7 +14312,7 @@ class TradingEngine:
                             else (
                                 f"Expires: {format_wib(t.expires_at)}\n"
                                 if t.entry_order_created_at else
-                                f"Entry validity: 4 candle {SIGNAL_TF} total termasuk candle marker\n"
+                                f"Valid sampai: {format_wib(t.expires_at)} · batal jika bubble berlawanan\n"
                             )
                         )
                     )
@@ -14348,9 +14346,9 @@ class TradingEngine:
                     + (
                         f"Tanpa SL/TP · exit saat bubble berlawanan close {t.timeframe}\n"
                         if t.protection_state == NO_SLTP else
-                        f"SL M15 SuperTrend trailing: {fmt_price(t.stop_loss or t.reference_sl)} | "
-                        f"TP fixed 1:{decimal_to_str(t.take_profit_rr)}: {fmt_price(t.take_profit)}\n"
-                        f"SuperTrend: ATR14 • Factor 2.5 | Strategy v{t.strategy_version}\n"
+                        f"SL {t.timeframe} SuperTrend trailing: {fmt_price(t.stop_loss or t.reference_sl)} | "
+                        f"TP 1:{decimal_to_str(t.take_profit_rr)} (ikut SL): {fmt_price(t.take_profit)}\n"
+                        f"SuperTrend: ATR{t.supertrend_atr_length} • Factor {t.supertrend_factor:g} | Strategy v{t.strategy_version}\n"
                         f"Protection: {t.protection_state} (SL {t.sl_algo_status} / TP {t.tp_algo_status})\n"
                         f"Algo IDs: SL {t.sl_algo_id or '-'} / TP {t.tp_algo_id or '-'}\n"
                         f"{self._trade_h1_ema_status_line(t)}\n"
@@ -14864,6 +14862,27 @@ class TradingEngine:
         except (InvalidOperation, ValueError, TypeError, OverflowError):
             return default
 
+    @classmethod
+    def _stats_exit_category(cls, row: dict[str, Any]) -> str:
+        reason = str(row.get("result_reason") or "").upper()
+        if "TAKE_PROFIT" in reason:
+            return "TP"
+        if "STOP_LOSS" in reason:
+            return "SL"
+        if reason.startswith("FORCED_CLOSE_ALT"):
+            return "WASPADA"
+        if "BUBBLE_EXIT" in reason or reason.startswith("OPPOSITE_BUBBLE"):
+            return "BUBBLE"
+        if reason in {"MANUAL_CLOSE", "FORCED_CLOSE_MANUAL", "MANUAL_CLOSE_EXCHANGE"}:
+            return "MANUAL"
+        if reason in cls._AMBIGUOUS_EXIT_REASONS:
+            hit = cls._exit_by_levels(
+                str(row.get("direction") or "").upper(), row.get("exit_price"),
+                row.get("stop_loss"), row.get("take_profit"),
+            )
+            return "TP" if hit == "TAKE_PROFIT" else "SL" if hit == "STOP_LOSS" else "MANUAL"
+        return "LAIN"
+
     def _build_stats_dashboard(self, *, auto_refresh: bool = True) -> str:
         """Render a live telemetry snapshot using in-memory caches only.
 
@@ -14906,6 +14925,19 @@ class TradingEngine:
                 closed_24h.append(row)
         pnl_24h = sum(self._stats_decimal(row.get("pnl_usdt")) for row in closed_24h)
         v4_closed = sum(1 for row in closed if str(row.get("strategy_version") or "") == volumatic.STRATEGY_VERSION)
+        exit_stats: dict[str, list[float]] = {key: [0, 0.0] for key in ("TP", "SL", "WASPADA", "BUBBLE", "MANUAL", "LAIN")}
+        for row in closed:
+            bucket = exit_stats[self._stats_exit_category(row)]
+            bucket[0] += 1
+            bucket[1] += self._stats_decimal(row.get("pnl_usdt"))
+        exit_labels = (
+            ("TP", "Kena TP"), ("SL", "Kena SL"), ("WASPADA", "Forced waspada"),
+            ("BUBBLE", "Bubble lawan"), ("MANUAL", "Close manual"), ("LAIN", "Lainnya (lama)"),
+        )
+        exit_lines = [
+            f"{label:<15}{int(exit_stats[key][0]):>4}x  {exit_stats[key][1]:+.4f} USDT"
+            for key, label in exit_labels if key != "LAIN" or exit_stats[key][0]
+        ]
 
         # Active exposure is projected by symbol+direction to avoid double
         # counting the local trade ledger and its corresponding exchange row.
@@ -15023,7 +15055,6 @@ class TradingEngine:
             scan_line = f"{scanner_state}  [{cursor}/{universe_count}] {self._stats_bar(scan_progress, 10)}"
         else:
             scan_line = scanner_state
-        btc_state = "ON" if self.btc_filter_enabled else "OFF"
         autostop_state = (
             "TRIGGERED" if self._autostop_triggered else
             (f"ARMED {decimal_to_str(self.autostop_percent)}%" if self.autostop_percent is not None else "OFF")
@@ -15065,12 +15096,15 @@ class TradingEngine:
             f"AVG WIN {avg_win:+.4f}   •   AVG LOSS {avg_loss:+.4f}   •   MAX DD {max_dd:.4f} USDT",
             f"TOTAL R {total_r:+.3f}R",
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
+            "[ EXIT BREAKDOWN / PNL ]",
+            *exit_lines,
+            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "[ EXPOSURE / EXECUTION ]",
             f"POSITIONS {active_count}/{self.max_active_trades} {self._stats_bar(capacity_pct, 10)}   FREE SLOTS {remaining_slots}",
             f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
             f"SCANNER {scan_line}",
-            f"ALT D1: EMA100 < ST < Close / Close < ST < EMA100   •   BTC FILTER {btc_state}",
-            f"{SIGNAL_TF} VT LEN{self.trend_length}   •   NO SL/TP   •   EXIT OPPOSITE BUBBLE",
+            f"{SIGNAL_TF}: EMA100 < ST < Close / Close < ST < EMA100",
+            f"VT LEN{self.trend_length}   •   SL ST TRAIL + TP RR   •   BUBBLE LAWAN = EXIT",
         ]
         if positions_view:
             lines.append("── LIVE POSITIONS ───────────────────────────")
@@ -15105,7 +15139,6 @@ class TradingEngine:
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "[ CONTROL ] /stats off = freeze  •  /stats refresh = update now",
             "[ DATA ] Harga/uPnL dari cache; balance dari REST snapshot terakhir. PnL ledger dapat berbeda dari fee/funding aktual.",
-            "[ RESOURCE ] /stats tidak membuat request REST Binance tambahan.",
             "╚══════════════════════════════════════════╝",
         ]
         output = "\n".join(lines)
@@ -15228,9 +15261,8 @@ class TradingEngine:
             "VOLUMATIC STATUS\n\n"
             f"Main: {'ONLINE' if self._running else 'OFFLINE'}\n"
             f"Strategy: {volumatic.STRATEGY_NAME} {volumatic.STRATEGY_VERSION}\n"
-            "ALT D1 trend: LONG EMA100 < ST10×3 < Close; SHORT Close < ST10×3 < EMA100; other/equal = SKIP\n"
-            f"BTC D1 trend filter: {'ON' if self.btc_filter_enabled else 'OFF'} (/BTC ON|OFF)\n"
-            f"Volumatic: {SIGNAL_TF} LEN{self.trend_length} visual marker (Pine offset 0)\nEntry: close candle marker ketika retest; MARKET segera; trace 4 candle total\nExit: tanpa SL/TP, tutup saat bubble berlawanan close {SIGNAL_TF}\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
+            f"{SIGNAL_TF}: LONG EMA100 < ST10×3 < Close; SHORT Close < ST10×3 < EMA100 (strict, urutan antar indikator bebas)\n"
+            f"Volumatic: {SIGNAL_TF} LEN{self.trend_length}; entry di close pertama dalam 4 candle setelah bubble\nExit: SL ST trailing + TP RR (ikut ST); bubble lawan batal/force close\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
             f"Scan schedule: {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}\n"
             f"Universe: {len(self.symbols)} | Market WS: {self.ws.status} | User WS: {self.user_ws.status} | Fresh prices: {fresh}\n"
             f"Pending setups (not counted): {pending} | Active positions: {filled}/{self.max_active_trades} | Live LIMITs: {live_limits}\n"
@@ -15329,7 +15361,6 @@ class TradingEngine:
             "COMMAND VOLUMATIC TREND V4\n\n"
             "/scan on|off|status - aktifkan/nonaktifkan/cek scanner\n"
             "/scan schedule - jadwal scanner WIB; pilih dengan /scan schedule 1,3,6\n"
-            "/BTC ON|OFF|status - aktif/nonaktif filter trend BTC D1\n"
             "/timeframe - lihat timeframe dan parameter strategi yang dikunci\n"
             "/RR [angka] - atur risk:reward TP; contoh /RR 1.5\n"
             "/len [angka|reset] - atur LEN Volumatic M15 (default 9); contoh /len 40\n"
@@ -15358,13 +15389,13 @@ class TradingEngine:
             "/resetstats - arsipkan lalu reset statistik trade\n"
             "/reset CONFIRM - reset history/event/catatan (tanpa mengubah posisi)\n"
             "/status - status sistem\n/help - bantuan\n\n"
-            f"BTC D1 FILTER: {'ON' if self.btc_filter_enabled else 'OFF'} (/BTC ON|OFF). Jika ON, arah BTC harus sama dengan ALT.\n"
             f"TAKE PROFIT RR: 1:{decimal_to_str(self.rr_target)} (/RR angka; contoh /RR 1.5).\n"
-            "STRATEGI TERKUNCI: SHORT jika Close D1 < ST10×3 < EMA100; LONG jika EMA100 < ST10×3 < Close D1. "
-            f"D1 selain kondisi tersebut dianggap konsolidasi. Pada {SIGNAL_TF}, bubble Volumatic LEN{self.trend_length} harus searah trend. "
-            "Entry adalah close candle visual marker (Pine offset 0), hanya ketika harga retest dari sisi pendekatan yang benar. "
-            f"Signal trace berlaku 4 candle {SIGNAL_TF} total termasuk candle marker; gap melewati target dianggap terlewat. "
-            f"Tanpa SL dan TP. Bubble lawan membatalkan trace yang belum entry dan menutup posisi yang sudah entry saat close {SIGNAL_TF}."
+            f"STRATEGI TERKUNCI ({SIGNAL_TF} saja): setelah bubble Volumatic LEN{self.trend_length}, dalam 4 candle (candle bubble termasuk) "
+            "close pertama yang memenuhi SHORT EMA100 > ST10×3 > Close (LONG sebaliknya) adalah titik entry. "
+            "SL = SuperTrend H4 (trailing), TP RR 1:1 ikut bergeser sama besar dengan SL. "
+            f"Bubble lawan membatalkan sinyal yang belum terisi dan force close posisi aktif saat close {SIGNAL_TF}.\n"
+            "Forced Close mode waspada (ATR M1 → close M5 0.8%) tetap aktif lewat /forced.\n"
+            "/stats menampilkan rincian exit: TP, SL, forced waspada, bubble lawan, close manual."
         )
 
     async def _dispatch_command(self, text: str) -> None:
@@ -15377,7 +15408,6 @@ class TradingEngine:
             return
         if command == "/timeframe": await self._handle_timeframe(text)
         elif command == "/scan": await self._handle_scan(text)
-        elif command == "/btc": await self._handle_btc_filter(text)
         elif command == "/rr": await self._handle_rr(text)
         elif command == "/len": await self._handle_len(text)
         elif command == "/max": await self._handle_max(text)
