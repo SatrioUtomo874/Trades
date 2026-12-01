@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-12-01T14:40:11.990328+00:00",
+  "updated_at": "2026-12-01T14:40:17.576668+00:00",
   "active_trades": [
     {
       "trade_id": "AGTUSDT-20261201-185451-367A87",
@@ -28,13 +28,13 @@
       "supertrend_atr_length": 10,
       "supertrend_factor": 3.0,
       "sl_algo_id": 4000002230899730,
-      "tp_algo_id": null,
+      "tp_algo_id": 4000002230899933,
       "retired_sl_algo_orders": [],
       "sl_client_algo_id": "VTSLSDT-20261201-185451-367A87",
       "tp_client_algo_id": "VTTPSDT-20261201-185451-367A87",
       "sl_algo_status": "NEW",
-      "tp_algo_status": "NOT_PLACED",
-      "protection_state": "WAITING_FOR_EXCHANGE",
+      "tp_algo_status": "NEW",
+      "protection_state": "ACTIVE",
       "protection_error": null,
       "protection_warning_sent": false,
       "protection_exit_reason": null,
