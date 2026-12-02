@@ -72,3 +72,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-02T04:00:24.090209+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BNTUSDT SHORT — CANCELED
+- Trade ID: `BNTUSDT-20261202-110012-421E98`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:01:01.628809+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KAIAUSDT SHORT — CANCELED
+- Trade ID: `KAIAUSDT-20261202-110022-F7EA2B`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:01:07.606169+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOWNSUSDT SHORT — CANCELED
+- Trade ID: `TOWNSUSDT-20261202-110027-2CA99B`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:01:09.529286+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ONDOUSDT SHORT — CANCELED
+- Trade ID: `ONDOUSDT-20261202-110024-75CC80`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:01:10.393239+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
