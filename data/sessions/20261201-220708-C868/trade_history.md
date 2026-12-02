@@ -102,3 +102,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-02T04:03:00.121989+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ONGUSDT SHORT — CANCELED
+- Trade ID: `ONGUSDT-20261202-070024-01E1E3`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:27:39.717606+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
