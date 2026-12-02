@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-02T00:00:00.463643+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SFPUSDT SHORT — CANCELED
+- Trade ID: `SFPUSDT-20261202-070027-178E89`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T03:59:25.549105+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
