@@ -96,3 +96,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-02T04:01:10.393239+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SOPHUSDT SHORT — CANCELED
+- Trade ID: `SOPHUSDT-20261202-110026-90B28A`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:03:00.121989+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
