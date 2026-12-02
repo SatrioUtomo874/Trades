@@ -17,7 +17,7 @@
   "leverage": 10,
   "min_margin_enabled": false,
   "last_processed_candles": {
-    "M15:0GUSDT": 1796155200000,
+    "M15:0GUSDT": 1796169600000,
     "M15:1000000MOGUSDT": 1796169600000,
     "M15:1000BONKUSDT": 1796169600000,
     "M15:1000CATUSDT": 1796169600000,
@@ -541,5 +541,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-02T04:04:13.248036+00:00"
+  "updated_at": "2026-12-02T04:08:12.289575+00:00"
 }
