@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-12-02T04:11:20.618164+00:00",
+  "updated_at": "2026-12-02T04:11:23.189322+00:00",
   "active_trades": [
     {
       "trade_id": "LUMIAUSDT-20261202-030031-83ED26",
@@ -2568,12 +2568,12 @@
       "liquidity_pool_timeframe": null,
       "supertrend_atr_length": 10,
       "supertrend_factor": 3.0,
-      "sl_algo_id": null,
+      "sl_algo_id": 4000002233217306,
       "tp_algo_id": null,
       "retired_sl_algo_orders": [],
       "sl_client_algo_id": "VTSLSDT-20261202-110023-C4F34A",
       "tp_client_algo_id": "VTTPSDT-20261202-110023-C4F34A",
-      "sl_algo_status": "NOT_PLACED",
+      "sl_algo_status": "NEW",
       "tp_algo_status": "NOT_PLACED",
       "protection_state": "WAITING_FOR_EXCHANGE",
       "protection_error": null,
