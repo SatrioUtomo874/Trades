@@ -42,3 +42,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-02T03:59:25.549105+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RSRUSDT SHORT — EXPIRED
+- Trade ID: `RSRUSDT-20261202-030039-94DAFB`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:00:00.164154+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JOEUSDT SHORT — EXPIRED
+- Trade ID: `JOEUSDT-20261202-030030-BEE72B`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:00:00.464909+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## METISUSDT SHORT — EXPIRED
+- Trade ID: `METISUSDT-20261202-030032-3FE700`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:00:00.758353+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RENDERUSDT SHORT — EXPIRED
+- Trade ID: `RENDERUSDT-20261202-030038-AD7E71`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T04:00:01.047835+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
