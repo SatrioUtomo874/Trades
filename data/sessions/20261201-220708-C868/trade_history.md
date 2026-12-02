@@ -18,3 +18,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-01T20:25:23.754806+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HBARUSDT SHORT — EXPIRED
+- Trade ID: `HBARUSDT-20261201-230017-DF5AD4`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T00:00:00.171612+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AINUSDT SHORT — EXPIRED
+- Trade ID: `AINUSDT-20261201-230008-E74F2E`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T00:00:00.273808+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CTSIUSDT SHORT — EXPIRED
+- Trade ID: `CTSIUSDT-20261201-230014-12F500`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-02T00:00:00.463643+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
