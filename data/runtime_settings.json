@@ -5,7 +5,7 @@
   "len_override": 40,
   "ema_filter_length": null,
   "strategy_profile": "H4_CONFLUENCE_V1",
-  "forced_close_enabled": false,
+  "forced_close_enabled": true,
   "h1_enabled": false,
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
@@ -541,5 +541,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-02T04:11:29.920511+00:00"
+  "updated_at": "2026-12-02T04:31:35.280098+00:00"
 }
