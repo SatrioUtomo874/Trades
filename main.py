@@ -5296,6 +5296,7 @@ class TradingEngine:
         self._live_signal_seen: dict[str, set[str]] = {}
         self._signal_retries: dict[str, dict[str, Any]] = {}
         self._bubble_trace_states: dict[str, dict[str, Any]] = {}
+        self._h1_checked: dict[str, int] = {}
         self._m15_distance_states: dict[str, dict[str, Any]] = {}
         self._m5_last_closed_end_ms: dict[str, int] = {}
         self._m5_last_closed_open_ms: dict[str, int] = {}
@@ -7827,6 +7828,13 @@ class TradingEngine:
             )
             return "INVALID_SL"
 
+        h1_trend, _h1_close_ms = await self._h1_trend(pair)
+        if h1_trend is not None and h1_trend != direction:
+            await self._record_event(
+                "SIGNAL_REJECTED_H1_OPPOSITE", None, pair=pair, direction=direction, h1_trend=h1_trend,
+            )
+            return "H1_OPPOSITE"
+
         bubble = {"direction": direction, "bubble_time_ms": bubble_open_ms}
         await self._cancel_opposite_signal_trace(pair, bubble)
 
@@ -10224,7 +10232,7 @@ class TradingEngine:
         if victims:
             await self._forced_close_all(
                 "BUBBLE_EXIT", trades=victims,
-                detail=f"{pair} bubble {'BLUE' if direction == 'LONG' else 'RED'} berlawanan terkonfirmasi",
+                detail=f"{pair} bubble {bubble.get('tf', SIGNAL_TF)} {'BLUE' if direction == 'LONG' else 'RED'} berlawanan terkonfirmasi",
             )
 
     async def _replay_legacy_m15_forced_exits(self, symbol: str, closed_candles: np.ndarray) -> None:
@@ -11965,6 +11973,49 @@ class TradingEngine:
         """Compatibility no-op. No H1 kline is consumed for position exits."""
         return
 
+    async def _h1_trend(self, pair: str) -> tuple[str | None, int]:
+        """H1 Volumatic line colour (trend) on the last closed H1 candle: LONG=blue, SHORT=orange/red."""
+        rows = await self.rest.get_klines(
+            pair, "1h", self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
+            H1_MS, force_refresh=True,
+        )
+        if rows is None or len(rows) < 5:
+            return None, 0
+        closed = rows[rows[:, 0] + H1_MS <= int(time.time() * 1000)]
+        state = volumatic.prepare_bubble_trace_state(closed, trend_length=self.trend_length)
+        if not state:
+            return None, 0
+        return ("LONG" if state["trend"] > 0 else "SHORT"), int(closed[-1, 0]) + H1_MS
+
+    def _h1_tick(self, pair: str) -> None:
+        """Once per H1 close, re-check managed pairs for an opposite H1 bubble (piggybacks on the H4 stream)."""
+        boundary = (int(time.time() * 1000) // H1_MS) * H1_MS
+        if self._h1_checked.get(pair) == boundary or not any(
+            t.pair == pair and t.timeframe == SIGNAL_TF and t.status in {"PENDING", "FILLED"}
+            for t in self.active_trades.values()
+        ):
+            return
+        self._h1_checked[pair] = boundary
+        task = asyncio.create_task(self._check_h1_opposite_bubble(pair, boundary), name=f"h1-bubble-{pair}")
+        self._entry_tasks.add(task)
+        task.add_done_callback(self._entry_tasks.discard)
+
+    async def _check_h1_opposite_bubble(self, pair: str, boundary: int) -> None:
+        try:
+            trend, close_ms = await self._h1_trend(pair)
+        except Exception as exc:
+            self._h1_checked.pop(pair, None)  # retry on the next stream event
+            log.info("[H1 BUBBLE] %s cek ditunda: %s", pair, str(exc)[:160])
+            return
+        if trend is None:
+            return
+        bubble = {
+            "direction": trend, "signal": "BLUE" if trend == "LONG" else "RED", "tf": "H1",
+            "bubble_time_ms": close_ms - H1_MS, "confirmation_time_ms": close_ms,
+        }
+        await self._cancel_opposite_signal_trace(pair, bubble)
+        await self._exit_on_opposite_bubble(pair, bubble)
+
     async def _on_kline(self, symbol: str, kline: dict[str, Any]) -> None:
         """Route only confirmed M15 strategy and active-position M5 candles."""
         if not isinstance(kline, dict):
@@ -11974,6 +12025,7 @@ class TradingEngine:
         pair = normalize_symbol(symbol)
         if interval == SIGNAL_API:
             await self._handle_closed_m15_bubble(pair, kline)
+            self._h1_tick(pair)
         elif interval == "5m":
             await self._process_m5_position_candle(pair, kline)
 
@@ -15393,7 +15445,8 @@ class TradingEngine:
             f"STRATEGI TERKUNCI ({SIGNAL_TF} saja): setelah bubble Volumatic LEN{self.trend_length}, dalam 4 candle (candle bubble termasuk) "
             "close pertama yang memenuhi SHORT EMA100 > ST10×3 > Close (LONG sebaliknya) adalah titik entry. "
             "SL = SuperTrend H4 (trailing), TP RR 1:1 ikut bergeser sama besar dengan SL. "
-            f"Bubble lawan membatalkan sinyal yang belum terisi dan force close posisi aktif saat close {SIGNAL_TF}.\n"
+            f"Bubble lawan (H4 atau H1) membatalkan sinyal yang belum terisi dan force close posisi aktif saat close-nya. "
+            "Entry tetap H4, tapi ditolak jika warna garis/trend H1 berlawanan arah.\n"
             "Forced Close mode waspada (ATR M1 → close M5 0.8%) tetap aktif lewat /forced.\n"
             "/stats menampilkan rincian exit: TP, SL, forced waspada, bubble lawan, close manual."
         )
