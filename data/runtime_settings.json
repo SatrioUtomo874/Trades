@@ -63,12 +63,15 @@
     "M15:APEUSDT": 1796270400000,
     "M15:API3USDT": 1796270400000,
     "M15:APRUSDT": 1796270400000,
-    "M15:APTUSDT": 1796270400000
+    "M15:APTUSDT": 1796270400000,
+    "M15:ARBUSDT": 1796270400000,
+    "M15:ARCUSDT": 1796270400000,
+    "M15:ARIAUSDT": 1796270400000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 47,
+  "scan_resume_cursor": 50,
   "scan_resume_boundary_ms": 1796284800000,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-03T09:45:54.395717+00:00"
+  "updated_at": "2026-12-03T09:45:56.057679+00:00"
 }
