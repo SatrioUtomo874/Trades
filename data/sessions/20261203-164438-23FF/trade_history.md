@@ -60,3 +60,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:04:56.333148+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AAVEUSDT SHORT — CANCELED
+- Trade ID: `AAVEUSDT-20261203-190030-AB5A91`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:18:27.045321+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
