@@ -533,12 +533,13 @@
     "M15:ZRXUSDT": 1796270400000,
     "M15:\u5e01\u5b89\u4eba\u751fUSDT": 1796270400000,
     "M15:\u725b\u6765USDT": 1796270400000,
-    "M15:\u9f99\u867eUSDT": 1796270400000
+    "M15:\u9f99\u867eUSDT": 1796270400000,
+    "M15:PARTIUSDT": 1796270400000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 50,
+  "scan_resume_cursor": 350,
   "scan_resume_boundary_ms": 1796284800000,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-03T10:11:03.405471+00:00"
+  "updated_at": "2026-12-03T10:11:05.542675+00:00"
 }
