@@ -102,3 +102,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:32:46.772739+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZILUSDT SHORT — CANCELED
+- Trade ID: `ZILUSDT-20261203-190131-362CC6`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:39:31.755473+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
