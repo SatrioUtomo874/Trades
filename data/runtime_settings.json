@@ -25,12 +25,15 @@
     "M15:1000FLOKIUSDT": 1796241600000,
     "M15:1000LUNCUSDT": 1796241600000,
     "M15:1000PEPEUSDT": 1796241600000,
-    "M15:1000RATSUSDT": 1796241600000
+    "M15:1000RATSUSDT": 1796241600000,
+    "M15:1000SATSUSDT": 1796241600000,
+    "M15:1000SHIBUSDT": 1796241600000,
+    "M15:1000XECUSDT": 1796241600000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 9,
+  "scan_resume_cursor": 12,
   "scan_resume_boundary_ms": 1796256000000,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-03T00:23:48.015122+00:00"
+  "updated_at": "2026-12-03T00:23:50.538781+00:00"
 }
