@@ -48,3 +48,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:04:08.416836+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SCRUSDT SHORT — CANCELED
+- Trade ID: `SCRUSDT-20261203-190121-81318C`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:04:39.967795+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
