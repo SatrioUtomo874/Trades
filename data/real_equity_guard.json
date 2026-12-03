@@ -1,11 +1,11 @@
 {
   "strategy": "VOLUMATIC_TREND",
-  "real_equity_baseline": "1.81222055",
-  "realized_since_baseline": "0.0181118",
+  "real_equity_baseline": "1.81403604",
+  "realized_since_baseline": "0",
   "autostop_percent": "60",
   "autostop_peak_equity": "2.30735715",
-  "autostop_last_equity": "1.95795495",
-  "autostop_triggered": false,
+  "autostop_last_equity": "0.918221958",
+  "autostop_triggered": true,
   "autostop_source": "REAL",
-  "updated_at": "2026-12-03T12:20:02.155676+00:00"
+  "updated_at": "2026-12-03T15:19:27.932433+00:00"
 }
