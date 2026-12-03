@@ -108,3 +108,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:39:31.755473+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## UNIUSDT SHORT — CANCELED
+- Trade ID: `UNIUSDT-20261203-190127-EEEC4C`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T13:04:31.934130+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
