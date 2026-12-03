@@ -4,8 +4,8 @@ from __future__ import annotations
 """Volumatic strategy v4 live engine.
 
 Analysis (H4 only): Volumatic bubble (LEN default 9, /len) + EMA100 + SuperTrend(10, 3).
-Within four H4 candles after a bubble, the first close with EMA100 > ST > Close (SHORT)
-or EMA100 < ST < Close (LONG) is the entry level. SL = SuperTrend H4, TP = RR 1:1 from
+Within four H4 candles after a bubble, the first close with EMA100 > ST > VolLine and Close < ST (SHORT)
+or EMA100 < ST < VolLine and Close > ST (LONG) is the entry level. SL = SuperTrend H4, TP = RR 1:1 from
 the actual fill; SL trails the SuperTrend each H4 close and TP shifts by the same amount.
 Opposite bubble: cancels an unfilled signal, force-closes a filled position.
 
@@ -6866,7 +6866,7 @@ class TradingEngine:
             f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
             f"Analisa       : {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + SuperTrend ATR10 Factor3\n"
             f"Signal trace  : 4 candle {SIGNAL_TF} setelah bubble (candle bubble termasuk)\n"
-            "Entry         : close pertama yang memenuhi EMA100/ST/Close searah\n"
+            "Entry         : close pertama: SHORT EMA100 > ST > VolLen & Close < ST (LONG kebalikan)\n"
             f"Exit          : SL ST trailing · TP RR ikut ST · bubble lawan batal/force close {SIGNAL_TF}\n"
             f"Max positions : {self.max_active_trades}\n"
             "Scanner       : OFF — menunggu /scan on atau /scan schedule\n"
@@ -7075,7 +7075,7 @@ class TradingEngine:
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
             f"ENGINE    : {SIGNAL_TF} VOLUMATIC LEN{self.trend_length} + EMA100 + ST10×3",
-            "ENTRY     : close pertama (≤4 candle setelah bubble) dengan EMA100/ST/Close searah",
+            "ENTRY     : close pertama (≤4 candle) SHORT EMA100>ST>Vol & Close<ST (LONG kebalikan)",
             f"EXIT      : SL ST trailing · TP RR ikut ST · bubble lawan = batal/force close ({SIGNAL_TF})",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
             f"UNIVERSE  : {universe_total} symbols",
@@ -7979,7 +7979,7 @@ class TradingEngine:
             await self.reply(
                 f"{'🔵' if direction == 'LONG' else '🔴'} SIGNAL TRACE {direction} • {pair}\n"
                 f"{SIGNAL_TF}: Volumatic LEN{self.trend_length} bubble {signal.get('bubble_candles_ago', 0)} candle lalu ({format_wib(bubble_time)})\n"
-                f"EMA100 {fmt_price(self._safe_decimal(signal.get('h4_ema100')))} · ST10×3 {fmt_price(stop)} · Close {fmt_price(entry)}\n"
+                f"EMA100 {fmt_price(self._safe_decimal(signal.get('h4_ema100')))} · ST10×3 {fmt_price(stop)} · Vol {fmt_price(self._safe_decimal(signal.get('h4_vol_line')))} · Close {fmt_price(entry)}\n"
                 f"ENTRY: {fmt_price(entry)} (close candle konfirmasi)\n"
                 f"Trigger: harga di level/sisi lebih baik → MARKET segera; sisi lain → tunggu retest\n"
                 f"SL: ST10×3 {SIGNAL_TF} {fmt_price(stop)} · TP RR 1:{decimal_to_str(rr_target)} (SL & TP ikut trailing ST)\n"
@@ -13354,7 +13354,7 @@ class TradingEngine:
     async def _handle_timeframe(self, text: str) -> None:
         await self.reply(
             "Timeframe strategi dikunci: H4 saja.\n"
-            f"Bubble Volumatic LEN{self.trend_length} → 4 candle H4 untuk EMA100 + SuperTrend ATR10 Factor3 searah; entry di close candle yang memenuhi.\n"
+            f"Bubble Volumatic LEN{self.trend_length} → 4 candle H4: SHORT EMA100 > ST10×3 > garis Vol & Close < ST (LONG kebalikan); entry di close candle yang memenuhi.\n"
             "SL = SuperTrend H4 (trailing tiap close H4); TP ikut bergeser sama besar dengan SL.\n"
             f"TP awal RR 1:{decimal_to_str(self.rr_target)} dari fill aktual. Gunakan /RR untuk mengubah RR entry baru."
         )
@@ -13375,7 +13375,7 @@ class TradingEngine:
                 "VOLUMATIC SCAN STATUS\n\n"
                 f"State: {state}\n"
                 f"Strategy: {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + ST10×3\n"
-                "Entry: close pertama dalam 4 candle setelah bubble yang memenuhi EMA100/ST/Close\n"
+                "Entry: close pertama dalam 4 candle setelah bubble: SHORT EMA100 > ST > Vol & Close < ST\n"
                 f"Exit: SL ST trailing + TP RR (ikut ST) · bubble berlawanan = batal/force close ({SIGNAL_TF} close)\n"
                 f"Active positions: {positions}/{self.max_active_trades}\n"
                 f"Pending retest traces: {pending_setups} · Legacy live LIMIT orders: {live_limits}\n"
@@ -15164,7 +15164,7 @@ class TradingEngine:
             f"POSITIONS {active_count}/{self.max_active_trades} {self._stats_bar(capacity_pct, 10)}   FREE SLOTS {remaining_slots}",
             f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
             f"SCANNER {scan_line}",
-            f"{SIGNAL_TF}: EMA100 < ST < Close / Close < ST < EMA100",
+            f"{SIGNAL_TF}: S: EMA100>ST>Vol, C<ST / L: EMA100<ST<Vol, C>ST",
             f"VT LEN{self.trend_length}   •   SL ST TRAIL + TP RR   •   BUBBLE LAWAN = EXIT",
         ]
         if positions_view:
@@ -15322,7 +15322,7 @@ class TradingEngine:
             "VOLUMATIC STATUS\n\n"
             f"Main: {'ONLINE' if self._running else 'OFFLINE'}\n"
             f"Strategy: {volumatic.STRATEGY_NAME} {volumatic.STRATEGY_VERSION}\n"
-            f"{SIGNAL_TF}: LONG EMA100 < ST10×3 < Close; SHORT Close < ST10×3 < EMA100 (strict, urutan antar indikator bebas)\n"
+            f"{SIGNAL_TF}: SHORT EMA100 > ST10×3 > garis Vol LEN{self.trend_length} & Close < ST; LONG kebalikan (strict)\n"
             f"Volumatic: {SIGNAL_TF} LEN{self.trend_length}; entry di close pertama dalam 4 candle setelah bubble\nExit: SL ST trailing + TP RR (ikut ST); bubble lawan batal/force close\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
             f"Scan schedule: {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}\n"
             f"Universe: {len(self.symbols)} | Market WS: {self.ws.status} | User WS: {self.user_ws.status} | Fresh prices: {fresh}\n"
@@ -15452,7 +15452,7 @@ class TradingEngine:
             "/status - status sistem\n/help - bantuan\n\n"
             f"TAKE PROFIT RR: 1:{decimal_to_str(self.rr_target)} (/RR angka; contoh /RR 1.5).\n"
             f"STRATEGI TERKUNCI ({SIGNAL_TF} saja): setelah bubble Volumatic LEN{self.trend_length}, dalam 4 candle (candle bubble termasuk) "
-            "close pertama yang memenuhi SHORT EMA100 > ST10×3 > Close (LONG sebaliknya) adalah titik entry. "
+            "close pertama yang memenuhi SHORT EMA100 > ST10×3 > garis Vol & Close < ST (LONG sebaliknya) adalah titik entry. "
             "SL = SuperTrend H4 (trailing), TP RR 1:1 ikut bergeser sama besar dengan SL. "
             f"Bubble lawan (H4 atau H1) membatalkan sinyal yang belum terisi dan force close posisi aktif saat close-nya. "
             "Entry tetap H4, tapi ditolak jika warna garis/trend H1 berlawanan arah.\n"
