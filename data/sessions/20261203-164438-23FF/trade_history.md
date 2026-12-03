@@ -114,3 +114,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T13:04:31.934130+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SPXUSDT SHORT — CANCELED
+- Trade ID: `SPXUSDT-20261203-190123-C2DB6D`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T13:04:58.085222+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
