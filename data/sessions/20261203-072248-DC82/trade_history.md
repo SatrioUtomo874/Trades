@@ -1,0 +1,8 @@
+# Volumatic Trend Trade Journal
+
+## KASUSDT SHORT — CLOSED
+- Trade ID: `KASUSDT-20261203-072258-48E167`
+- Timeframe: H4 | Signal: RED
+- Entry: 0.02602 | Exit: 0.02523
+- PnL: 0.16669 USDT (3.036126056879323597232897771%) | R: None
+- Closed: 2026-12-03T05:22:19.104693+00:00 | Reason: TAKE_PROFIT
