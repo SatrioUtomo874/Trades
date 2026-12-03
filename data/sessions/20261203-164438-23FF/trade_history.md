@@ -6,3 +6,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:01:02.506625+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HOTUSDT SHORT — CANCELED
+- Trade ID: `HOTUSDT-20261203-190107-5F33ED`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:01:15.145612+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PUNDIXUSDT SHORT — CANCELED
+- Trade ID: `PUNDIXUSDT-20261203-190116-2B22F7`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:01:18.497110+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
