@@ -30,3 +30,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:02:31.108081+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HOLOUSDT SHORT — CANCELED
+- Trade ID: `HOLOUSDT-20261203-190106-C29221`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:03:44.864425+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
