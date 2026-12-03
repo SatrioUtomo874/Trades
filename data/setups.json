@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-12-03T08:40:00.575659+00:00",
+  "updated_at": "2026-12-03T08:45:00.119938+00:00",
   "active_trades": [
     {
       "trade_id": "AEROUSDT-20261203-150009-10707C",
@@ -279,7 +279,7 @@
       "protection_state": "ACTIVE",
       "protection_error": null,
       "protection_warning_sent": false,
-      "protection_exit_reason": null,
+      "protection_exit_reason": "FORCED_CLOSE_ALT_SPIKE",
       "sl_submit_ambiguous": false,
       "tp_submit_ambiguous": false,
       "entry": "0.02884",
