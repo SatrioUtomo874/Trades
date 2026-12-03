@@ -96,3 +96,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:24:35.627130+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SYRUPUSDT SHORT — CANCELED
+- Trade ID: `SYRUPUSDT-20261203-190124-4D3A47`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:32:46.772739+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
