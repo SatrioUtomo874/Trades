@@ -308,12 +308,20 @@
     "M15:MAVIAUSDT": 1796270400000,
     "M15:MAVUSDT": 1796270400000,
     "M15:MEGAUSDT": 1796270400000,
-    "M15:MELANIAUSDT": 1796270400000
+    "M15:MELANIAUSDT": 1796270400000,
+    "M15:MEMEUSDT": 1796270400000,
+    "M15:MERLUSDT": 1796270400000,
+    "M15:METISUSDT": 1796270400000,
+    "M15:METUSDT": 1796270400000,
+    "M15:MEUSDT": 1796270400000,
+    "M15:MEWUSDT": 1796270400000,
+    "M15:MINAUSDT": 1796270400000,
+    "M15:MIRAUSDT": 1796270400000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 292,
+  "scan_resume_cursor": 300,
   "scan_resume_boundary_ms": 1796284800000,
   "scan_resume_timeframe": "H4",
-  "updated_at": "2026-12-03T09:49:18.602558+00:00"
+  "updated_at": "2026-12-03T09:49:24.944080+00:00"
 }
