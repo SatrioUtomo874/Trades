@@ -7091,6 +7091,12 @@ class TradingEngine:
             f"OTHER     : DUPLICATE {int(stats.get('duplicate', 0))}  ·  ERRORS {int(stats.get('errors', 0))}",
             f"DURATION  : {elapsed:.1f}s",
         ]
+        bubble_pairs = stats.get("bubble_pairs") or []
+        if bubble_pairs:
+            lines.extend(["──────────────────────────────", "BUBBLE PAIRS:"])
+            lines.extend(f"› {item}" for item in bubble_pairs[:16])
+            if len(bubble_pairs) > 16:
+                lines.append(f"› +{len(bubble_pairs) - 16} pair lain")
         if rejection_reasons:
             reason_text = " · ".join(
                 f"{name} {count}" for name, count in sorted(
@@ -7382,6 +7388,9 @@ class TradingEngine:
                         bubble = str(signal["signal"]).upper()
                         direction = str(signal["direction"]).upper()
                         stats["blue" if bubble == "BLUE" else "red"] += 1
+                        stats.setdefault("bubble_pairs", []).append(
+                            f"#{absolute_index + 1:04d} {symbol} {bubble}/{direction}"
+                        )
                         outcome = await self._dispatch_mode_b_signal(
                             signal, int(signal["expires_at_ms"]), source="SCANNER_V4_M15_BUBBLE"
                         )
@@ -11981,11 +11990,11 @@ class TradingEngine:
         )
         if rows is None or len(rows) < 5:
             return None, 0
-        closed = rows[rows[:, 0] + H1_MS <= int(time.time() * 1000)]
+        closed = rows[rows["t"] + H1_MS <= int(time.time() * 1000)]
         state = volumatic.prepare_bubble_trace_state(closed, trend_length=self.trend_length)
         if not state:
             return None, 0
-        return ("LONG" if state["trend"] > 0 else "SHORT"), int(closed[-1, 0]) + H1_MS
+        return ("LONG" if state["trend"] > 0 else "SHORT"), int(closed["t"][-1]) + H1_MS
 
     def _h1_tick(self, pair: str) -> None:
         """Once per H1 close, re-check managed pairs for an opposite H1 bubble (piggybacks on the H4 stream)."""
