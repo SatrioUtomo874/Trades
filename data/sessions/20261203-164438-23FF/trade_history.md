@@ -18,3 +18,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-03T12:01:18.497110+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SLPUSDT SHORT — CANCELED
+- Trade ID: `SLPUSDT-20261203-190122-EA1B6A`
+- Timeframe: H4 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-03T12:01:41.172129+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
