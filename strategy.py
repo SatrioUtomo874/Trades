@@ -2236,7 +2236,8 @@ def detect_new_strategy_signal(
     The last row is the forming candle and is ignored. The bubble marker is drawn
     one candle before the flip candle (offset -1); the latest marker still inside
     its SIGNAL_TRACE_CANDLES window sets the direction. Entry = close of the first
-    candle from the marker candle onward satisfying the strict three-price order;
+    candle from the marker candle onward with SHORT EMA100 > ST > VolLine and Close < ST
+    (LONG mirrored: EMA100 < ST < VolLine and Close > ST; VolLine = Volumatic ema1);
     the signal fires on the first closed candle where both flip and entry are known.
     """
     length = normalize_trend_length(trend_length)
@@ -2264,8 +2265,13 @@ def detect_new_strategy_signal(
     ema = calculate_ema_tv(cl, H4_EMA_LENGTH)
     st, st_dir = _backtest_supertrend(hi, lo, cl, H4_SUPERTREND_ATR_LENGTH, H4_SUPERTREND_FACTOR)
 
+    vol = ind["ema1"]
+
     def aligned(i: int) -> bool:
-        return classify_h4_trend(cl[i], st[i], ema[i]) == wanted
+        e, s_, v, px = float(ema[i]), float(st[i]), float(vol[i]), float(cl[i])
+        if not all(np.isfinite((e, s_, v, px))):
+            return False
+        return (e < s_ < v and px > s_) if code > 0 else (e > s_ > v and px < s_)
 
     entry_index = next((i for i in range(bubble_index, last + 1) if aligned(i)), None)
     if entry_index is None or last != max(entry_index, flip_index):
@@ -2293,6 +2299,7 @@ def detect_new_strategy_signal(
         "h4_close": entry,
         "h4_supertrend": stop,
         "h4_ema100": float(ema[entry_index]),
+        "h4_vol_line": float(vol[entry_index]),
         "bubble_open_time_ms": bubble_open_ms,
         "bubble_close_time_ms": bubble_open_ms + interval_ms,
         "bubble_candles_ago": int(last - bubble_index),
