@@ -47,8 +47,8 @@
     "M15:AGLDUSDT": 1796401800000,
     "M15:AGTUSDT": 1796401800000,
     "M15:AIAUSDT": 1796401800000,
-    "M15:AIGENSYNUSDT": 1796398200000,
-    "M15:AINUSDT": 1796398200000,
+    "M15:AIGENSYNUSDT": 1796401800000,
+    "M15:AINUSDT": 1796401800000,
     "M15:AIOTUSDT": 1796398200000,
     "M15:AIOUSDT": 1796398200000,
     "M15:AIXBTUSDT": 1796398200000,
@@ -541,8 +541,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 27,
+  "scan_resume_cursor": 29,
   "scan_resume_boundary_ms": 1796401800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-04T16:39:45.425673+00:00"
+  "updated_at": "2026-12-04T16:39:48.021251+00:00"
 }
