@@ -114,3 +114,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T19:19:31.195165+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 币安人生USDT SHORT — CANCELED
+- Trade ID: `币安人生USDT-20261205-021529-BC6966`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T19:26:17.035714+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
