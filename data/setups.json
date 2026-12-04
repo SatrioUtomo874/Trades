@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-04T10:00:10.417581+00:00",
+  "updated_at": "2026-12-04T10:00:13.678567+00:00",
   "active_trades": [
     {
       "trade_id": "GPSUSDT-20261204-120020-D778FA",
@@ -1765,9 +1765,9 @@
       "ema_filter_slow_value": "0.08823824309194726",
       "ema_filter_passed": true,
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796371200000,
-      "ema_exit_last_fast": "0.07794349134176416",
-      "ema_exit_last_slow": "0.07937513975502275",
+      "ema_exit_last_open_ms": 1796374800000,
+      "ema_exit_last_fast": "0.07736879307341132",
+      "ema_exit_last_slow": "0.07898376341365705",
       "ema_exit_trigger_close_ms": null,
       "ema_exit_trigger_price": null,
       "ema_exit_reason": null,
