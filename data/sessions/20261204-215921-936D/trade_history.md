@@ -132,3 +132,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T19:30:33.714051+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MOVRUSDT SHORT — CANCELED
+- Trade ID: `MOVRUSDT-20261205-024536-1F0398`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T19:45:37.290478+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
