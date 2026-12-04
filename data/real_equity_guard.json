@@ -3,9 +3,9 @@
   "real_equity_baseline": "0.74020875",
   "realized_since_baseline": "0",
   "autostop_percent": "60",
-  "autostop_peak_equity": "0.78244575",
-  "autostop_last_equity": "0.78027975",
+  "autostop_peak_equity": "0.79093647",
+  "autostop_last_equity": "0.78677775",
   "autostop_triggered": false,
   "autostop_source": "REAL",
-  "updated_at": "2026-12-04T08:13:40.096909+00:00"
+  "updated_at": "2026-12-04T08:14:40.160871+00:00"
 }
