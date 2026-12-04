@@ -162,3 +162,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T21:15:16.787734+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MONUSDT SHORT — CANCELED
+- Trade ID: `MONUSDT-20261205-041638-00A2E0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T21:16:38.877032+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
