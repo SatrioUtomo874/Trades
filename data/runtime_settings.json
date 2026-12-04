@@ -2,19 +2,15 @@
   "strategy": "VOLUMATIC_TREND",
   "timeframe": "M15",
   "trend_length": 40,
-  "len_override": null,
   "ema_filter_length": [
     9,
     21
   ],
-  "strategy_profile": "H4_CONFLUENCE_V1",
-  "forced_close_enabled": false,
   "h1_enabled": true,
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
-  "rr_target": "3",
   "rr_min": "3",
-  "rr_max": "3",
+  "rr_max": "4",
   "max_active_trades": 100,
   "margin_usdt": "10",
   "leverage": 10,
@@ -212,6 +208,7 @@
     "M15:FLOCKUSDT": 1796391900000,
     "M15:FLOWUSDT": 1796391900000,
     "M15:FLUIDUSDT": 1796391900000,
+    "M15:FLUXUSDT": 1796391900000,
     "M15:FOGOUSDT": 1796391900000,
     "M15:FOLKSUSDT": 1796391900000,
     "M15:FORMUSDT": 1796391900000,
@@ -534,15 +531,16 @@
     "M15:ZORAUSDT": 1796391900000,
     "M15:ZROUSDT": 1796391900000,
     "M15:ZRXUSDT": 1796391900000,
+    "M15:\u54c8\u57fa\u7c73USDT": 1796391900000,
     "M15:\u5e01\u5b89\u4eba\u751fUSDT": 1796391900000,
+    "M15:\u6211\u8e0f\u9a6c\u6765\u4e86USDT": 1796391900000,
     "M15:\u725b\u6765USDT": 1796391900000,
-    "M15:\u9f99\u867eUSDT": 1796391900000,
-    "M15:FLUXUSDT": 1796391900000
+    "M15:\u9f99\u867eUSDT": 1796391900000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 450,
+  "scan_resume_boundary_ms": 1796391900000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-04T13:54:21.571678+00:00"
+  "updated_at": "2026-12-04T13:54:30.821342+00:00"
 }
