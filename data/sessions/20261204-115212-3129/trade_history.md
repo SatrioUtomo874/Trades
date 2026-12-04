@@ -90,3 +90,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T12:00:01.299134+00:00 | Reason: ENTRY_LIMIT_TIMEOUT_1H
+## UMAUSDT SHORT — CANCELED
+- Trade ID: `UMAUSDT-20261204-181936-D8338F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T12:00:46.496716+00:00 | Reason: ENTRY_LIMIT_TIMEOUT_1H
