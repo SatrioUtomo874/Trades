@@ -126,3 +126,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T19:30:26.187276+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BANANAS31USDT SHORT — CANCELED
+- Trade ID: `BANANAS31USDT-20261205-023010-8261F5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T19:30:33.714051+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
