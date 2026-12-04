@@ -54,3 +54,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T17:16:40.249288+00:00 | Reason: SIZE_REJECTED
+## TRUTHUSDT SHORT — CANCELED
+- Trade ID: `TRUTHUSDT-20261205-001530-638052`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T17:17:09.678718+00:00 | Reason: SIZE_REJECTED
