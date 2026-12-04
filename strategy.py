@@ -2236,7 +2236,7 @@ def detect_new_strategy_signal(
     The last row is the forming candle and is ignored. The bubble marker is drawn
     one candle before the flip candle (offset -1); the latest marker still inside
     its SIGNAL_TRACE_CANDLES window (marker candle + 3 more) sets the direction.
-    Entry = close of the LAST candle from the marker candle up to now with SHORT EMA100 > ST > VolLine and Close < ST
+    Entry = close of the FIRST candle from the marker candle onward with SHORT EMA100 > ST > VolLine and Close < ST
     (LONG mirrored: EMA100 < ST < VolLine and Close > ST; VolLine = Volumatic ema1);
     the signal fires on the first closed candle where both flip and entry are known.
     """
@@ -2276,7 +2276,7 @@ def detect_new_strategy_signal(
     satisfied = [i for i in range(bubble_index, last + 1) if aligned(i)]
     if not satisfied or last != max(satisfied[0], flip_index):
         return None
-    entry_index = satisfied[-1]
+    entry_index = satisfied[0]
     recent = [int(i) for i in np.flatnonzero(events[max(1, last - 15):last + 1]) + max(1, last - 15)][-4:]
     bubble_history = [
         {"time_ms": int(ts[max(0, i + BUBBLE_OFFSET)]), "signal": "BLUE" if events[i] > 0 else "RED"}
