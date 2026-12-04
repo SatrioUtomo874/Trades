@@ -539,8 +539,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 200,
+  "scan_resume_cursor": 250,
   "scan_resume_boundary_ms": 1796360400000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-04T05:13:19.534809+00:00"
+  "updated_at": "2026-12-04T05:13:25.686077+00:00"
 }
