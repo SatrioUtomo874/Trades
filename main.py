@@ -243,6 +243,9 @@ MAINTENANCE_POLL_SECONDS = 2.0
 # Base request remains 499 candles. _kline_history_limit() expands history only
 # when /length is raised, capped below Binance USD-M per-request maximum.
 KLINE_HISTORY = max(400, min(499, int(os.getenv("VOLUMATIC_KLINE_HISTORY", "499") or "499")))
+# BTC is excluded from the ALT-coin scan universe, but is still fetched as the
+# mandatory H4 EMA market-regime reference for every scan cycle.
+BTC_EMA_FILTER_SYMBOL = "BTCUSDT"
 # BTC and ETH are always excluded from the ALT-coin strategy universe; optional
 # environment exclusions are additive and cannot re-enable either benchmark.
 EXCLUDED_SYMBOLS = {"BTCUSDT", "ETHUSDT"} | {
