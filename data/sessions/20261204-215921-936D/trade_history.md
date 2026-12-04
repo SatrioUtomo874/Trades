@@ -48,3 +48,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T17:00:43.095515+00:00 | Reason: PREFLIGHT_REJECTED
+## ZEREBROUSDT SHORT — CANCELED
+- Trade ID: `ZEREBROUSDT-20261205-001534-90E81C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T17:16:40.249288+00:00 | Reason: SIZE_REJECTED
