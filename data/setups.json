@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-04T21:55:00.114064+00:00",
+  "updated_at": "2026-12-04T22:00:00.611636+00:00",
   "active_trades": [
     {
       "trade_id": "PARTIUSDT-20261205-031515-7C13E6",
@@ -53,9 +53,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796414400000,
-      "ema_exit_last_fast": "0.029025583219114186",
-      "ema_exit_last_slow": "0.029244254002293895",
+      "ema_exit_last_open_ms": 1796418000000,
+      "ema_exit_last_fast": "0.028840466575291348",
+      "ema_exit_last_slow": "0.02914023091117627",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
