@@ -120,3 +120,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T19:26:17.035714+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## THEUSDT SHORT — CANCELED
+- Trade ID: `THEUSDT-20261205-023025-31FDCE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T19:30:26.187276+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
