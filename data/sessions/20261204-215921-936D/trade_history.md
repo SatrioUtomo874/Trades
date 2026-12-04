@@ -78,3 +78,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T17:45:18.053693+00:00 | Reason: SIZE_REJECTED
+## NIGHTUSDT SHORT — CANCELED
+- Trade ID: `NIGHTUSDT-20261205-013011-6E8123`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T18:30:13.789379+00:00 | Reason: SIZE_REJECTED
+## XPLUSDT SHORT — CANCELED
+- Trade ID: `XPLUSDT-20261205-013015-36C69E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T18:30:17.223821+00:00 | Reason: SIZE_REJECTED
