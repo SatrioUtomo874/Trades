@@ -6866,7 +6866,7 @@ class TradingEngine:
             f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
             f"Analisa       : {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + SuperTrend ATR10 Factor3\n"
             f"Signal trace  : 4 candle {SIGNAL_TF} setelah bubble (candle bubble termasuk)\n"
-            "Entry         : close pertama: SHORT EMA100 > ST > VolLen & Close < ST (LONG kebalikan)\n"
+            "Entry         : close terakhir yang memenuhi: SHORT EMA100 > ST > VolLen & Close < ST (LONG kebalikan)\n"
             f"Exit          : SL ST trailing · TP RR ikut ST · bubble lawan batal/force close {SIGNAL_TF}\n"
             f"Max positions : {self.max_active_trades}\n"
             "Scanner       : OFF — menunggu /scan on atau /scan schedule\n"
@@ -7075,7 +7075,7 @@ class TradingEngine:
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
             f"ENGINE    : {SIGNAL_TF} VOLUMATIC LEN{self.trend_length} + EMA100 + ST10×3",
-            "ENTRY     : close pertama (≤4 candle) SHORT EMA100>ST>Vol & Close<ST (LONG kebalikan)",
+            "ENTRY     : close terakhir (≤4 candle) SHORT EMA100>ST>Vol & Close<ST (LONG kebalikan)",
             f"EXIT      : SL ST trailing · TP RR ikut ST · bubble lawan = batal/force close ({SIGNAL_TF})",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
             f"UNIVERSE  : {universe_total} symbols",
@@ -7980,6 +7980,10 @@ class TradingEngine:
                 f"{'🔵' if direction == 'LONG' else '🔴'} SIGNAL TRACE {direction} • {pair}\n"
                 f"{SIGNAL_TF}: Volumatic LEN{self.trend_length} bubble {signal.get('bubble_candles_ago', 0)} candle lalu ({format_wib(bubble_time)})\n"
                 f"EMA100 {fmt_price(self._safe_decimal(signal.get('h4_ema100')))} · ST10×3 {fmt_price(stop)} · Vol {fmt_price(self._safe_decimal(signal.get('h4_vol_line')))} · Close {fmt_price(entry)}\n"
+                f"Bubble H4 (WIB): " + " · ".join(
+                    f"{format_wib(datetime.fromtimestamp(int(b['time_ms']) / 1000, timezone.utc))} {b['signal']}"
+                    for b in signal.get("bubble_history", [])
+                ) + "\n"
                 f"ENTRY: {fmt_price(entry)} (close candle konfirmasi)\n"
                 f"Trigger: harga di level/sisi lebih baik → MARKET segera; sisi lain → tunggu retest\n"
                 f"SL: ST10×3 {SIGNAL_TF} {fmt_price(stop)} · TP RR 1:{decimal_to_str(rr_target)} (SL & TP ikut trailing ST)\n"
