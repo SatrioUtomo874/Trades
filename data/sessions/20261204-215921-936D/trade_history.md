@@ -168,3 +168,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T21:16:38.877032+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AINUSDT SHORT — CANCELED
+- Trade ID: `AINUSDT-20261205-051511-EEAA0F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T22:15:12.253748+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
