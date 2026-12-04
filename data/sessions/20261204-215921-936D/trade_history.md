@@ -60,3 +60,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T17:17:09.678718+00:00 | Reason: SIZE_REJECTED
+## NIGHTUSDT SHORT — CANCELED
+- Trade ID: `NIGHTUSDT-20261205-001524-62D4BF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T17:22:17.474922+00:00 | Reason: SIZE_REJECTED
