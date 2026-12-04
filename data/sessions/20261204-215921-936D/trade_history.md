@@ -96,3 +96,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T18:45:52.942523+00:00 | Reason: SIZE_REJECTED
+## KOMAUSDT SHORT — CANCELED
+- Trade ID: `KOMAUSDT-20261205-014811-244547`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T19:14:18.810662+00:00 | Reason: SIZE_REJECTED
