@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-04T13:55:03.062020+00:00",
+  "updated_at": "2026-12-04T14:00:00.212739+00:00",
   "active_trades": [
     {
       "trade_id": "KGENUSDT-20261204-204657-C077A4",
@@ -942,9 +942,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796385600000,
-      "ema_exit_last_fast": "0.2906538609398408",
-      "ema_exit_last_slow": "0.29843426557790315",
+      "ema_exit_last_open_ms": 1796389200000,
+      "ema_exit_last_fast": "0.29110308875187263",
+      "ema_exit_last_slow": "0.2979311505253665",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
