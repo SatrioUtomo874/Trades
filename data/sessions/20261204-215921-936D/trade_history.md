@@ -174,3 +174,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T22:15:12.253748+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BANUSDT SHORT — CANCELED
+- Trade ID: `BANUSDT-20261205-053016-55AD3E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T22:30:17.214277+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
