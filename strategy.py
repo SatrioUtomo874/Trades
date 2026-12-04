@@ -2235,8 +2235,8 @@ def detect_new_strategy_signal(
 
     The last row is the forming candle and is ignored. The bubble marker is drawn
     one candle before the flip candle (offset -1); the latest marker still inside
-    its SIGNAL_TRACE_CANDLES window sets the direction. Entry = close of the first
-    candle from the marker candle onward with SHORT EMA100 > ST > VolLine and Close < ST
+    its SIGNAL_TRACE_CANDLES window (marker candle + 3 more) sets the direction.
+    Entry = close of the LAST candle from the marker candle up to now with SHORT EMA100 > ST > VolLine and Close < ST
     (LONG mirrored: EMA100 < ST < VolLine and Close > ST; VolLine = Volumatic ema1);
     the signal fires on the first closed candle where both flip and entry are known.
     """
@@ -2273,9 +2273,15 @@ def detect_new_strategy_signal(
             return False
         return (e < s_ < v and px > s_) if code > 0 else (e > s_ > v and px < s_)
 
-    entry_index = next((i for i in range(bubble_index, last + 1) if aligned(i)), None)
-    if entry_index is None or last != max(entry_index, flip_index):
+    satisfied = [i for i in range(bubble_index, last + 1) if aligned(i)]
+    if not satisfied or last != max(satisfied[0], flip_index):
         return None
+    entry_index = satisfied[-1]
+    recent = [int(i) for i in np.flatnonzero(events[max(1, last - 15):last + 1]) + max(1, last - 15)][-4:]
+    bubble_history = [
+        {"time_ms": int(ts[max(0, i + BUBBLE_OFFSET)]), "signal": "BLUE" if events[i] > 0 else "RED"}
+        for i in recent
+    ]
 
     interval_ms = int(TIMEFRAME_MS[SIGNAL_TIMEFRAME])
     bubble_open_ms = int(ts[bubble_index])
@@ -2303,6 +2309,7 @@ def detect_new_strategy_signal(
         "bubble_open_time_ms": bubble_open_ms,
         "bubble_close_time_ms": bubble_open_ms + interval_ms,
         "bubble_candles_ago": int(last - bubble_index),
+        "bubble_history": bubble_history,
         "confirmation_open_time_ms": confirm_open_ms,
         "confirmation_close_time_ms": confirm_close_ms,
         "signal_open_time_ms": bubble_open_ms,
