@@ -66,3 +66,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T17:22:17.474922+00:00 | Reason: SIZE_REJECTED
+## SOLVUSDT SHORT — EXPIRED
+- Trade ID: `SOLVUSDT-20261205-000035-D7C49F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T17:45:00.139967+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
