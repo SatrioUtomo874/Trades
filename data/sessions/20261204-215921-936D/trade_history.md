@@ -30,3 +30,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T16:53:25.042567+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XPLUSDT SHORT — CANCELED
+- Trade ID: `XPLUSDT-20261204-235738-07B382`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T16:57:40.958322+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
