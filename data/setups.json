@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "4.0.0",
-  "updated_at": "2026-12-04T00:00:00.660628+00:00",
+  "updated_at": "2026-12-04T00:00:14.565806+00:00",
   "active_trades": [
     {
       "trade_id": "ONUSDT-20261203-231131-A40866",
@@ -15,9 +15,9 @@
       "bubble_time": "2026-12-03T04:00:00+00:00",
       "bubble_price": "0.0891",
       "signal_atr": null,
-      "reference_sl": "0.1031",
-      "stop_loss": "0.1031",
-      "take_profit": "0.0715",
+      "reference_sl": "0.1026",
+      "stop_loss": "0.1026",
+      "take_profit": "0.071",
       "rr_target": "1",
       "rr_min": "1",
       "rr_max": "1",
@@ -107,8 +107,8 @@
       "strategy_version": "4.0.0",
       "entry_touch_armed": true,
       "entry_touch_missed": false,
-      "trailing_last_close_ms": 1796328000000,
-      "trailing_last_st": "0.10309894220212365",
+      "trailing_last_close_ms": 1796342400000,
+      "trailing_last_st": "0.10254404798191127",
       "trailing_last_reason": "UPDATED_PAPER_FROM_LATEST_M15_ST",
       "trailing_pending_algo_client_id": null,
       "trailing_pending_algo_trigger": null,
