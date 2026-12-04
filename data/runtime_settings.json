@@ -17,7 +17,7 @@
   "rr_max": "3",
   "max_active_trades": 1,
   "margin_usdt": "0.5",
-  "leverage": 10,
+  "leverage": 15,
   "min_margin_enabled": false,
   "last_processed_candles": {
     "M15:0GUSDT": 1796396400000,
@@ -120,12 +120,17 @@
     "M15:BNBUSDT": 1796396400000,
     "M15:BNTUSDT": 1796396400000,
     "M15:BOMEUSDT": 1796396400000,
-    "M15:BRETTUSDT": 1796396400000
+    "M15:BRETTUSDT": 1796396400000,
+    "M15:BREVUSDT": 1796396400000,
+    "M15:BROCCOLI714USDT": 1796396400000,
+    "M15:BROCCOLIF3BUSDT": 1796396400000,
+    "M15:BRUSDT": 1796396400000,
+    "M15:BSBUSDT": 1796396400000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 101,
+  "scan_resume_cursor": 106,
   "scan_resume_boundary_ms": 1796396400000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-04T15:02:11.655233+00:00"
+  "updated_at": "2026-12-04T15:02:15.931453+00:00"
 }
