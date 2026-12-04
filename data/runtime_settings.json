@@ -20,8 +20,8 @@
   "leverage": 10,
   "min_margin_enabled": false,
   "last_processed_candles": {
-    "M15:0GUSDT": 1796414400000,
-    "M15:1000000MOGUSDT": 1796414400000,
+    "M15:0GUSDT": 1796415300000,
+    "M15:1000000MOGUSDT": 1796415300000,
     "M15:1000BONKUSDT": 1796415300000,
     "M15:1000CATUSDT": 1796415300000,
     "M15:1000CHEEMSUSDT": 1796415300000,
@@ -40,7 +40,7 @@
     "M15:ACEUSDT": 1796415300000,
     "M15:ACHUSDT": 1796415300000,
     "M15:ACTUSDT": 1796415300000,
-    "M15:ACUUSDT": 1796414400000,
+    "M15:ACUUSDT": 1796415300000,
     "M15:ADAUSDT": 1796415300000,
     "M15:AEROUSDT": 1796415300000,
     "M15:AEVOUSDT": 1796415300000,
@@ -541,8 +541,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 500,
+  "scan_resume_boundary_ms": 1796415300000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-04T20:15:18.641657+00:00"
+  "updated_at": "2026-12-04T20:16:37.244418+00:00"
 }
