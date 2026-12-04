@@ -15,7 +15,7 @@
   "rr_target": "3",
   "rr_min": "3",
   "rr_max": "3",
-  "max_active_trades": 1,
+  "max_active_trades": 2,
   "margin_usdt": "0.53",
   "leverage": 10,
   "min_margin_enabled": false,
@@ -544,5 +544,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-04T23:45:09.588905+00:00"
+  "updated_at": "2026-12-04T23:59:54.431283+00:00"
 }
