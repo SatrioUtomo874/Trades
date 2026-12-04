@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""VOLUMATIC TREND v4.0.0 (H4 confluence).
+"""Volumatic M15 + H4 EMA filter + M15 Supertrend protection.
 
-Analysis uses H4 only: Volumatic bubble (LEN default 9) + EMA100 + SuperTrend 10x3.
-After a bubble, the next four H4 candles (bubble candle included) are checked in
-order; the first closed candle with LONG EMA100 < ST10x3 < Close (SHORT mirrored)
-is the entry level. SL = SuperTrend H4, TP = RR 1:1, both trailing with ST.
-An opposite bubble cancels an unfilled signal or force-closes a filled position.
+The original ChartPrime-derived EMA-SWMA bubble logic is retained. This module
+adds the closed-candle execution model used by backtest.py: a confirmed M15
+bubble is filtered by the latest fully closed H4 EMA state, enters at the next
+M15 candle open, takes the M15 Supertrend line as SL, and starts TP at 3R before extending it
+to the farthest unmitigated Volume Liquidity Trend pool inside the 3R-4R cap.
+No intrabar/visual-offset Mode-B signal is used by the live engine.
 
 Original indicator attribution/license notice: © ChartPrime, MPL-2.0.
 """
@@ -17,9 +18,9 @@ from typing import Any, Mapping
 import numpy as np
 
 STRATEGY_NAME = "VOLUMATIC_TREND"
-STRATEGY_VERSION = "4.0.0"
-DEFAULT_TREND_LENGTH = 9  # Pine default is 40; bot default 9, runtime override via /len
-TREND_LENGTH = DEFAULT_TREND_LENGTH
+STRATEGY_VERSION = "2.4.0"
+DEFAULT_TREND_LENGTH = 40
+TREND_LENGTH = DEFAULT_TREND_LENGTH  # backward-compatible public default
 MIN_TREND_LENGTH = 1
 MAX_TREND_LENGTH = (2 ** 63) - 1
 ATR_LENGTH = 200
@@ -27,23 +28,19 @@ REFERENCE_BUFFER_ATR = 0.30
 SUPPORTED_EMA_FILTERS = ()  # kept for backward compatibility; all positive periods are accepted
 MIN_EMA_FILTER_LENGTH = 1
 MAX_EMA_FILTER_LENGTH = (2 ** 63) - 1
-DEFAULT_EMA_FILTER_LENGTH = None
+DEFAULT_EMA_FILTER_LENGTH = (9, 21)
 TIMEFRAME_MS = {"M15": 900_000, "H4": 14_400_000, "D1": 86_400_000}
 TIMEFRAME_INTERVALS = {"M15": "15m", "H4": "4h", "D1": "1d"}
-SUPPORTED_TIMEFRAMES = ("H4",)
+SUPPORTED_TIMEFRAMES = ("M15",)
 EMA_TIMEFRAME = "H4"
-SIGNAL_TIMEFRAME = "H4"
-TREND_TIMEFRAME = "H4"
-SIGNAL_MODE = "H4_BUBBLE_EMA_ST_CONFLUENCE"
-USE_SL_TP = True
-SUPERTREND_ATR_LENGTH = 10
-SUPERTREND_FACTOR = 3.0
+TREND_TIMEFRAME = "H4"  # compatibility alias for the live engine
+SIGNAL_TIMEFRAME = "M15"
+SIGNAL_MODE = "CONFIRMED_M15_NEXT_OPEN"
+H4_EMA_LENGTH = 21  # fixed dual-EMA slow period
 H4_SUPERTREND_ATR_LENGTH = 10
 H4_SUPERTREND_FACTOR = 3.0
-H4_EMA_LENGTH = 100
-ENTRY_RR = 1.0
-SIGNAL_TRACE_CANDLES = 4
-BUBBLE_OFFSET = -1  # Pine plotshape offset: marker sits one candle before the confirming flip candle
+SUPERTREND_ATR_LENGTH = 10
+SUPERTREND_FACTOR = 3.0
 MIN_SUPERTREND_ATR_LENGTH = 1
 # Binance Futures returns at most 1,500 klines per request; reserve 20 bars
 # beyond the configured ATR window for adjacent indicator calculations.
@@ -51,20 +48,13 @@ MAX_SUPERTREND_ATR_LENGTH = 1480
 MAX_SUPERTREND_FACTOR = 1000.0
 RR_TARGET = 3.0  # legacy alias for the default RR_MIN
 RR_MIN = 3.0
-RR_MAX = 5.0
+RR_MAX = 4.0
 MAX_RR_VALUE = 1000.0
-H4_H1_EMA_FAST = 9
-H4_H1_EMA_SLOW = 21
-M15_DISTANCE_EMA_FAST = 50
-M15_DISTANCE_EMA_SLOW = 100
-M15_DISTANCE_THRESHOLD_PCT = 0.075
 LIQ_K = 0.05
 LIQ_LENGTH = 1
 LIQ_ATR_LEN = 200
 LIQ_ATR_MULT = 2.0
 LIQ_VOL_CUTOFF = 0.1
-LIQUIDITY_TIMEFRAME_MS = {"M5": 300_000, "M15": 900_000, "H1": 3_600_000, "H4": 14_400_000}
-LIQUIDITY_TIMEFRAMES = ("M15",)  # baseline TP pool source; legacy MTF helpers remain unused
 
 
 def normalize_rr_value(value: Any, field_name: str = "RR") -> float:
@@ -511,7 +501,7 @@ def _signal_from_indicators(
     code = int(indicators["signal"][i])
     if code == 0:
         return None
-    bubble_index = i
+    bubble_index = i - 1
     bubble_price = float(indicators["ema1"][bubble_index])
     signal_atr = float(indicators["atr"][bubble_index])
     if not (np.isfinite(bubble_price) and np.isfinite(signal_atr) and signal_atr > 0):
@@ -934,21 +924,17 @@ def trade_result_r(direction: str, entry_price: float, exit_price: float, initia
 __all__ = [
     "STRATEGY_NAME", "STRATEGY_VERSION", "TREND_LENGTH", "DEFAULT_TREND_LENGTH",
     "EMA_TIMEFRAME", "SIGNAL_TIMEFRAME", "SUPERTREND_ATR_LENGTH", "SUPERTREND_FACTOR", "RR_TARGET", "RR_MIN", "RR_MAX",
-    "MAX_RR_VALUE", "h1_ema_filter_state", "H1_MS", "LIQUIDITY_TIMEFRAME_MS", "LIQUIDITY_TIMEFRAMES", "normalize_rr_value", "normalize_rr_range", "detect_backtest_signal",
+    "MAX_RR_VALUE", "h1_ema_filter_state", "H1_MS", "normalize_rr_value", "normalize_rr_range", "detect_backtest_signal",
     "MIN_TREND_LENGTH", "MAX_TREND_LENGTH", "normalize_trend_length", "ATR_LENGTH",
     "MIN_SUPERTREND_ATR_LENGTH", "MAX_SUPERTREND_ATR_LENGTH", "MAX_SUPERTREND_FACTOR",
     "normalize_supertrend_atr_length", "normalize_supertrend_factor",
     "REFERENCE_BUFFER_ATR", "TIMEFRAME_MS", "TIMEFRAME_INTERVALS", "SUPPORTED_TIMEFRAMES", "VolumaticSignal",
+    "TREND_TIMEFRAME", "SIGNAL_MODE", "H4_EMA_LENGTH", "H4_SUPERTREND_ATR_LENGTH", "H4_SUPERTREND_FACTOR", "ema_sma_seeded",
     "SUPPORTED_EMA_FILTERS", "MIN_EMA_FILTER_LENGTH", "MAX_EMA_FILTER_LENGTH", "DEFAULT_EMA_FILTER_LENGTH", "normalize_ema_filter_length", "format_ema_filter_length", "ema_filter_lengths",
     "calculate_indicators", "detect_latest_signal", "detect_signals_since", "signals_since", "analyze",
     "confirmed_bubble_events_since", "prepare_bubble_trace_state", "advance_bubble_trace_state",
-    "detect_distance_filter_signal", "prepare_m15_distance_state", "advance_m15_distance_state",
-    "find_m15_forced_exit", "nearest_m15_liquidity_target",
     "prepare_live_visual_context", "evaluate_live_visual_context", "detect_live_visual_signal",
-    "reference_risk", "trade_result_r", "ema_sma_seeded", "ema_cross_direction",
-    "H4_SUPERTREND_ATR_LENGTH", "H4_SUPERTREND_FACTOR", "H4_EMA_LENGTH",
-    "ENTRY_RR", "SIGNAL_TRACE_CANDLES", "calculate_supertrend", "calculate_ema_tv",
-    "classify_h4_trend", "detect_new_strategy_signal",
+    "reference_risk", "trade_result_r",
 ]
 
 
@@ -987,52 +973,8 @@ def _backtest_smooth(values: np.ndarray, length: int, alpha: float) -> np.ndarra
     return out
 
 
-def ema_sma_seeded(values: Any, period: int) -> np.ndarray:
-    """Return a TradingView/backtest-style EMA seeded by the first SMA window.
-
-    The output has the same length as ``values``; positions before the seed
-    window are NaN. This is shared by live H1 forced-close calculations and
-    strategy diagnostics so both use one EMA implementation.
-    """
-    if isinstance(period, bool):
-        raise ValueError("EMA period harus berupa bilangan bulat positif.")
-    try:
-        length = int(period)
-    except (TypeError, ValueError, OverflowError) as exc:
-        raise ValueError("EMA period harus berupa bilangan bulat positif.") from exc
-    if length < 1 or str(period).strip() not in {str(length), f"+{length}"}:
-        raise ValueError("EMA period harus berupa bilangan bulat positif.")
-    x = np.asarray(values, dtype=np.float64).reshape(-1)
-    return _backtest_smooth(x, length, 2.0 / (float(length) + 1.0))
-
-
-def ema_cross_direction(
-    previous_fast: Any,
-    previous_slow: Any,
-    current_fast: Any,
-    current_slow: Any,
-) -> str | None:
-    """Classify a confirmed fast/slow EMA cross as BULLISH, BEARISH, or None."""
-    try:
-        pf, ps, cf, cs = map(float, (previous_fast, previous_slow, current_fast, current_slow))
-    except (TypeError, ValueError, OverflowError):
-        return None
-    if not all(np.isfinite(value) for value in (pf, ps, cf, cs)):
-        return None
-    if cf < cs and pf >= ps:
-        return "BEARISH"
-    if cf > cs and pf <= ps:
-        return "BULLISH"
-    return None
-
-
-def _backtest_volumatic_events_legacy(close: np.ndarray, length: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Original v3.0.0 Volumatic event math for already-open legacy positions.
-
-    The v4 entry signal now mirrors TradingView ta.ema seeding. Legacy M15
-    forced-exit replay must not silently change its historical SMA-seeded EMA
-    series while an older position is still open.
-    """
+def _backtest_volumatic_events(close: np.ndarray, length: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Return event(+1 BLUE/-1 RED), EMA(SWMA), EMA(close), exact backtest formula."""
     close = np.asarray(close, dtype=np.float64)
     n = len(close)
     swma = np.full(n, np.nan, dtype=np.float64)
@@ -1058,37 +1000,6 @@ def _backtest_volumatic_events_legacy(close: np.ndarray, length: int) -> tuple[n
     return events, ema1, ema2
 
 
-def _backtest_volumatic_events(close: np.ndarray, length: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    """Return Pine-compatible VT flip events and its two EMA series.
-
-    ta.ema uses the first non-na source as its seed. vtTrend[t] is
-    ema1[t-1] < ema2[t], then the plotted marker is shifted back one bar.
-    """
-    close = np.asarray(close, dtype=np.float64)
-    n = len(close)
-    swma = np.full(n, np.nan, dtype=np.float64)
-    if n >= 4:
-        swma[3:] = (
-            close[:-3] + 2.0 * close[1:-2] + 2.0 * close[2:-1] + close[3:]
-        ) / 6.0
-    alpha = 2.0 / (float(length) + 1.0)
-    ema1 = _ema_tv(swma, length)
-    ema2 = _ema_tv(close, length)
-    valid = np.zeros(n, dtype=bool)
-    trend = np.zeros(n, dtype=bool)
-    if n > 1:
-        valid[1:] = np.isfinite(ema1[:-1]) & np.isfinite(ema2[1:])
-        trend[1:] = ema1[:-1] < ema2[1:]
-        trend &= valid
-    flip = np.zeros(n, dtype=bool)
-    if n > 1:
-        flip[1:] = valid[1:] & valid[:-1] & (trend[1:] != trend[:-1])
-    events = np.zeros(n, dtype=np.int8)
-    events[flip & trend] = 1
-    events[flip & ~trend] = -1
-    return events, ema1, ema2
-
-
 def confirmed_bubble_events_since(
     candles: Any,
     *,
@@ -1098,9 +1009,9 @@ def confirmed_bubble_events_since(
 ) -> list[dict[str, Any]]:
     """Return confirmed BLUE/RED M15 bubbles after a candle-open checkpoint.
 
-    Bubble time is the visual marker candle's open time. The trend flip is
-    confirmed on that same candle and Pine plotshape(offset=0) leaves the
-    marker on it.
+    Bubble time is the open timestamp of the closed M15 candle on which the
+    Volumatic trend flip is confirmed by the backtest/live signal model. It is
+    independent of when a caller starts tracking the resulting signal trace.
     """
     length = normalize_trend_length(trend_length)
     timestamps, _opens, _highs, _lows, closes, _volumes = _extract_columns(candles)
@@ -1108,9 +1019,9 @@ def confirmed_bubble_events_since(
     checkpoint = int(after_open_time_ms or 0)
     output: list[dict[str, Any]] = []
     for index in np.flatnonzero(events).tolist():
-        # Pine plotshape(..., offset=0) places the marker on the flip candle.
-        marker_index = max(0, int(index) + BUBBLE_OFFSET)
-        bubble_time_ms = int(timestamps[marker_index])
+        # The confirmed backtest/live signal model locates the bubble on the
+        # same closed M15 candle that confirms the Volumatic trend flip.
+        bubble_time_ms = int(timestamps[index])
         if bubble_time_ms <= checkpoint:
             continue
         code = int(events[index])
@@ -1119,9 +1030,7 @@ def confirmed_bubble_events_since(
             "direction": "LONG" if code > 0 else "SHORT",
             "bubble_time_ms": bubble_time_ms,
             "bubble_close_time_ms": bubble_time_ms + int(interval_ms),
-            "confirmation_time_ms": int(timestamps[index]) + int(interval_ms),
             "signal_index": int(index),
-            "bubble_index": marker_index,
         })
     return output
 
@@ -1215,10 +1124,9 @@ def advance_bubble_trace_state(
         event = {
             "signal": "BLUE" if current_trend > 0 else "RED",
             "direction": "LONG" if current_trend > 0 else "SHORT",
-            # plotshape(offset=0) draws the flip marker on the flip bar itself.
-            "bubble_time_ms": current_open + BUBBLE_OFFSET * int(interval_ms),
-            "bubble_close_time_ms": current_open + (BUBBLE_OFFSET + 1) * int(interval_ms),
-            "confirmation_time_ms": current_open + int(interval_ms),
+            # The confirmed M15 model anchors the bubble to this closed candle.
+            "bubble_time_ms": current_open,
+            "bubble_close_time_ms": current_open + int(interval_ms),
         }
     return next_state, event
 
@@ -1355,67 +1263,6 @@ def _volume_liquidity_target(
     return None, None
 
 
-def _volume_liquidity_target_multi(
-    timeframe_candles: Mapping[str, Any],
-    signal_close_time_ms: int,
-    side: int,
-    entry: float,
-    risk: float,
-    rr_min: float = RR_MIN,
-    rr_max: float = RR_MAX,
-) -> tuple[float | None, float | None, str | None]:
-    """Choose the furthest eligible unmitigated pool across M5/M15/H1/H4.
-
-    Every timeframe is cut at the M15 signal close before its liquidity state is
-    calculated. This prevents a later candle from leaking into the TP decision.
-    Each timeframe keeps its own active Volume Liquidity Trend segment and
-    mitigation history; only the final eligible pool candidates are combined.
-    """
-    best_price: float | None = None
-    best_rr: float | None = None
-    best_timeframe: str | None = None
-    cutoff = int(signal_close_time_ms)
-
-    for timeframe in LIQUIDITY_TIMEFRAMES:
-        candles = timeframe_candles.get(timeframe)
-        if candles is None:
-            continue
-        interval_ms = int(LIQUIDITY_TIMEFRAME_MS[timeframe])
-        try:
-            timestamps, opens, highs, lows, closes, volumes = _extract_columns(candles)
-        except (TypeError, ValueError, KeyError):
-            continue
-
-        # Include only bars whose close timestamp is at or before signal close.
-        last_allowed_open = cutoff - interval_ms
-        closed_count = int(np.searchsorted(timestamps, last_allowed_open, side="right"))
-        if closed_count < 3:
-            continue
-        opens = opens[:closed_count]
-        highs = highs[:closed_count]
-        lows = lows[:closed_count]
-        closes = closes[:closed_count]
-        volumes = volumes[:closed_count]
-
-        liquidity = _volume_liquidity_state(opens, highs, lows, closes, volumes)
-        pool_price, pool_rr = _volume_liquidity_target(
-            liquidity, closed_count - 1, side, entry, risk, rr_min, rr_max
-        )
-        if pool_price is None or pool_rr is None:
-            continue
-        if not (np.isfinite(pool_price) and np.isfinite(pool_rr)):
-            continue
-        if not (float(rr_min) <= float(pool_rr) <= float(rr_max)):
-            continue
-        # Strict greater-than keeps ties deterministic in M5, M15, H1, H4 order.
-        if best_rr is None or float(pool_rr) > best_rr:
-            best_price = float(pool_price)
-            best_rr = float(pool_rr)
-            best_timeframe = timeframe
-
-    return best_price, best_rr, best_timeframe
-
-
 def _backtest_supertrend(
     high: np.ndarray, low: np.ndarray, close: np.ndarray,
     length: int = SUPERTREND_ATR_LENGTH,
@@ -1458,6 +1305,39 @@ def _backtest_supertrend(
         line[i] = prev_line
         direction[i] = -1 if up else 1
     return line, direction
+
+
+def ema_sma_seeded(values: Any, period: int) -> np.ndarray:
+    """Public SMA-seeded EMA used by the v2.4.0 live H1 exit monitor."""
+    length = int(period)
+    if length < 1:
+        raise ValueError("EMA period harus >= 1.")
+    x = np.asarray(values, dtype=np.float64)
+    out = np.full(x.shape, np.nan, dtype=np.float64)
+    if x.size < length:
+        return out
+    alpha = 2.0 / (float(length) + 1.0)
+    previous = np.nan
+    for i in range(length - 1, len(x)):
+        if i == length - 1:
+            window = x[:length]
+            if np.all(np.isfinite(window)):
+                previous = float(np.mean(window))
+                out[i] = previous
+        else:
+            value = float(x[i])
+            if not np.isfinite(value):
+                previous = np.nan
+                continue
+            if not np.isfinite(previous):
+                window = x[i - length + 1:i + 1]
+                if np.all(np.isfinite(window)):
+                    previous = float(np.mean(window))
+                    out[i] = previous
+            else:
+                previous += alpha * (value - previous)
+                out[i] = previous
+    return out
 
 
 def _ema_pair_from_config(
@@ -1621,11 +1501,10 @@ def detect_backtest_signal(
     rr_min: float = RR_MIN,
     rr_max: float = RR_MAX,
     btc_h4_closed: Any | None = None,
-    liquidity_m5_closed: Any | None = None,
-    liquidity_h1_closed: Any | None = None,
     diagnostics: dict[str, Any] | None = None,
+    mirror: bool = True,
 ) -> dict[str, Any] | None:
-    """Detect a confirmed M15 flip and prepare its next-open entry.
+    """Detect a confirmed M15 flip, mirror its side, and prepare next-open levels.
 
     `m15_with_forming` contains closed M15 candles plus one current forming row.
     Both `h4_closed` and `btc_h4_closed` contain completed H4 candles only.
@@ -1685,7 +1564,8 @@ def detect_backtest_signal(
         return reject("H4_CANDLE_NOT_READY")
     h4_closes = hc[:h4_index + 1]
     fast_value, slow_value, filter_ready, _ = _ema_pair_from_config(h4_closes, filter_config)
-    direction = "LONG" if code == 1 else "SHORT"
+    signal_direction = "LONG" if code == 1 else "SHORT"
+    direction = ("SHORT" if signal_direction == "LONG" else "LONG") if mirror else signal_direction
     signal_close = float(closed_close[-1])
     h4_reference_close = float(hc[h4_index])
     if filter_config is None:
@@ -1712,34 +1592,28 @@ def detect_backtest_signal(
     entry = float(mo[-1])
     if not (np.isfinite(stop) and np.isfinite(entry) and entry > 0):
         return reject("SUPERTREND_INVALID")
-    protective = stop < entry if direction == "LONG" else stop > entry
+    protective = stop < entry if signal_direction == "LONG" else stop > entry
     if not protective:
         return reject("SUPERTREND_NOT_PROTECTIVE")
     risk = abs(entry - stop)
     if not np.isfinite(risk) or risk <= max(1e-12, entry * 1e-12):
         return reject("INVALID_RISK")
-    side = 1 if direction == "LONG" else -1
+    side = 1 if signal_direction == "LONG" else -1
     base_rr = float(rr_min)
     target = entry + side * base_rr * risk
     target_source = "RR_MIN_BASE"
     target_rr = base_rr
     liquidity_pool_price = None
 
-    # Build liquidity candidates independently on M5, M15, H1 and H4.
-    # The current/forming M15 entry candle is excluded, and every other
-    # timeframe is cut at this M15 signal close to prevent look-ahead.
-    liquidity_m15_closed = {
-        "t": mt[:-1], "o": mo[:-1], "h": mh[:-1], "l": ml[:-1],
-        "c": mc[:-1], "v": _mv[:-1],
-    }
-    pool_price, pool_rr, pool_timeframe = _volume_liquidity_target_multi(
-        {
-            "M5": liquidity_m5_closed,
-            "M15": liquidity_m15_closed,
-            "H1": liquidity_h1_closed,
-            "H4": h4_closed,
-        },
-        signal_close_ms, side, entry, risk, rr_min, rr_max,
+    # Use the M15 signal candle only (the final, fully closed row). The
+    # currently-forming entry candle is excluded from trend/liquidity state.
+    closed_open = mo[:-1]
+    closed_volume = _mv[:-1]
+    liquidity = _volume_liquidity_state(
+        closed_open, closed_high, closed_low, closed_close, closed_volume
+    )
+    pool_price, pool_rr = _volume_liquidity_target(
+        liquidity, len(closed_close) - 1, side, entry, risk, rr_min, rr_max
     )
     if pool_price is not None and pool_rr is not None and rr_min <= pool_rr <= rr_max:
         target = float(pool_price)
@@ -1749,6 +1623,29 @@ def detect_backtest_signal(
 
     if not np.isfinite(target) or target <= 0:
         return reject("INVALID_TARGET")
+
+    original_stop = float(stop)
+    original_target = float(target)
+    original_target_source = str(target_source)
+    original_target_rr = float(target_rr)
+    original_liquidity_pool_price = liquidity_pool_price
+    if mirror:
+        # Mirror the transaction, not the source bubble: test all EMA gates
+        # against the resulting direction, while exchanging the absolute levels.
+        stop = original_target
+        target = original_stop
+        if direction == "LONG":
+            mirror_levels_valid = stop < entry < target
+        else:
+            mirror_levels_valid = target < entry < stop
+        if not mirror_levels_valid:
+            return reject("MIRROR_LEVELS_NOT_PROTECTIVE")
+        risk = abs(entry - stop)
+        target_rr = abs(entry - target) / risk if risk > 0 else 0.0
+        target_source = "MIRROR_ORIGINAL_M15_SUPERTREND_SL"
+        liquidity_pool_price = None
+    else:
+        target_rr = original_target_rr
 
     # Backtest.py's bubble event occurs on this closed M15 index; EMA1[i-1]
     # is retained only as a visual/debug reference, not as the entry price.
@@ -1765,7 +1662,9 @@ def detect_backtest_signal(
         "timeframe": "M15",
         "ema_timeframe": "H4",
         "signal": "BLUE" if code == 1 else "RED",
+        "signal_direction": signal_direction,
         "direction": direction,
+        "mirror": bool(mirror),
         "signal_index": int(signal_index),
         "signal_open_time_ms": signal_open_ms,
         "signal_close_time_ms": signal_close_ms,
@@ -1787,11 +1686,14 @@ def detect_backtest_signal(
         "rr_min": rr_min,
         "rr_max": rr_max,
         "liquidity_pool_price": liquidity_pool_price,
-        "liquidity_pool_rr": pool_rr if target_source == "VOLUME_LIQUIDITY" else None,
-        "liquidity_pool_timeframe": pool_timeframe if target_source == "VOLUME_LIQUIDITY" else None,
-        "liquidity_timeframes": list(LIQUIDITY_TIMEFRAMES),
+        "liquidity_pool_rr": None if mirror else (pool_rr if target_source == "VOLUME_LIQUIDITY" else None),
         "initial_risk": risk,
-        "rr_target": base_rr,
+        "rr_target": target_rr if mirror else base_rr,
+        "mirror_stop_source": original_target_source if mirror else None,
+        "mirror_original_stop": original_stop if mirror else None,
+        "mirror_original_target": original_target if mirror else None,
+        "mirror_original_target_rr": original_target_rr if mirror else None,
+        "original_liquidity_pool_price": original_liquidity_pool_price if mirror else None,
         "supertrend_line": stop,
         "supertrend_direction": int(st_direction[-1]) if len(st_direction) else 0,
         "supertrend_atr_length": int(supertrend_atr_length),
@@ -1814,527 +1716,4 @@ def detect_backtest_signal(
         "btc_ema_h4_open_time_ms": btc_h4_open_time_ms,
         "trend_length": length,
         "repaint_risk": False,
-    }
-
-
-# ---------------------------------------------------------------------------
-# Baseline v3.0.0: LEN100 + H4/H1 EMA 9/21 + directional M15 EMA50/100
-# + M15-only nearest Volume Liquidity pool + M15 bubble/sideways forced exits.
-# The backtest(2).py implementation is the source of truth for numeric parity.
-# ---------------------------------------------------------------------------
-
-def nearest_m15_liquidity_target(
-    liquidity: tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray],
-    index: int,
-    side: int,
-    entry: float,
-    risk: float,
-    rr_min: float = 3.0,
-    rr_max: float = 5.0,
-) -> tuple[float | None, float | None]:
-    """Choose the nearest valid, unmitigated M15 pool in the RR interval.
-
-    This matches the latest backtest's `liquidity_target`: candidate levels
-    are ordered ascending by level*side, and later candle bodies may mitigate
-    a pool. Do not use the legacy helper which deliberately selected farthest.
-    """
-    start, hlc3, body_max, body_min, volume = liquidity
-    i = int(index)
-    direction = int(side)
-    if direction not in (-1, 1) or i < 0 or i >= len(hlc3):
-        return None, None
-    if not (np.isfinite(entry) and np.isfinite(risk) and entry > 0 and risk > 0):
-        return None, None
-    segment_start = int(start[i])
-    segment_volume = np.asarray(volume[segment_start:i + 1], dtype=np.float64)
-    segment_levels = np.asarray(hlc3[segment_start:i + 1], dtype=np.float64)
-    if segment_volume.size == 0 or not np.all(np.isfinite(segment_volume)):
-        return None, None
-    max_volume = float(np.max(segment_volume))
-    if not max_volume > 0:
-        return None, None
-    near = float(entry) + direction * float(rr_min) * float(risk)
-    far = float(entry) + direction * float(rr_max) * float(risk)
-    if direction > 0:
-        in_range = (segment_levels >= near) & (segment_levels <= far)
-    else:
-        in_range = (segment_levels <= near) & (segment_levels >= far)
-    candidates = np.flatnonzero(in_range & (segment_volume / max_volume > LIQ_VOL_CUTOFF))
-    if candidates.size == 0:
-        return None, None
-    for offset in candidates[np.argsort(segment_levels[candidates] * direction, kind="stable")]:
-        pool = float(segment_levels[offset])
-        future = slice(segment_start + int(offset) + 1, i + 1)
-        mitigated = np.any(
-            (body_min[future] <= pool) & (body_max[future] >= pool)
-        )
-        if not mitigated:
-            rr = ((pool - float(entry)) * direction) / float(risk)
-            return pool, float(rr)
-    return None, None
-
-
-def detect_distance_filter_signal(
-    m15_with_forming: Any,
-    h4_closed: Any,
-    *,
-    symbol: str,
-    btc_h4_closed: Any | None,
-    trend_length: int = DEFAULT_TREND_LENGTH,
-    supertrend_atr_length: int = 14,
-    supertrend_factor: float = 2.5,
-    rr_min: float = 3.0,
-    rr_max: float = 5.0,
-    diagnostics: dict[str, Any] | None = None,
-) -> dict[str, Any] | None:
-    """Detect one confirmed M15 bubble under the backtest(2).py baseline.
-
-    H1 is intentionally excluded here so the caller can defer its H1 REST
-    request until a genuine M15 + H4 + BTC + M15-distance candidate exists.
-    The returned signal must subsequently pass ``h1_ema_filter_state`` with
-    EMA 9/21 before it is dispatched.
-    """
-    if diagnostics is not None:
-        diagnostics.clear()
-
-    def reject(reason: str):
-        if diagnostics is not None:
-            diagnostics["reason"] = reason
-        return None
-
-    try:
-        length = normalize_trend_length(trend_length)
-        st_length = normalize_supertrend_atr_length(supertrend_atr_length)
-        st_factor = normalize_supertrend_factor(supertrend_factor)
-        rr_low, rr_high = normalize_rr_range(rr_min, rr_max)
-        mt, mo, mh, ml, mc, mv = _extract_columns(m15_with_forming)
-        ht, _ho, _hh, _hl, hc, _hv = _extract_columns(h4_closed)
-    except (TypeError, ValueError, KeyError, IndexError) as exc:
-        return reject(f"INVALID_INPUT:{str(exc)[:100]}")
-
-    min_m15 = max(length + 8, st_length + 1, M15_DISTANCE_EMA_SLOW + 1, 12)
-    if len(mt) < min_m15 or len(ht) < 21:
-        return reject("HISTORY_TOO_SHORT")
-    if len(mt) < 2:
-        return reject("M15_HISTORY_TOO_SHORT")
-
-    signal_open_ms = int(mt[-2])
-    signal_close_ms = signal_open_ms + TIMEFRAME_MS["M15"]
-    entry_open_ms = int(mt[-1])
-    entry_close_ms = entry_open_ms + TIMEFRAME_MS["M15"]
-    if entry_open_ms != signal_close_ms:
-        return reject("M15_ENTRY_CANDLE_MISMATCH")
-    now_ms = int(__import__("time").time() * 1000)
-    if not (entry_open_ms <= now_ms < entry_close_ms):
-        return reject("M15_ENTRY_WINDOW_EXPIRED")
-
-    # All calculations below are based on completed M15 candles only.
-    closed_o, closed_h = mo[:-1], mh[:-1]
-    closed_l, closed_c, closed_v = ml[:-1], mc[:-1], mv[:-1]
-    events, ema1, _ema2 = _backtest_volumatic_events(closed_c, length)
-    code = int(events[-1])
-    if code == 0:
-        return reject("NO_NEW_BUBBLE")
-    direction = "LONG" if code > 0 else "SHORT"
-    side = 1 if code > 0 else -1
-
-    # H4 ALT: exact last fully-closed candle known at M15 signal close.
-    h4_index = int(np.searchsorted(ht, signal_close_ms - TIMEFRAME_MS["H4"], side="right") - 1)
-    if h4_index < 0 or h4_index >= len(hc):
-        return reject("H4_CANDLE_NOT_READY")
-    expected_h4_open = (signal_close_ms // TIMEFRAME_MS["H4"]) * TIMEFRAME_MS["H4"] - TIMEFRAME_MS["H4"]
-    if int(ht[h4_index]) != expected_h4_open:
-        return reject("H4_CANDLE_STALE")
-    h4_fast, h4_slow, h4_ready, _ = _ema_pair_from_config(
-        hc[:h4_index + 1], (H4_H1_EMA_FAST, H4_H1_EMA_SLOW)
-    )
-    if not h4_ready or h4_fast is None or h4_slow is None:
-        return reject("H4_EMA_NOT_READY")
-    h4_passed = h4_fast > h4_slow if side > 0 else h4_fast < h4_slow
-    if not h4_passed:
-        return reject("H4_EMA_DIRECTION_NOT_ALIGNED")
-
-    btc = _btc_ema_filter_state(
-        btc_h4_closed, (H4_H1_EMA_FAST, H4_H1_EMA_SLOW), direction, signal_close_ms
-    )
-    btc_fast, btc_slow, btc_ready, btc_passed, btc_open, btc_close, btc_reason = btc
-    if not btc_ready or btc_fast is None or btc_slow is None:
-        return reject(btc_reason or "BTC_H4_EMA_NOT_READY")
-    if not btc_passed:
-        return reject(btc_reason or "BTC_H4_EMA_DIRECTION_NOT_ALIGNED")
-
-    # This signed distance is intentionally copied from backtest(2).py:
-    # side * ((EMA50-EMA100)/EMA100*100) >= 0.075.
-    # The prose document describes abs(distance); those two definitions differ.
-    ema50 = _backtest_smooth(closed_c, M15_DISTANCE_EMA_FAST, 2.0 / (M15_DISTANCE_EMA_FAST + 1.0))
-    ema100 = _backtest_smooth(closed_c, M15_DISTANCE_EMA_SLOW, 2.0 / (M15_DISTANCE_EMA_SLOW + 1.0))
-    if not (len(ema50) and np.isfinite(ema50[-1]) and np.isfinite(ema100[-1]) and ema100[-1] != 0):
-        return reject("M15_EMA_DISTANCE_NOT_READY")
-    signed_distance = float((ema50[-1] - ema100[-1]) / ema100[-1] * 100.0)
-    absolute_distance = abs(signed_distance)
-    directional_distance = signed_distance * side
-    if directional_distance < M15_DISTANCE_THRESHOLD_PCT:
-        return reject("M15_EMA_DISTANCE_FILTER_BLOCKED")
-
-    st_line, st_direction = _backtest_supertrend(
-        closed_h, closed_l, closed_c, st_length, st_factor
-    )
-    stop = float(st_line[-1]) if len(st_line) else float("nan")
-    entry = float(mo[-1])
-    if not (np.isfinite(stop) and np.isfinite(entry) and entry > 0):
-        return reject("SUPERTREND_INVALID")
-    if not (stop < entry if side > 0 else stop > entry):
-        return reject("SUPERTREND_NOT_PROTECTIVE")
-    risk = abs(entry - stop)
-    if not np.isfinite(risk) or risk <= max(1e-12, entry * 1e-12):
-        return reject("INVALID_RISK")
-
-    target = entry + side * rr_low * risk
-    target_source = "RR_MIN_BASE"
-    target_rr = rr_low
-    liquidity_pool_price = None
-    liquidity_pool_rr = None
-    liquidity = _volume_liquidity_state(closed_o, closed_h, closed_l, closed_c, closed_v)
-    pool, pool_rr = nearest_m15_liquidity_target(
-        liquidity, len(closed_c) - 1, side, entry, risk, rr_low, rr_high
-    )
-    if pool is not None and pool_rr is not None and rr_low <= pool_rr <= rr_high:
-        target = float(pool)
-        target_source = "VOLUME_LIQUIDITY"
-        target_rr = float(pool_rr)
-        liquidity_pool_price = float(pool)
-        liquidity_pool_rr = float(pool_rr)
-    if not (np.isfinite(target) and target > 0):
-        return reject("INVALID_TARGET")
-
-    bubble_price = float(ema1[-2]) if len(ema1) >= 2 and np.isfinite(ema1[-2]) else float(mc[-1])
-    if diagnostics is not None:
-        diagnostics["reason"] = "OK"
-    return {
-        "strategy": STRATEGY_NAME,
-        "strategy_version": STRATEGY_VERSION,
-        "signal_mode": "CONFIRMED_M15_NEXT_OPEN",
-        "symbol": str(symbol).upper(),
-        "timeframe": "M15",
-        "ema_timeframe": "H4",
-        "signal": "BLUE" if side > 0 else "RED",
-        "direction": direction,
-        "signal_index": len(closed_c) - 1,
-        "signal_open_time_ms": signal_open_ms,
-        "signal_close_time_ms": signal_close_ms,
-        "bubble_visual_time_ms": signal_open_ms,
-        "bubble_price": bubble_price,
-        "signal_atr": None,
-        "close_price": float(closed_c[-1]),
-        "signal_close_price": float(closed_c[-1]),
-        "entry_price": entry,
-        "limit_price": entry,
-        "limit_price_source": "NEXT_M15_OPEN",
-        "entry_candle_open_time_ms": entry_open_ms,
-        "entry_candle_close_time_ms": entry_close_ms,
-        "reference_sl": stop,
-        "stop_loss": stop,
-        "take_profit": target,
-        "take_profit_source": target_source,
-        "take_profit_rr": target_rr,
-        "rr_min": rr_low,
-        "rr_max": rr_high,
-        "liquidity_pool_price": liquidity_pool_price,
-        "liquidity_pool_rr": liquidity_pool_rr,
-        "liquidity_pool_timeframe": "M15" if liquidity_pool_price is not None else None,
-        "liquidity_timeframes": ["M15"],
-        "initial_risk": risk,
-        "rr_target": rr_low,
-        "supertrend_line": stop,
-        "supertrend_direction": int(st_direction[-1]) if len(st_direction) else 0,
-        "supertrend_atr_length": st_length,
-        "supertrend_factor": st_factor,
-        "ema_filter_length": [H4_H1_EMA_FAST, H4_H1_EMA_SLOW],
-        "ema_filter_mode": "DUAL",
-        "ema_filter_value": h4_fast,
-        "ema_filter_slow_value": h4_slow,
-        "ema_reference_close": float(hc[h4_index]),
-        "ema_filter_passed": True,
-        "ema_filter_ready": True,
-        "ema_h4_open_time_ms": int(ht[h4_index]),
-        "btc_ema_filter_length": [H4_H1_EMA_FAST, H4_H1_EMA_SLOW],
-        "btc_ema_fast_value": btc_fast,
-        "btc_ema_slow_value": btc_slow,
-        "btc_ema_filter_passed": True,
-        "btc_ema_filter_ready": True,
-        "btc_ema_filter_reason": "OK",
-        "btc_ema_reference_close": btc_close,
-        "btc_ema_h4_open_time_ms": btc_open,
-        "m15_ema50_value": float(ema50[-1]),
-        "m15_ema100_value": float(ema100[-1]),
-        "m15_ema_distance_pct": absolute_distance,
-        "m15_ema_distance_signed_pct": signed_distance,
-        "m15_ema_distance_directional_pct": directional_distance,
-        "m15_ema_distance_threshold_pct": M15_DISTANCE_THRESHOLD_PCT,
-        "m15_ema_distance_passed": True,
-        "trend_length": length,
-        "repaint_risk": False,
-    }
-
-
-def prepare_m15_distance_state(candles: Any) -> dict[str, Any] | None:
-    """Seed incremental M15 EMA50/100 distance from completed candles."""
-    try:
-        timestamps, _o, _h, _l, closes, _v = _extract_columns(candles)
-    except (TypeError, ValueError, KeyError, IndexError):
-        return None
-    if len(closes) < M15_DISTANCE_EMA_SLOW:
-        return None
-    fast = ema_sma_seeded(closes, M15_DISTANCE_EMA_FAST)
-    slow = ema_sma_seeded(closes, M15_DISTANCE_EMA_SLOW)
-    if not (np.isfinite(fast[-1]) and np.isfinite(slow[-1]) and slow[-1] != 0):
-        return None
-    return {
-        "last_candle_open_time_ms": int(timestamps[-1]),
-        "ema50": float(fast[-1]),
-        "ema100": float(slow[-1]),
-    }
-
-
-def advance_m15_distance_state(
-    state: Mapping[str, Any], *, open_time_ms: int, close_price: float,
-    interval_ms: int = 900_000,
-) -> tuple[dict[str, Any] | None, float | None, float | None]:
-    """Advance one contiguous closed M15 candle; return (state,signed,absolute)."""
-    try:
-        previous_open = int(state.get("last_candle_open_time_ms") or 0)
-        fast = float(state.get("ema50"))
-        slow = float(state.get("ema100"))
-        current_open = int(open_time_ms)
-        close = float(close_price)
-    except (TypeError, ValueError, OverflowError):
-        return None, None, None
-    if current_open <= previous_open:
-        return dict(state), None, None
-    if (
-        previous_open <= 0 or current_open != previous_open + int(interval_ms)
-        or not np.isfinite(fast) or not np.isfinite(slow) or slow == 0
-        or not np.isfinite(close) or close <= 0
-    ):
-        return None, None, None
-    af = 2.0 / (M15_DISTANCE_EMA_FAST + 1.0)
-    ass = 2.0 / (M15_DISTANCE_EMA_SLOW + 1.0)
-    fast += af * (close - fast)
-    slow += ass * (close - slow)
-    if not np.isfinite(slow) or slow == 0:
-        return None, None, None
-    signed = float((fast - slow) / slow * 100.0)
-    next_state = {
-        "last_candle_open_time_ms": current_open,
-        "ema50": float(fast),
-        "ema100": float(slow),
-    }
-    return next_state, signed, abs(signed)
-
-
-def find_m15_forced_exit(
-    candles: Any, *, direction: str, filled_at_ms: int,
-    trend_length: int = 100, threshold_pct: float = 0.075,
-) -> dict[str, Any] | None:
-    """Find the earliest confirmed M15 opposite-bubble/sideways exit after fill.
-
-    Bubble wins ties, matching backtest(2).py's forced-exit array ordering.
-    The exit price is the completed M15 candle close.
-    """
-    try:
-        ts, _o, _h, _l, close, _v = _extract_columns(candles)
-        length = normalize_trend_length(trend_length)
-    except (TypeError, ValueError, KeyError, IndexError):
-        return None
-    if len(close) < max(length + 8, M15_DISTANCE_EMA_SLOW):
-        return None
-    side = 1 if str(direction).upper() == "LONG" else -1 if str(direction).upper() == "SHORT" else 0
-    if side == 0:
-        return None
-    # Pre-v4 positions keep the original SMA-seeded Volumatic series.
-    events, _ema1, _ema2 = _backtest_volumatic_events_legacy(close, length)
-    ema_fast = ema_sma_seeded(close, M15_DISTANCE_EMA_FAST)
-    ema_slow = ema_sma_seeded(close, M15_DISTANCE_EMA_SLOW)
-    with np.errstate(divide="ignore", invalid="ignore"):
-        dist = (ema_fast - ema_slow) / ema_slow * 100.0
-    eligible = (ts + TIMEFRAME_MS["M15"]) > int(filled_at_ms)
-    valid = eligible & np.isfinite(dist)
-    opposite = valid & (events * side < 0)
-    sideways = valid & ((dist * side) < float(threshold_pct))
-    indices = np.flatnonzero(opposite | sideways)
-    if not indices.size:
-        return None
-    i = int(indices[0])
-    # Opposite bubble first for exact same-candle ties.
-    reason = "OPPOSITE_BUBBLE_M15" if opposite[i] else "SIDEWAYS_EXIT_M15"
-    return {
-        "reason": reason,
-        "open_time_ms": int(ts[i]),
-        "close_time_ms": int(ts[i] + TIMEFRAME_MS["M15"]),
-        "close_price": float(close[i]),
-        "signed_distance_pct": float(dist[i]) if np.isfinite(dist[i]) else None,
-        "absolute_distance_pct": abs(float(dist[i])) if np.isfinite(dist[i]) else None,
-    }
-
-
-# ---------------------------------------------------------------------------
-# Strategy v4.0.0: H4 trend gate + M15 Volumatic visual-marker retest entry.
-# Pine source: combined Supertrend / Volumatic / EMA indicator supplied by user.
-# The visual Volumatic marker is plotted with offset=0; it is therefore anchored
-# to the same candle that confirms the trend flip.
-# ---------------------------------------------------------------------------
-
-def calculate_supertrend(
-    candles: Any, *, atr_length: int, factor: float
-) -> tuple[np.ndarray, np.ndarray]:
-    """TradingView ta.supertrend-compatible line and direction arrays."""
-    _ts, _o, high, low, close, _v = _extract_columns(candles)
-    return _backtest_supertrend(
-        high, low, close, int(atr_length), float(factor)
-    )
-
-
-def calculate_ema_tv(values: Any, length: int) -> np.ndarray:
-    """TradingView ta.ema recursion, seeded from the first valid source value."""
-    return _ema_tv(np.asarray(values, dtype=np.float64), int(length))
-
-
-def classify_h4_trend(close_price: Any, supertrend_price: Any, ema100_price: Any) -> str:
-    """Classify H4 trend using the strict three-price ordering shared by ALT/BTC.
-
-    BULLISH: EMA100 < SuperTrend < candle close.
-    BEARISH: candle close < SuperTrend < EMA100.
-    Every other arrangement, including equality, is CONSOLIDATION.
-
-    This deliberately preserves both parts of the rule: SuperTrend must be on
-    the correct side of close (trend direction), and SuperTrend must also be
-    on the correct side of EMA100 (EMA trend-zone confirmation).
-    """
-    try:
-        close_value, st_value, ema_value = map(
-            float, (close_price, supertrend_price, ema100_price)
-        )
-    except (TypeError, ValueError, OverflowError):
-        return "CONSOLIDATION"
-    if not all(np.isfinite(value) and value > 0 for value in (close_value, st_value, ema_value)):
-        return "CONSOLIDATION"
-    if ema_value < st_value < close_value:
-        return "BULLISH"
-    if close_value < st_value < ema_value:
-        return "BEARISH"
-    return "CONSOLIDATION"
-
-
-def detect_new_strategy_signal(
-    h4_with_forming: Any,
-    *,
-    symbol: str,
-    trend_length: int = DEFAULT_TREND_LENGTH,
-) -> dict[str, Any] | None:
-    """Detect the H4 bubble + EMA100 + SuperTrend confluence on the newest closed candle.
-
-    The last row is the forming candle and is ignored. The bubble marker is drawn
-    one candle before the flip candle (offset -1); the latest marker still inside
-    its SIGNAL_TRACE_CANDLES window (marker candle + 3 more) sets the direction.
-    Entry = close of the FIRST candle from the marker candle onward with SHORT EMA100 > ST > VolLine and Close < ST
-    (LONG mirrored: EMA100 < ST < VolLine and Close > ST; VolLine = Volumatic ema1);
-    the signal fires on the first closed candle where both flip and entry are known.
-    """
-    length = normalize_trend_length(trend_length)
-    ts, op, hi, lo, cl, vol = _extract_columns(h4_with_forming)
-    n = len(cl) - 1
-    if n < H4_EMA_LENGTH + 10:
-        return None
-    ts, op, hi, lo, cl, vol = ts[:n], op[:n], hi[:n], lo[:n], cl[:n], vol[:n]
-    ind = calculate_indicators(
-        {"t": ts, "o": op, "h": hi, "l": lo, "c": cl, "v": vol},
-        trend_length=length, atr_length=ATR_LENGTH, ema_filter_length=None,
-    )
-    events = ind["signal"]
-    last = n - 1
-    first = max(1, last - SIGNAL_TRACE_CANDLES + 1 - BUBBLE_OFFSET)
-    hits = np.flatnonzero(events[first:last + 1])
-    if not hits.size:
-        return None
-    flip_index = first + int(hits[-1])
-    bubble_index = flip_index + BUBBLE_OFFSET
-    code = int(events[flip_index])
-    direction = "LONG" if code > 0 else "SHORT"
-    wanted = "BULLISH" if code > 0 else "BEARISH"
-
-    ema = calculate_ema_tv(cl, H4_EMA_LENGTH)
-    st, st_dir = _backtest_supertrend(hi, lo, cl, H4_SUPERTREND_ATR_LENGTH, H4_SUPERTREND_FACTOR)
-
-    vol = ind["ema1"]
-
-    def aligned(i: int) -> bool:
-        e, s_, v, px = float(ema[i]), float(st[i]), float(vol[i]), float(cl[i])
-        if not all(np.isfinite((e, s_, v, px))):
-            return False
-        return (e < s_ < v and px > s_) if code > 0 else (e > s_ > v and px < s_)
-
-    satisfied = [i for i in range(bubble_index, last + 1) if aligned(i)]
-    if not satisfied or last != max(satisfied[0], flip_index):
-        return None
-    entry_index = satisfied[0]
-    recent = [int(i) for i in np.flatnonzero(events[max(1, last - 15):last + 1]) + max(1, last - 15)][-4:]
-    bubble_history = [
-        {"time_ms": int(ts[max(0, i + BUBBLE_OFFSET)]), "signal": "BLUE" if events[i] > 0 else "RED"}
-        for i in recent
-    ]
-
-    interval_ms = int(TIMEFRAME_MS[SIGNAL_TIMEFRAME])
-    bubble_open_ms = int(ts[bubble_index])
-    confirm_open_ms = int(ts[last])
-    confirm_close_ms = confirm_open_ms + interval_ms
-    entry = float(cl[entry_index])
-    stop = float(st[entry_index])
-    protective = stop < entry if direction == "LONG" else stop > entry
-    if not (np.isfinite(entry) and np.isfinite(stop) and entry > 0 and stop > 0 and protective):
-        return None
-    expires_ms = max(bubble_open_ms + SIGNAL_TRACE_CANDLES * interval_ms, confirm_close_ms + interval_ms)
-    return {
-        "strategy": STRATEGY_NAME,
-        "strategy_version": STRATEGY_VERSION,
-        "signal_mode": SIGNAL_MODE,
-        "symbol": str(symbol).upper(),
-        "timeframe": SIGNAL_TIMEFRAME,
-        "direction": direction,
-        "signal": "BLUE" if code > 0 else "RED",
-        "trend": wanted,
-        "h4_close": entry,
-        "h4_supertrend": stop,
-        "h4_ema100": float(ema[entry_index]),
-        "h4_vol_line": float(vol[entry_index]),
-        "bubble_open_time_ms": bubble_open_ms,
-        "bubble_close_time_ms": bubble_open_ms + interval_ms,
-        "bubble_candles_ago": int(last - bubble_index),
-        "bubble_history": bubble_history,
-        "confirmation_open_time_ms": confirm_open_ms,
-        "confirmation_close_time_ms": confirm_close_ms,
-        "signal_open_time_ms": bubble_open_ms,
-        "signal_close_time_ms": confirm_close_ms,
-        "entry_price": entry,
-        "limit_price": entry,
-        "close_price": entry,
-        "signal_close_price": entry,
-        "stop_loss": stop,
-        "reference_sl": stop,
-        "initial_risk_at_signal": abs(entry - stop),
-        "supertrend_line": stop,
-        "supertrend_direction": int(st_dir[entry_index]),
-        "supertrend_atr_length": H4_SUPERTREND_ATR_LENGTH,
-        "supertrend_factor": H4_SUPERTREND_FACTOR,
-        "rr_target": ENTRY_RR,
-        "rr_min": ENTRY_RR,
-        "rr_max": ENTRY_RR,
-        "take_profit": None,
-        "take_profit_source": "RR_FIXED",
-        "take_profit_rr": ENTRY_RR,
-        "trend_length": length,
-        "expires_at_ms": int(expires_ms),
-        "signal_index": last,
-        "flip_index": flip_index,
-        "entry_index": entry_index,
-        "bubble_index": bubble_index,
     }
