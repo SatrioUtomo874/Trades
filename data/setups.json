@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-04T06:00:00.438478+00:00",
+  "updated_at": "2026-12-04T06:00:03.445057+00:00",
   "active_trades": [
     {
       "trade_id": "1000LUNCUSDT-20261204-115420-1C0834",
@@ -351,9 +351,9 @@
       "ema_filter_slow_value": "0.07005042746539784",
       "ema_filter_passed": true,
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796356800000,
-      "ema_exit_last_fast": "0.06806720143216143",
-      "ema_exit_last_slow": "0.0682933063323343",
+      "ema_exit_last_open_ms": 1796360400000,
+      "ema_exit_last_fast": "0.06781376114572914",
+      "ema_exit_last_slow": "0.068157551211213",
       "ema_exit_trigger_close_ms": null,
       "ema_exit_trigger_price": null,
       "ema_exit_reason": null,
