@@ -156,3 +156,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T21:05:23.401820+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ARCUSDT SHORT — CANCELED
+- Trade ID: `ARCUSDT-20261205-041515-DC1B95`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T21:15:16.787734+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
