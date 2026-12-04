@@ -6866,7 +6866,7 @@ class TradingEngine:
             f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
             f"Analisa       : {SIGNAL_TF} Volumatic LEN{self.trend_length} + EMA100 + SuperTrend ATR10 Factor3\n"
             f"Signal trace  : 4 candle {SIGNAL_TF} setelah bubble (candle bubble termasuk)\n"
-            "Entry         : close terakhir yang memenuhi: SHORT EMA100 > ST > VolLen & Close < ST (LONG kebalikan)\n"
+            "Entry         : close pertama yang memenuhi: SHORT EMA100 > ST > VolLen & Close < ST (LONG kebalikan)\n"
             f"Exit          : SL ST trailing · TP RR ikut ST · bubble lawan batal/force close {SIGNAL_TF}\n"
             f"Max positions : {self.max_active_trades}\n"
             "Scanner       : OFF — menunggu /scan on atau /scan schedule\n"
@@ -7075,7 +7075,7 @@ class TradingEngine:
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
             f"ENGINE    : {SIGNAL_TF} VOLUMATIC LEN{self.trend_length} + EMA100 + ST10×3",
-            "ENTRY     : close terakhir (≤4 candle) SHORT EMA100>ST>Vol & Close<ST (LONG kebalikan)",
+            "ENTRY     : close pertama (≤4 candle) SHORT EMA100>ST>Vol & Close<ST (LONG kebalikan)",
             f"EXIT      : SL ST trailing · TP RR ikut ST · bubble lawan = batal/force close ({SIGNAL_TF})",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
             f"UNIVERSE  : {universe_total} symbols",
