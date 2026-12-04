@@ -84,3 +84,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T12:00:01.144779+00:00 | Reason: ENTRY_LIMIT_TIMEOUT_1H
+## TURBOUSDT SHORT — CANCELED
+- Trade ID: `TURBOUSDT-20261204-181859-89A097`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T12:00:01.299134+00:00 | Reason: ENTRY_LIMIT_TIMEOUT_1H
