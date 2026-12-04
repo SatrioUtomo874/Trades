@@ -108,3 +108,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-04T19:15:40.870802+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## NIGHTUSDT SHORT — CANCELED
+- Trade ID: `NIGHTUSDT-20261205-021526-27606E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-04T19:19:31.195165+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
