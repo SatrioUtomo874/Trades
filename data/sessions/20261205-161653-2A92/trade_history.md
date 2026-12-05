@@ -1146,3 +1146,39 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T21:45:08.493510+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XRPUSDT SHORT — EXPIRED
+- Trade ID: `XRPUSDT-20261206-042236-12BC73`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T22:00:04.622789+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## VIRTUALUSDT SHORT — EXPIRED
+- Trade ID: `VIRTUALUSDT-20261206-041734-471E2F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T22:00:05.003211+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WUSDT SHORT — EXPIRED
+- Trade ID: `WUSDT-20261206-042038-C232B4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T22:00:09.421871+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZKCUSDT SHORT — EXPIRED
+- Trade ID: `ZKCUSDT-20261206-042741-17C486`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T22:00:13.549081+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZKPUSDT SHORT — EXPIRED
+- Trade ID: `ZKPUSDT-20261206-042818-0E1D75`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T22:00:13.889446+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIOTUSDT SHORT — EXPIRED
+- Trade ID: `AIOTUSDT-20261206-042942-D2EB17`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T22:00:14.223852+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
