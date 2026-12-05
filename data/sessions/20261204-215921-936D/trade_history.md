@@ -216,3 +216,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T02:15:15.613454+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AIAUSDT SHORT — CANCELED
+- Trade ID: `AIAUSDT-20261205-093005-3B1868`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T02:30:10.633650+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
