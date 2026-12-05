@@ -1116,3 +1116,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T21:15:03.002164+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AEVOUSDT SHORT — EXPIRED
+- Trade ID: `AEVOUSDT-20261206-034841-9BC949`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T21:30:02.058700+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ASRUSDT SHORT — EXPIRED
+- Trade ID: `ASRUSDT-20261206-035115-19DA60`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T21:30:02.727523+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DOGSUSDT SHORT — EXPIRED
+- Trade ID: `DOGSUSDT-20261206-035517-FA2DE5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T21:30:03.320790+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DATAIPUSDT SHORT — EXPIRED
+- Trade ID: `DATAIPUSDT-20261206-035441-B41241`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T21:30:03.920477+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
