@@ -15,16 +15,16 @@
   "rr_target": "3",
   "rr_min": "3",
   "rr_max": "3",
-  "max_active_trades": 2,
+  "max_active_trades": 100,
   "margin_usdt": "0.55",
   "leverage": 10,
   "min_margin_enabled": false,
   "last_processed_candles": {
-    "M15:0GUSDT": 1796437800000,
-    "M15:1000000MOGUSDT": 1796433300000,
+    "M15:0GUSDT": 1796438700000,
+    "M15:1000000MOGUSDT": 1796438700000,
     "M15:1000BONKUSDT": 1796438700000,
     "M15:1000CATUSDT": 1796438700000,
-    "M15:1000CHEEMSUSDT": 1796437800000,
+    "M15:1000CHEEMSUSDT": 1796438700000,
     "M15:1000FLOKIUSDT": 1796438700000,
     "M15:1000LUNCUSDT": 1796438700000,
     "M15:1000PEPEUSDT": 1796438700000,
@@ -541,8 +541,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 300,
+  "scan_resume_boundary_ms": 1796438700000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-05T02:52:22.260563+00:00"
+  "updated_at": "2026-12-05T02:52:24.016124+00:00"
 }
