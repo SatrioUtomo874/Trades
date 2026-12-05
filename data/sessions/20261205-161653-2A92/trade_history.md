@@ -1140,3 +1140,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T21:30:03.920477+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## REDUSDT SHORT — EXPIRED
+- Trade ID: `REDUSDT-20261206-041038-DAD4BB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T21:45:08.493510+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
