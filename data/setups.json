@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-05T00:55:00.088632+00:00",
+  "updated_at": "2026-12-05T01:00:00.183437+00:00",
   "active_trades": [
     {
       "trade_id": "UAIUSDT-20261205-071512-EE51FB",
@@ -53,9 +53,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796425200000,
-      "ema_exit_last_fast": "0.023539920500602496",
-      "ema_exit_last_slow": "0.02446589027910094",
+      "ema_exit_last_open_ms": 1796428800000,
+      "ema_exit_last_fast": "0.023839936400481997",
+      "ema_exit_last_slow": "0.024518082071909947",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
