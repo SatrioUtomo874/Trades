@@ -252,3 +252,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T05:15:00.182152+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MELANIAUSDT SHORT — CANCELED
+- Trade ID: `MELANIAUSDT-20261205-123030-ED4175`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T05:45:00.485564+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
