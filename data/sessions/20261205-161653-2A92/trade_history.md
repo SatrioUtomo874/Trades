@@ -678,3 +678,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T18:15:23.855159+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FLUXUSDT SHORT — CANCELED
+- Trade ID: `FLUXUSDT-20261206-010309-9F341F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T18:16:51.800015+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
