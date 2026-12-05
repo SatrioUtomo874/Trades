@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-05T21:07:15.176916+00:00",
+  "updated_at": "2026-12-05T21:07:26.763437+00:00",
   "active_trades": [
     {
       "trade_id": "CLOUSDT-20261205-171522-989A48",
@@ -3736,9 +3736,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796497200000,
-      "ema_exit_last_fast": "0.04406452994004989",
-      "ema_exit_last_slow": "0.045050324107494516",
+      "ema_exit_last_open_ms": 1796500800000,
+      "ema_exit_last_fast": "0.04410962395203991",
+      "ema_exit_last_slow": "0.04498120373408592",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
