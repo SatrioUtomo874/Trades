@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-05T10:55:03.067434+00:00",
+  "updated_at": "2026-12-05T11:00:00.249604+00:00",
   "active_trades": [
     {
       "trade_id": "MEGAUSDT-20261205-163021-78730C",
@@ -561,9 +561,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796461200000,
-      "ema_exit_last_fast": "0.02449462535522932",
-      "ema_exit_last_slow": "0.02614480175620981",
+      "ema_exit_last_open_ms": 1796464800000,
+      "ema_exit_last_fast": "0.024665700284183457",
+      "ema_exit_last_slow": "0.026072547051099827",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
