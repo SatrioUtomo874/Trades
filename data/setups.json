@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-05T01:18:11.988092+00:00",
+  "updated_at": "2026-12-05T01:18:14.479352+00:00",
   "active_trades": [
     {
       "trade_id": "UAIUSDT-20261205-071512-EE51FB",
@@ -154,12 +154,12 @@
       "liquidity_pool_timeframe": null,
       "supertrend_atr_length": 10,
       "supertrend_factor": 3.0,
-      "sl_algo_id": null,
+      "sl_algo_id": 4000002247914038,
       "tp_algo_id": null,
       "retired_sl_algo_orders": [],
       "sl_client_algo_id": "VTSLSDT-20261205-081510-20282D",
       "tp_client_algo_id": "VTTPSDT-20261205-081510-20282D",
-      "sl_algo_status": "NOT_PLACED",
+      "sl_algo_status": "NEW",
       "tp_algo_status": "NOT_PLACED",
       "protection_state": "WAITING_FOR_EXCHANGE",
       "protection_error": null,
