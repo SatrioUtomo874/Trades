@@ -690,3 +690,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T18:17:59.443793+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## IRYSUSDT SHORT — CANCELED
+- Trade ID: `IRYSUSDT-20261206-010621-F3DE6E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T18:18:34.875633+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
