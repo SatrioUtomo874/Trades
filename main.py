@@ -263,6 +263,9 @@ FC_ADVERSE_MOVE_PCT = 0.8      # close M5 bergerak >= 0.8% berlawanan arah posis
 FC_ALERT_M5_CHECKS = 3         # waspada dicek pada 3 close M5 berturut-turut, lalu padam
 FC_IDLE_KEEP_SECONDS = 600.0   # state koin dipertahankan 10 menit setelah tidak ada trade
 FC_CONCURRENCY = 8
+LOSS_CUT_ENABLED = True
+LOSS_CUT_PCT = Decimal("10")   # floating <= -10% (gerak harga vs entry, sama seperti % di /stats) -> cut market
+LOSS_CUT_REASON = "FORCED_CLOSE_LOSS_CUT"
 FC_MAX_PASSES = 3
 
 
@@ -12742,6 +12745,7 @@ class TradingEngine:
             return
         self._last_market_event_key[symbol] = key
         self.prices[symbol] = PriceSnapshot(symbol, price, int(event_time_ms), now_utc())
+        self._check_loss_cut(symbol, price)
         await self._check_signal_trace_touch(symbol, price)
 
     async def _check_signal_trace_touch(self, symbol: str, price: Decimal) -> None:
@@ -14409,6 +14413,8 @@ class TradingEngine:
         self._fc_retry_at: dict[str, float] = {}
         self._fc_flush_pairs: set[str] = set()
         self._fc_inflight: set[str] = set()
+        self._losscut_last: dict[str, float] = {}
+        self._losscut_retry: dict[str, float] = {}
         self._fc_last_flush: datetime | None = None
         self._fc_flush_total = 0
         self._fc_last_event = 0.0
@@ -14518,6 +14524,35 @@ class TradingEngine:
             return
         if st.checks <= 0 or not self.active_trades:
             st.alert = False
+
+    def _check_loss_cut(self, symbol: str, price: Decimal) -> None:
+        if not LOSS_CUT_ENABLED or price <= 0:
+            return
+        now = time.monotonic()
+        if now - self._losscut_last.get(symbol, 0.0) < 1.0:
+            return
+        self._losscut_last[symbol] = now
+        for trade in list(self.active_trades.values()):
+            if trade.pair != symbol or trade.status != "FILLED" or trade.trade_id in self._fc_inflight:
+                continue
+            if now < self._losscut_retry.get(trade.trade_id, 0.0):
+                continue
+            entry = trade.fill_price or trade.entry
+            if trade.real_enabled:
+                row = self.real.cached_position(trade.pair, trade.entry_side)
+                row_entry = self._safe_decimal(row.get("entryPrice")) if isinstance(row, dict) else Decimal("0")
+                if row_entry > 0:
+                    entry = row_entry
+            if not entry or entry <= 0:
+                continue
+            adverse = (entry - price) / entry * Decimal("100") if trade.direction == "LONG" else (price - entry) / entry * Decimal("100")
+            if adverse < LOSS_CUT_PCT:
+                continue
+            if trade.real_enabled and self._binance_cooldown_remaining() > 0:
+                continue
+            self._losscut_retry[trade.trade_id] = now + 30.0
+            log.warning("[LOSS CUT] %s %s %s floating -%.2f%% >= -%s%% | cut market", "REAL" if trade.real_enabled else "PAPER", trade.pair, trade.direction, adverse, LOSS_CUT_PCT)
+            self._fc_launch(LOSS_CUT_REASON, [trade], f"{trade.pair} floating -{adverse:.2f}%")
 
     def _fc_launch(self, reason: str, victims: list[Trade], detail: str) -> None:
         task = asyncio.create_task(
@@ -14757,7 +14792,7 @@ class TradingEngine:
             "FORCED_CLOSE", None, reason=reason, closed=len(summary["closed"]),
             canceled=summary["canceled"], failed=len(summary["failed"]), seconds=round(elapsed, 2),
         )
-        if reason.startswith("FORCED_CLOSE") and (summary["closed"] or summary["canceled"] or summary["failed"]):
+        if reason.startswith("FORCED_CLOSE") and reason != LOSS_CUT_REASON and (summary["closed"] or summary["canceled"] or summary["failed"]):
             lines = [f"{pair} {direction} {fmt_num(pnl, 2)}%" for pair, direction, pnl in summary["closed"][:15]]
             if len(summary["closed"]) > 15:
                 lines.append(f"... +{len(summary['closed']) - 15} lainnya")
@@ -15580,6 +15615,10 @@ class TradingEngine:
     @classmethod
     def _stats_exit_category(cls, row: dict[str, Any]) -> str:
         reason = str(row.get("result_reason") or "").upper()
+        if reason == LOSS_CUT_REASON:
+            return "LOSSCUT"
+        if reason.startswith("EMA_H1_"):
+            return "EMA"
         if "TAKE_PROFIT" in reason:
             return "TP"
         if "STOP_LOSS" in reason:
@@ -15640,19 +15679,28 @@ class TradingEngine:
                 closed_24h.append(row)
         pnl_24h = sum(self._stats_decimal(row.get("pnl_usdt")) for row in closed_24h)
         v4_closed = sum(1 for row in closed if str(row.get("strategy_version") or "") == volumatic.STRATEGY_VERSION)
-        exit_stats: dict[str, list[float]] = {key: [0, 0.0] for key in ("TP", "SL", "WASPADA", "BUBBLE", "MANUAL", "LAIN")}
+        exit_stats: dict[str, list[float]] = {key: [0, 0.0] for key in ("TP", "SL", "EMA", "LOSSCUT", "WASPADA", "BUBBLE", "MANUAL", "LAIN")}
         for row in closed:
             bucket = exit_stats[self._stats_exit_category(row)]
             bucket[0] += 1
             bucket[1] += self._stats_decimal(row.get("pnl_usdt"))
         exit_labels = (
-            ("TP", "Kena TP"), ("SL", "Kena SL"), ("WASPADA", "Forced waspada"),
-            ("BUBBLE", "Bubble lawan"), ("MANUAL", "Close manual"), ("LAIN", "Lainnya (lama)"),
+            ("TP", "Kena TP", "harga tembus take profit"),
+            ("SL", "Kena SL", "harga tembus stop loss"),
+            ("EMA", "EMA H1 Cross", "H1 EMA9/21 cross berlawanan posisi, ditutup market"),
+            ("LOSSCUT", "Loss Cut", f"floating <= -{LOSS_CUT_PCT}% dipotong otomatis"),
+            ("WASPADA", "Forced waspada", "ATR M1 melonjak, close M5 melawan posisi"),
+            ("BUBBLE", "Bubble lawan", "bubble M15 arah lawan memicu exit"),
+            ("MANUAL", "Close manual", "/close manual / posisi flat di exchange tanpa TP/SL"),
+            ("LAIN", "Lainnya", "alasan lain / format lama (M15 forced exit dll)"),
         )
-        exit_lines = [
-            f"{label:<15}{int(exit_stats[key][0]):>4}x  {exit_stats[key][1]:+.4f} USDT"
-            for key, label in exit_labels if key != "LAIN" or exit_stats[key][0]
-        ]
+        exit_lines = []
+        for key, label, note in exit_labels:
+            if key in ("LOSSCUT", "LAIN") and not exit_stats[key][0]:
+                continue
+            exit_lines.append(f"{label:<15}{int(exit_stats[key][0]):>4}x  {exit_stats[key][1]:+.4f} USDT")
+            if exit_stats[key][0]:
+                exit_lines.append(f"  ↳ {note}")
 
         # Active exposure is projected by symbol+direction to avoid double
         # counting the local trade ledger and its corresponding exchange row.
@@ -15818,6 +15866,8 @@ class TradingEngine:
             f"POSITIONS {active_count}/{self.max_active_trades} {self._stats_bar(capacity_pct, 10)}   FREE SLOTS {remaining_slots}",
             f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
             f"SCANNER {scan_line}",
+            (f"LOSS CUT ON -{LOSS_CUT_PCT}%  •  TERPOTONG {int(exit_stats['LOSSCUT'][0])}x ({exit_stats['LOSSCUT'][1]:+.4f}U)  •  TERBURUK {min((i['pnl_pct'] for i in positions_view), default=0.0):+.2f}%"
+             if LOSS_CUT_ENABLED else "LOSS CUT OFF"),
             "M15 Volumatic LEN40 mirror · ALT/BTC H4 EMA9/21 · H1 EMA9/21",
             "Fixed swapped SL/TP · inverse H1 EMA9/21 exit · opposite bubble cancels pending only",
         ]
