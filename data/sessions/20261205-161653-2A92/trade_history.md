@@ -684,3 +684,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T18:16:51.800015+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## HEIUSDT SHORT — CANCELED
+- Trade ID: `HEIUSDT-20261206-010452-DE0563`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T18:17:59.443793+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
