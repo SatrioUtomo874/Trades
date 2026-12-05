@@ -714,3 +714,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T18:20:03.746995+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## MAVUSDT SHORT — CANCELED
+- Trade ID: `MAVUSDT-20261206-010906-45C95B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T18:20:20.506927+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
