@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-05T20:37:10.198101+00:00",
+  "updated_at": "2026-12-05T20:37:17.371929+00:00",
   "active_trades": [
     {
       "trade_id": "CLOUSDT-20261205-171522-989A48",
@@ -12804,8 +12804,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-05T20:37:03.184948+00:00",
-      "entry_trigger_price": "0.0003729",
+      "entry_triggered_at": "2026-12-05T20:37:10.494373+00:00",
+      "entry_trigger_price": "0.0003728",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
@@ -13439,7 +13439,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-05T20:37:06.221314+00:00",
+      "entry_triggered_at": "2026-12-05T20:37:10.744287+00:00",
       "entry_trigger_price": "56.44",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
