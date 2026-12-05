@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-05T07:55:03.547502+00:00",
+  "updated_at": "2026-12-05T08:00:00.063873+00:00",
   "active_trades": [
     {
       "trade_id": "POWERUSDT-20261205-101513-F4A1BA",
@@ -7927,9 +7927,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796450400000,
-      "ema_exit_last_fast": "0.035334123087743474",
-      "ema_exit_last_slow": "0.03656255780902082",
+      "ema_exit_last_open_ms": 1796454000000,
+      "ema_exit_last_fast": "0.03545929847019478",
+      "ema_exit_last_slow": "0.036507779826382564",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
