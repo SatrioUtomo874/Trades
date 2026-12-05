@@ -708,3 +708,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T18:19:46.526232+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## EIGENUSDT SHORT — CANCELED
+- Trade ID: `EIGENUSDT-20261206-010133-D67CB3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T18:20:03.746995+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
