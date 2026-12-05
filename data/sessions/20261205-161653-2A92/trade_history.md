@@ -150,3 +150,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T14:45:00.420175+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## XLMUSDT SHORT — EXPIRED
+- Trade ID: `XLMUSDT-20261205-213027-E8D85D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T15:15:00.154242+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
