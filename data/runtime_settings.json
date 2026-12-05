@@ -447,9 +447,9 @@
     "M15:STRKUSDT": 1796501700000,
     "M15:STXUSDT": 1796501700000,
     "M15:SUIUSDT": 1796501700000,
-    "M15:SUNUSDT": 1796499900000,
-    "M15:SUPERUSDT": 1796499900000,
-    "M15:SUSDT": 1796499900000,
+    "M15:SUNUSDT": 1796501700000,
+    "M15:SUPERUSDT": 1796501700000,
+    "M15:SUSDT": 1796501700000,
     "M15:SUSHIUSDT": 1796499900000,
     "M15:SWARMSUSDT": 1796499900000,
     "M15:SXTUSDT": 1796499900000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 427,
+  "scan_resume_cursor": 430,
   "scan_resume_boundary_ms": 1796500800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-05T20:24:04.431382+00:00"
+  "updated_at": "2026-12-05T20:25:26.251092+00:00"
 }
