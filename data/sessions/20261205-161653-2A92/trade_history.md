@@ -978,3 +978,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-05T18:30:15.870268+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## APRUSDT SHORT — CANCELED
+- Trade ID: `APRUSDT-20261206-012241-805FC3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-05T18:45:00.172612+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
