@@ -1854,3 +1854,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-06T02:15:10.560659+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GLMUSDT SHORT — CANCELED
+- Trade ID: `GLMUSDT-20261206-091102-1622EB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:23:24.677392+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
