@@ -23,7 +23,7 @@
   "last_processed_candles": {
     "M15:0GUSDT": 1796537700000,
     "M15:1000000MOGUSDT": 1796536800000,
-    "M15:1000BONKUSDT": 1796538600000,
+    "M15:1000BONKUSDT": 1796539500000,
     "M15:1000CATUSDT": 1796537700000,
     "M15:1000CHEEMSUSDT": 1796537700000,
     "M15:1000FLOKIUSDT": 1796538600000,
@@ -541,8 +541,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 3,
+  "scan_resume_boundary_ms": 1796539500000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-06T06:31:03.735859+00:00"
+  "updated_at": "2026-12-06T06:45:07.992815+00:00"
 }
