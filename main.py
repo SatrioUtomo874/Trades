@@ -5261,6 +5261,7 @@ class TradingEngine:
         self.trend_length = 40
         self.ema_filter_length: int | tuple[int, int] | None = (9, 21)
         self.h1_enabled = True
+        self.h1_exit_enabled = True
         self._h1_toggle_generation = 0
         self.supertrend_atr_length = 10
         self.supertrend_factor = 3.0
@@ -5800,6 +5801,7 @@ class TradingEngine:
             self.ema_filter_length = (9, 21)
             self.fc_enabled = bool(payload.get("forced_close_enabled", False))
             self.h1_enabled = True
+            self.h1_exit_enabled = bool(payload.get("h1_exit_enabled", True))
             self.supertrend_atr_length = 10
             self.supertrend_factor = 3.0
             self.rr_target = Decimal("3")
@@ -5951,6 +5953,7 @@ class TradingEngine:
                 "strategy_profile": STRATEGY_PROFILE,
                 "forced_close_enabled": bool(self.fc_enabled),
                 "h1_enabled": bool(self.h1_enabled),
+                "h1_exit_enabled": bool(self.h1_exit_enabled),
                 "supertrend_atr_length": self.supertrend_atr_length,
                 "supertrend_factor": self.supertrend_factor,
                 "rr_target": decimal_to_str(self.rr_target),
@@ -6782,6 +6785,7 @@ class TradingEngine:
         self.trend_length = 40
         self.ema_filter_length = (9, 21)
         self.h1_enabled = True
+        self.h1_exit_enabled = True
         self._h1_toggle_generation = 0
         self.supertrend_atr_length = 10
         self.supertrend_factor = 3.0
@@ -12249,7 +12253,7 @@ class TradingEngine:
 
     async def _initialize_ema_exit_trade(self, trade_id: str) -> None:
         """Seed/repair the H1 EMA exit state and replay any missed closed candles."""
-        exit_enabled_at_start = self.h1_enabled
+        exit_enabled_at_start = self.h1_exit_enabled
         h1_generation_at_start = self._h1_toggle_generation
         try:
             async with self._ema_exit_init_semaphore:
@@ -12349,7 +12353,7 @@ class TradingEngine:
                         or (trade.direction == "SHORT" and bullish_cross)
                     )
                     if (
-                        should_exit and exit_enabled_at_start and self.h1_enabled
+                        should_exit and exit_enabled_at_start and self.h1_exit_enabled
                         and self._h1_toggle_generation == h1_generation_at_start
                     ):
                         reason = "EMA_H1_BEARISH_CROSS" if trade.direction == "LONG" else "EMA_H1_BULLISH_CROSS"
@@ -12388,7 +12392,7 @@ class TradingEngine:
                     )
                 if (
                     triggered and trade.ema_exit_state == "EXIT_PENDING"
-                    and self.h1_enabled
+                    and self.h1_exit_enabled
                     and self._h1_toggle_generation == h1_generation_at_start
                 ):
                     if not trade.real_enabled:
@@ -12648,8 +12652,8 @@ class TradingEngine:
                 (trade.direction == "LONG" and bearish_cross)
                 or (trade.direction == "SHORT" and bullish_cross)
             )
-            if not self.h1_enabled:
-                continue  # update EMA baseline only; ignore H1 crosses while the master switch is OFF
+            if not self.h1_exit_enabled:
+                continue  # update EMA baseline only; ignore H1 exit crosses while /h1 is OFF
             if not should_exit or close_ms <= int((trade.filled_at or trade.created_at).timestamp() * 1000):
                 continue
             reason = "EMA_H1_BEARISH_CROSS" if trade.direction == "LONG" else "EMA_H1_BULLISH_CROSS"
@@ -14827,6 +14831,22 @@ class TradingEngine:
             f"Forced close terjadi: {self._fc_flush_total}x"
         )
 
+    async def _handle_h1(self, text: str) -> None:
+        parts = text.split(maxsplit=1)
+        arg = parts[1].strip().lower() if len(parts) > 1 else "status"
+        if arg in {"on", "off"}:
+            self.h1_exit_enabled = arg == "on"
+            self._h1_toggle_generation += 1
+            await self._save_runtime_settings()
+            await self.reply(f"H1 EMA Forced Close: {'ON' if self.h1_exit_enabled else 'OFF'}")
+            return
+        n = sum(1 for t in self.active_trades.values() if t.status == "FILLED")
+        await self.reply(
+            f"H1 EMA FORCED CLOSE: {'ON' if self.h1_exit_enabled else 'OFF'}\n"
+            "Exit saat H1 EMA9/21 cross berlawanan arah posisi (close market)\n"
+            f"Filter entry H1 tidak terpengaruh • posisi dipantau: {n}"
+        )
+
     async def _handle_close(self, text: str) -> None:
         parts = text.split(maxsplit=1)
         if len(parts) < 2:
@@ -15866,6 +15886,7 @@ class TradingEngine:
             f"POSITIONS {active_count}/{self.max_active_trades} {self._stats_bar(capacity_pct, 10)}   FREE SLOTS {remaining_slots}",
             f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
             f"SCANNER {scan_line}",
+            f"H1 EMA EXIT {'ON' if self.h1_exit_enabled else 'OFF'}",
             (f"LOSS CUT ON -{LOSS_CUT_PCT}%  •  TERPOTONG {int(exit_stats['LOSSCUT'][0])}x ({exit_stats['LOSSCUT'][1]:+.4f}U)  •  TERBURUK {min((i['pnl_pct'] for i in positions_view), default=0.0):+.2f}%"
              if LOSS_CUT_ENABLED else "LOSS CUT OFF"),
             "M15 Volumatic LEN40 mirror · ALT/BTC H4 EMA9/21 · H1 EMA9/21",
@@ -16140,6 +16161,7 @@ class TradingEngine:
             "/open - pulihkan snapshot secara manual\n"
             "/del PAIR|all - batalkan pending trace/order\n"
             "/close PAIR|all - tutup posisi atau batalkan pending\n"
+            "/h1 [on|off] - H1 EMA9/21 cross forced close (exit saja, filter entry tetap)\n"
             "/forced [on|off] - Forced Close per koin (ATR M1 ≥2.5x → waspada → close M5 ≥0.8% melawan posisi)\n"
             "/remove TRADE_ID|PAIR - hapus record statistik (audit tetap)\n"
             "/real on|off - aktif/nonaktifkan entry baru REAL\n"
@@ -16195,6 +16217,7 @@ class TradingEngine:
         elif command == "/del": await self._handle_del(text)
         elif command == "/close": await self._handle_close(text)
         elif command == "/forced": await self._handle_forced(text)
+        elif command == "/h1": await self._handle_h1(text)
         elif command == "/remove": await self._handle_remove(text)
         elif command == "/resetstats": await self._handle_resetstats()
         elif command == "/reset": await self._handle_reset(text)
