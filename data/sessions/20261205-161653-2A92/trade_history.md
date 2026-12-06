@@ -1620,3 +1620,39 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-06T00:45:04.634583+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## COOKIEUSDT SHORT — EXPIRED
+- Trade ID: `COOKIEUSDT-20261206-071711-895BBC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T01:00:00.116587+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CELOUSDT SHORT — EXPIRED
+- Trade ID: `CELOUSDT-20261206-071549-60C7C9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T01:00:00.872749+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EDENUSDT SHORT — EXPIRED
+- Trade ID: `EDENUSDT-20261206-072044-C3C572`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T01:00:01.916302+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHRUSDT SHORT — EXPIRED
+- Trade ID: `CHRUSDT-20261206-071624-784013`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T01:00:02.882045+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CLANKERUSDT SHORT — EXPIRED
+- Trade ID: `CLANKERUSDT-20261206-071644-181C37`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T01:00:03.289110+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FETUSDT SHORT — EXPIRED
+- Trade ID: `FETUSDT-20261206-072652-FE36CF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T01:00:03.626839+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
