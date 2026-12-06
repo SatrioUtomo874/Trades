@@ -1758,3 +1758,99 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-06T02:00:12.031453+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STBLUSDT SHORT — EXPIRED
+- Trade ID: `STBLUSDT-20261206-084051-FBD717`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:00.759945+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BEATUSDT SHORT — EXPIRED
+- Trade ID: `BEATUSDT-20261206-083352-DFCDB5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:01.528818+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHIPUSDT SHORT — EXPIRED
+- Trade ID: `CHIPUSDT-20261206-083536-2056AE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:02.494688+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CTSIUSDT SHORT — EXPIRED
+- Trade ID: `CTSIUSDT-20261206-083547-4D0025`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:03.152303+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LYNUSDT SHORT — EXPIRED
+- Trade ID: `LYNUSDT-20261206-083810-5B449F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:03.541929+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DASHUSDT SHORT — EXPIRED
+- Trade ID: `DASHUSDT-20261206-083548-5CBCC2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:03.923390+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FILUSDT SHORT — EXPIRED
+- Trade ID: `FILUSDT-20261206-083553-27D033`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:04.563140+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HMSTRUSDT SHORT — EXPIRED
+- Trade ID: `HMSTRUSDT-20261206-083617-D6DB99`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:05.196369+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RVNUSDT SHORT — EXPIRED
+- Trade ID: `RVNUSDT-20261206-084011-4A7651`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:05.538918+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## POLYXUSDT SHORT — EXPIRED
+- Trade ID: `POLYXUSDT-20261206-084008-30331C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:05.893925+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SIRENUSDT SHORT — EXPIRED
+- Trade ID: `SIRENUSDT-20261206-084046-922689`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:07.371571+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PREDICTUSDT SHORT — EXPIRED
+- Trade ID: `PREDICTUSDT-20261206-084009-19A2AC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:09.025590+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SXTUSDT SHORT — EXPIRED
+- Trade ID: `SXTUSDT-20261206-084053-D9B2D2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:09.477616+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SAPIENUSDT SHORT — EXPIRED
+- Trade ID: `SAPIENUSDT-20261206-084013-960677`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:09.815368+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SOONUSDT SHORT — EXPIRED
+- Trade ID: `SOONUSDT-20261206-084048-FC0160`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:10.213586+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — EXPIRED
+- Trade ID: `USUSDT-20261206-084125-855AEE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:15:10.560659+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
