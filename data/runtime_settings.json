@@ -220,9 +220,9 @@
     "M15:FUSDT": 1796522400000,
     "M15:GALAUSDT": 1796522400000,
     "M15:GASUSDT": 1796522400000,
-    "M15:GENIUSUSDT": 1796520600000,
-    "M15:GIGGLEUSDT": 1796520600000,
-    "M15:GLMUSDT": 1796520600000,
+    "M15:GENIUSUSDT": 1796522400000,
+    "M15:GIGGLEUSDT": 1796522400000,
+    "M15:GLMUSDT": 1796522400000,
     "M15:GMTUSDT": 1796520600000,
     "M15:GMXUSDT": 1796520600000,
     "M15:GOATUSDT": 1796520600000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 200,
+  "scan_resume_cursor": 203,
   "scan_resume_boundary_ms": 1796521500000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-06T02:10:44.673418+00:00"
+  "updated_at": "2026-12-06T02:11:03.323392+00:00"
 }
