@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-06T09:20:05.209907+00:00",
+  "updated_at": "2026-12-06T09:25:06.223620+00:00",
   "active_trades": [
     {
       "trade_id": "IOTXUSDT-20261206-101014-6F78BD",
@@ -13058,8 +13058,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-06T09:19:15.276132+00:00",
-      "entry_trigger_price": "0.1112",
+      "entry_triggered_at": "2026-12-06T09:25:03.960554+00:00",
+      "entry_trigger_price": "0.1114",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
@@ -13185,8 +13185,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-06T09:20:01.230746+00:00",
-      "entry_trigger_price": "0.03026",
+      "entry_triggered_at": "2026-12-06T09:25:03.725822+00:00",
+      "entry_trigger_price": "0.03025",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
