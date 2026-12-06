@@ -8,7 +8,7 @@
     21
   ],
   "strategy_profile": "H4_CONFLUENCE_V1",
-  "forced_close_enabled": false,
+  "forced_close_enabled": true,
   "h1_enabled": true,
   "h1_exit_enabled": true,
   "supertrend_atr_length": 10,
@@ -26,5 +26,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-06T03:06:49.925815+00:00"
+  "updated_at": "2026-12-06T03:06:59.168693+00:00"
 }
