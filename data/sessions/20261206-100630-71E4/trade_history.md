@@ -234,3 +234,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-06T08:15:01.346459+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EGLDUSDT SHORT — EXPIRED
+- Trade ID: `EGLDUSDT-20261206-145848-1F6EB8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T08:30:00.202169+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
