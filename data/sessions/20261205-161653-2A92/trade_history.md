@@ -1860,3 +1860,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-06T02:23:24.677392+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## AUCTIONUSDT SHORT — EXPIRED
+- Trade ID: `AUCTIONUSDT-20261206-085621-0E375C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:30:00.223040+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000RATSUSDT SHORT — EXPIRED
+- Trade ID: `1000RATSUSDT-20261206-084709-AAD5FF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:30:00.997817+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AUSDT SHORT — EXPIRED
+- Trade ID: `AUSDT-20261206-085626-C5F757`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:30:01.547970+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## APEUSDT SHORT — EXPIRED
+- Trade ID: `APEUSDT-20261206-085533-698D55`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:30:01.917826+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## APRUSDT SHORT — EXPIRED
+- Trade ID: `APRUSDT-20261206-085547-E0514F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T02:30:02.601549+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
