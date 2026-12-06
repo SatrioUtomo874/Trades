@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-06T03:55:03.231338+00:00",
+  "updated_at": "2026-12-06T04:00:00.070476+00:00",
   "active_trades": [
     {
       "trade_id": "IOTXUSDT-20261206-101014-6F78BD",
@@ -3355,9 +3355,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796522400000,
-      "ema_exit_last_fast": "0.006076135795513897",
-      "ema_exit_last_slow": "0.006359734596384079",
+      "ema_exit_last_open_ms": 1796526000000,
+      "ema_exit_last_fast": "0.006116908636411117",
+      "ema_exit_last_slow": "0.006352485996712799",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
