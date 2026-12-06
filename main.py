@@ -5261,7 +5261,8 @@ class TradingEngine:
         self.trend_length = 40
         self.ema_filter_length: int | tuple[int, int] | None = (9, 21)
         self.h1_enabled = True
-        self.h1_exit_enabled = True
+        self.h1_exit_enabled = False
+        self.mirror_enabled = False
         self._h1_toggle_generation = 0
         self.supertrend_atr_length = 10
         self.supertrend_factor = 3.0
@@ -5365,7 +5366,7 @@ class TradingEngine:
         self._scan_cycle_lock = asyncio.Lock()
         self._trade_lock = asyncio.Lock()
         self._fc_task: asyncio.Task | None = None
-        self.fc_enabled = False
+        self.fc_enabled = True
         self._fc_reset_state()
         # Next-M15-open execution: one entry at a time so every margin check
         # sees the balance left by the previous fill; tasks are kept referenced.
@@ -5799,9 +5800,10 @@ class TradingEngine:
             self._len_override = None
             self.trend_length = 40
             self.ema_filter_length = (9, 21)
-            self.fc_enabled = bool(payload.get("forced_close_enabled", False))
+            self.fc_enabled = bool(payload.get("forced_close_enabled", True))
             self.h1_enabled = True
-            self.h1_exit_enabled = bool(payload.get("h1_exit_enabled", True))
+            self.h1_exit_enabled = bool(payload.get("h1_exit_enabled", False))
+            self.mirror_enabled = bool(payload.get("mirror_enabled", False))
             self.supertrend_atr_length = 10
             self.supertrend_factor = 3.0
             self.rr_target = Decimal("3")
@@ -5954,6 +5956,7 @@ class TradingEngine:
                 "forced_close_enabled": bool(self.fc_enabled),
                 "h1_enabled": bool(self.h1_enabled),
                 "h1_exit_enabled": bool(self.h1_exit_enabled),
+                "mirror_enabled": bool(self.mirror_enabled),
                 "supertrend_atr_length": self.supertrend_atr_length,
                 "supertrend_factor": self.supertrend_factor,
                 "rr_target": decimal_to_str(self.rr_target),
@@ -6785,7 +6788,8 @@ class TradingEngine:
         self.trend_length = 40
         self.ema_filter_length = (9, 21)
         self.h1_enabled = True
-        self.h1_exit_enabled = True
+        self.h1_exit_enabled = False
+        self.mirror_enabled = False
         self._h1_toggle_generation = 0
         self.supertrend_atr_length = 10
         self.supertrend_factor = 3.0
@@ -7299,6 +7303,7 @@ class TradingEngine:
             trend_length = self.trend_length
             ema_filter_length = self.ema_filter_length
             h1_enabled = self.h1_enabled
+            mirror_at_scan = self.mirror_enabled
             supertrend_atr_length = self.supertrend_atr_length
             supertrend_factor = self.supertrend_factor
             rr_min = self.rr_min
@@ -7496,7 +7501,7 @@ class TradingEngine:
                             rr_min=float(rr_min),
                             rr_max=float(rr_max),
                             diagnostics=signal_diagnostics,
-                            mirror=True,
+                            mirror=mirror_at_scan,
                         )
                         stats["analyzed"] += 1
                         if signal is not None:
@@ -12826,6 +12831,37 @@ class TradingEngine:
             else:
                 self._schedule_paper_touch_entry(trade, price, volumatic.SIGNAL_MODE)
 
+    async def _fill_paper_entry_if_capacity(self, trade: Trade, price: Decimal, source: str) -> bool:
+        """Fill PAPER entry at the observed tick when a slot is free. False = blocked (trade cancelled)."""
+        if trade.status != "PENDING":
+            return True
+        if len(self._active_slot_projection()) >= self.max_active_trades:
+            await self._record_event(
+                "ENTRY_BLOCKED_MAX_ACTIVE_POSITIONS", trade,
+                active_positions=len(self._active_slot_projection()),
+                max_active_positions=self.max_active_trades,
+            )
+            await self._cancel_pending_trade(trade, "MAX_ACTIVE_POSITIONS_REACHED")
+            return False
+        stop = trade.reference_sl or trade.stop_loss
+        if stop is None or (
+            trade.direction == "LONG" and price <= stop
+        ) or (
+            trade.direction == "SHORT" and price >= stop
+        ):
+            await self._cancel_pending_trade(trade, "PRICE_BEYOND_SL_BEFORE_PAPER_ENTRY")
+            return False
+        trade.entry_trigger_price = price
+        trade.entry_triggered_at = now_utc()
+        await self._mark_filled(trade, price, source, filled_at=now_utc())
+        await self._record_event(
+            "PAPER_MARKET_TOUCH_FILLED", trade,
+            target_entry=decimal_to_str(trade.entry),
+            market_trigger_price=decimal_to_str(price),
+            fill_price=decimal_to_str(trade.fill_price),
+        )
+        return True
+
     def _schedule_paper_touch_entry(self, trade: Trade, price: Decimal, source: str) -> None:
         if trade.pair in self._fc_flush_pairs:
             return
@@ -14831,6 +14867,23 @@ class TradingEngine:
             f"Forced close terjadi: {self._fc_flush_total}x"
         )
 
+    async def _handle_mirror(self, text: str) -> None:
+        parts = text.split(maxsplit=1)
+        arg = parts[1].strip().lower() if len(parts) > 1 else "status"
+        if arg in {"on", "off"}:
+            self.mirror_enabled = arg == "on"
+            await self._save_runtime_settings()
+            await self.reply(
+                f"MODE: {'MIRROR' if self.mirror_enabled else 'NORMAL'}\n"
+                "Berlaku untuk sinyal baru; posisi/pending yang sudah ada tidak berubah"
+            )
+            return
+        await self.reply(
+            f"MODE: {'MIRROR' if self.mirror_enabled else 'NORMAL'}\n"
+            + ("Arah dibalik, SL/TP ditukar (absolut)" if self.mirror_enabled
+               else "Arah sesuai sinyal bubble, SL Supertrend, TP RR/liquidity")
+        )
+
     async def _handle_h1(self, text: str) -> None:
         parts = text.split(maxsplit=1)
         arg = parts[1].strip().lower() if len(parts) > 1 else "status"
@@ -15886,11 +15939,11 @@ class TradingEngine:
             f"POSITIONS {active_count}/{self.max_active_trades} {self._stats_bar(capacity_pct, 10)}   FREE SLOTS {remaining_slots}",
             f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
             f"SCANNER {scan_line}",
-            f"H1 EMA EXIT {'ON' if self.h1_exit_enabled else 'OFF'}",
+            f"MODE {'MIRROR' if self.mirror_enabled else 'NORMAL'}  •  H1 EMA EXIT {'ON' if self.h1_exit_enabled else 'OFF'}  •  FORCED WASPADA {'ON' if self.fc_enabled else 'OFF'}",
             (f"LOSS CUT ON -{LOSS_CUT_PCT}%  •  TERPOTONG {int(exit_stats['LOSSCUT'][0])}x ({exit_stats['LOSSCUT'][1]:+.4f}U)  •  TERBURUK {min((i['pnl_pct'] for i in positions_view), default=0.0):+.2f}%"
              if LOSS_CUT_ENABLED else "LOSS CUT OFF"),
-            "M15 Volumatic LEN40 mirror · ALT/BTC H4 EMA9/21 · H1 EMA9/21",
-            "Fixed swapped SL/TP · inverse H1 EMA9/21 exit · opposite bubble cancels pending only",
+            f"M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} · ALT/BTC H4 EMA9/21 · H1 EMA9/21",
+            ("Fixed swapped SL/TP" if self.mirror_enabled else "Fixed SL ST / TP RR-liquidity") + " · inverse H1 EMA9/21 exit (/h1) · opposite bubble cancels pending only",
         ]
         if positions_view:
             lines.append("── LIVE POSITIONS ───────────────────────────")
@@ -16161,6 +16214,7 @@ class TradingEngine:
             "/open - pulihkan snapshot secara manual\n"
             "/del PAIR|all - batalkan pending trace/order\n"
             "/close PAIR|all - tutup posisi atau batalkan pending\n"
+            "/mirror [on|off] - mode mirror (arah dibalik, SL/TP ditukar) atau normal (default)\n"
             "/h1 [on|off] - H1 EMA9/21 cross forced close (exit saja, filter entry tetap)\n"
             "/forced [on|off] - Forced Close per koin (ATR M1 ≥2.5x → waspada → close M5 ≥0.8% melawan posisi)\n"
             "/remove TRADE_ID|PAIR - hapus record statistik (audit tetap)\n"
@@ -16218,6 +16272,7 @@ class TradingEngine:
         elif command == "/close": await self._handle_close(text)
         elif command == "/forced": await self._handle_forced(text)
         elif command == "/h1": await self._handle_h1(text)
+        elif command == "/mirror": await self._handle_mirror(text)
         elif command == "/remove": await self._handle_remove(text)
         elif command == "/resetstats": await self._handle_resetstats()
         elif command == "/reset": await self._handle_reset(text)
