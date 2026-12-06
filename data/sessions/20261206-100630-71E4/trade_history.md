@@ -210,3 +210,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-06T08:00:03.851625+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARKMUSDT SHORT — EXPIRED
+- Trade ID: `ARKMUSDT-20261206-144421-BE39EE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T08:15:00.163245+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000SATSUSDT SHORT — EXPIRED
+- Trade ID: `1000SATSUSDT-20261206-143214-94C4D4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T08:15:00.735995+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AKTUSDT SHORT — EXPIRED
+- Trade ID: `AKTUSDT-20261206-143933-CF3A6D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T08:15:01.061952+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIGENSYNUSDT SHORT — EXPIRED
+- Trade ID: `AIGENSYNUSDT-20261206-143719-D1812E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-06T08:15:01.346459+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
