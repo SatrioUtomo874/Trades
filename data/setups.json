@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-07T13:55:03.081414+00:00",
+  "updated_at": "2026-12-07T14:00:00.068104+00:00",
   "active_trades": [
     {
       "trade_id": "MONUSDT-20261207-100023-4033FA",
@@ -815,9 +815,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796644800000,
-      "ema_exit_last_fast": "0.4632961653063986",
-      "ema_exit_last_slow": "0.47713851335274277",
+      "ema_exit_last_open_ms": 1796648400000,
+      "ema_exit_last_fast": "0.4586769322451189",
+      "ema_exit_last_slow": "0.4737804666843116",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
