@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-07T16:55:03.118325+00:00",
+  "updated_at": "2026-12-07T17:00:00.075830+00:00",
   "active_trades": [
     {
       "trade_id": "BULLAUSDT-20261207-110140-7BF69A",
@@ -53,9 +53,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796655600000,
-      "ema_exit_last_fast": "0.006359857986538022",
-      "ema_exit_last_slow": "0.006706444030541906",
+      "ema_exit_last_open_ms": 1796659200000,
+      "ema_exit_last_fast": "0.006309886389230418",
+      "ema_exit_last_slow": "0.006652221845947187",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
