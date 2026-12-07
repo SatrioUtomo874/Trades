@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-07T15:00:01.933007+00:00",
+  "updated_at": "2026-12-07T15:00:03.066699+00:00",
   "active_trades": [
     {
       "trade_id": "LUMIAUSDT-20261207-104542-D88334",
@@ -307,9 +307,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796648400000,
-      "ema_exit_last_fast": "0.01882602820080225",
-      "ema_exit_last_slow": "0.018971490263845186",
+      "ema_exit_last_open_ms": 1796652000000,
+      "ema_exit_last_fast": "0.018776822560641802",
+      "ema_exit_last_slow": "0.01893590023985926",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
