@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-07T22:55:02.599152+00:00",
+  "updated_at": "2026-12-07T23:00:00.251050+00:00",
   "active_trades": [
     {
       "trade_id": "1000RATSUSDT-20261208-054511-89DB0D",
@@ -180,9 +180,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796677200000,
-      "ema_exit_last_fast": "0.004201122479709203",
-      "ema_exit_last_slow": "0.0042066687014076015",
+      "ema_exit_last_open_ms": 1796680800000,
+      "ema_exit_last_fast": "0.004205497983767363",
+      "ema_exit_last_slow": "0.004208153364916001",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
