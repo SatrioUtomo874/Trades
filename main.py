@@ -7101,9 +7101,9 @@ class TradingEngine:
         unknown = int(stats.get("unknown", 0))
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
-            f"ENGINE    : M15 Volumatic LEN40 mirror + ALT/BTC H4 EMA9/21 + H1 EMA9/21",
-            "ENTRY     : confirmed M15 bubble → mirror side; switched absolute SL/TP; market-on-touch",
-            "EXIT      : fixed SL/TP atau inverse H1 EMA9/21 cross; opposite bubble cancels pending only",
+            f"ENGINE    : M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} + ALT/BTC H4 EMA9/21 + H1 EMA9/21",
+            "ENTRY     : confirmed M15 bubble → " + ("mirror side; switched absolute SL/TP" if self.mirror_enabled else "sinyal searah; SL ST, TP RR/liquidity") + "; market-on-touch",
+            "EXIT      : fixed SL/TP" + (" atau inverse H1 EMA9/21 cross" if self.h1_exit_enabled else " (H1 exit OFF)") + "; opposite bubble cancels pending only",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
             f"UNIVERSE  : {universe_total} symbols",
             f"STATE     : {state}",
@@ -8317,10 +8317,10 @@ class TradingEngine:
                     f"H1 EMA: {ema_filter_values_label(trade.ema_filter_length, h1_fast_value, h1_slow_value)}\n"
                     f"Entry level (next M15 OPEN): {fmt_price(trade.entry)}\n"
                     f"Eksekusi: {'MARKET saat harga menyentuh level (dipantau WebSocket)' if trade.real_intent else 'PAPER saat harga menyentuh level'}\n"
-                    f"MIRROR: {trade.signal_direction} → {trade.direction}\n"
+                    + (f"MIRROR: {trade.signal_direction} → {trade.direction}\n" if trade.mirror_trade else f"MODE: NORMAL • {trade.direction}\n") +
                     f"SL fixed: {fmt_price(trade.stop_loss)} • TP fixed: {fmt_price(trade.take_profit)}\n"
                     f"Effective RR from reference entry: 1:{fmt_num(trade.take_profit_rr, 3)}\n"
-                    f"Forced exit: inverse H1 EMA9/21 cross · no ST trailing · no M15 opposite-bubble force close\n"
+                    f"Forced exit: {'inverse H1 EMA9/21 cross' if self.h1_exit_enabled else 'H1 EMA exit OFF'} · no ST trailing · no M15 opposite-bubble force close\n"
                     f"Auto-expire: 1 jam sejak bubble M15 terbentuk ({format_wib(trade.expires_at)})\n"
                     f"Margin target: {trade.margin_usdt} USDT • Leverage: {trade.leverage}x\n"
                     + (
@@ -8815,8 +8815,8 @@ class TradingEngine:
         text = (
             f"{'🟢' if trade.direction == 'LONG' else '🔴'} ENTRY TERCAPAI {trade.direction} • {trade.pair}\n"
             f"Fill: {fmt_price(trade.fill_price)} · Mode {'REAL' if trade.real_enabled else 'PAPER'}\n"
-            f"SL mirror (harga absolut): {fmt_price(trade.stop_loss)} · TP mirror: {fmt_price(trade.take_profit)}\n"
-            f"Effective RR at fill: 1:{decimal_to_str(trade.take_profit_rr)} · Forced exit: inverse H1 EMA9/21"
+            f"{'SL mirror (harga absolut)' if trade.mirror_trade else 'SL'}: {fmt_price(trade.stop_loss)} · {'TP mirror' if trade.mirror_trade else 'TP'}: {fmt_price(trade.take_profit)}\n"
+            f"Effective RR at fill: 1:{decimal_to_str(trade.take_profit_rr)} · Forced exit: {'inverse H1 EMA9/21' if self.h1_exit_enabled else 'H1 OFF'}"
         )
         task = asyncio.create_task(self.reply(text), name=f"entry-filled-{trade.pair}")
         self._entry_tasks.add(task)
@@ -15171,7 +15171,7 @@ class TradingEngine:
                         if t.protection_state == NO_SLTP else
                         f"Fixed SL: {fmt_price(t.stop_loss or t.reference_sl)} | "
                         f"Fixed TP: {fmt_price(t.take_profit)} | effective RR 1:{decimal_to_str(t.take_profit_rr)}\n"
-                        f"Mirror source: {t.signal_direction or '-'} | M15 Supertrend ATR{t.supertrend_atr_length} • Factor {t.supertrend_factor:g} | Strategy v{t.strategy_version}\n"
+                        f"{'Mirror source' if t.mirror_trade else 'Signal'}: {t.signal_direction or '-'} | M15 Supertrend ATR{t.supertrend_atr_length} • Factor {t.supertrend_factor:g} | Strategy v{t.strategy_version}\n"
                         f"Protection: {t.protection_state} (SL {t.sl_algo_status} / TP {t.tp_algo_status})\n"
                         f"Algo IDs: SL {t.sl_algo_id or '-'} / TP {t.tp_algo_id or '-'}\n"
                         f"{self._trade_h1_ema_status_line(t)}\n"
@@ -16100,8 +16100,8 @@ class TradingEngine:
             "VOLUMATIC STATUS\n\n"
             f"Main: {'ONLINE' if self._running else 'OFFLINE'}\n"
             f"Strategy: {volumatic.STRATEGY_NAME} {volumatic.STRATEGY_VERSION}\n"
-            "M15 Volumatic LEN40 mirror · ALT/BTC H4 EMA9/21 · H1 EMA9/21\n"
-            "Entry: confirmed M15 bubble; arah mirror; SL/TP absolut ditukar\nExit: fixed SL/TP atau inverse H1 EMA9/21; opposite bubble hanya membatalkan pending\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
+            f"M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} · ALT/BTC H4 EMA9/21 · H1 EMA9/21\n"
+            f"Entry: confirmed M15 bubble; {'arah mirror; SL/TP absolut ditukar' if self.mirror_enabled else 'arah sesuai sinyal; SL ST, TP RR/liquidity'}\nExit: fixed SL/TP{' atau inverse H1 EMA9/21' if self.h1_exit_enabled else ' (H1 exit OFF)'}; opposite bubble hanya membatalkan pending\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
             f"Scan schedule: {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}\n"
             f"Universe: {len(self.symbols)} | Market WS: {self.ws.status} | User WS: {self.user_ws.status} | Fresh prices: {fresh}\n"
             f"Pending setups (not counted): {pending} | Active positions: {filled}/{self.max_active_trades} | Live LIMITs: {live_limits}\n"
