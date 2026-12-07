@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-07T10:15:47.869484+00:00",
+  "updated_at": "2026-12-07T10:20:00.511536+00:00",
   "active_trades": [
     {
       "trade_id": "MONUSDT-20261207-100023-4033FA",
