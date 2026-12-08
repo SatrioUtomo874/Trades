@@ -10,8 +10,8 @@
   "strategy_profile": "H4_CONFLUENCE_V1",
   "forced_close_enabled": true,
   "h1_enabled": true,
-  "h1_exit_enabled": false,
-  "mirror_enabled": true,
+  "h1_exit_enabled": true,
+  "mirror_enabled": false,
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
   "rr_target": "3",
@@ -22,10 +22,10 @@
   "leverage": 10,
   "min_margin_enabled": false,
   "last_processed_candles": {
-    "M15:0GUSDT": 1796698800000,
+    "M15:0GUSDT": 1796700600000,
     "M15:1000000MOGUSDT": 1796700600000,
-    "M15:1000BONKUSDT": 1796699700000,
-    "M15:1000CATUSDT": 1796699700000,
+    "M15:1000BONKUSDT": 1796700600000,
+    "M15:1000CATUSDT": 1796700600000,
     "M15:1000CHEEMSUSDT": 1796700600000,
     "M15:1000FLOKIUSDT": 1796700600000,
     "M15:1000LUNCUSDT": 1796700600000,
@@ -542,8 +542,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 0,
-  "scan_resume_boundary_ms": 0,
+  "scan_resume_cursor": 400,
+  "scan_resume_boundary_ms": 1796700600000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-08T03:37:45.199088+00:00"
+  "updated_at": "2026-12-08T03:38:18.105226+00:00"
 }
