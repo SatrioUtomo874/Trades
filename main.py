@@ -266,6 +266,7 @@ FC_CONCURRENCY = 8
 LOSS_CUT_ENABLED = True
 LOSS_CUT_PCT = Decimal("10")   # floating <= -10% (gerak harga vs entry, sama seperti % di /stats) -> cut market
 LOSS_CUT_REASON = "FORCED_CLOSE_LOSS_CUT"
+MIRROR_ENTRY_AT_LEVEL = True   # trade mirror: entry hanya saat harga menyentuh level entry (konfirmasi), dari sisi mana pun
 FC_MAX_PASSES = 3
 
 
@@ -818,6 +819,7 @@ class Trade:
     entry_trigger_price: Decimal | None = None
     strategy_version: str = volumatic.STRATEGY_VERSION
     entry_touch_armed: bool = False
+    entry_cross_from: str = ""
     entry_touch_missed: bool = False
     trailing_last_close_ms: int = 0
     trailing_last_st: Decimal | None = None
@@ -934,6 +936,7 @@ class Trade:
             "entry_trigger_price": decimal_to_str(self.entry_trigger_price),
             "strategy_name": volumatic.STRATEGY_NAME, "strategy_version": self.strategy_version,
             "entry_touch_armed": bool(self.entry_touch_armed),
+            "entry_cross_from": str(self.entry_cross_from or ""),
             "entry_touch_missed": bool(self.entry_touch_missed),
             "trailing_last_close_ms": int(self.trailing_last_close_ms or 0),
             "trailing_last_st": decimal_to_str(self.trailing_last_st),
@@ -1142,6 +1145,7 @@ class Trade:
             entry_trigger_price=dec("entry_trigger_price"),
             strategy_version=str(row.get("strategy_version") or "3.0.0"),
             entry_touch_armed=bool(row.get("entry_touch_armed", False)),
+            entry_cross_from=str(row.get("entry_cross_from") or ""),
             entry_touch_missed=bool(row.get("entry_touch_missed", False)),
             trailing_last_close_ms=max(0, int(row.get("trailing_last_close_ms") or 0)),
             trailing_last_st=dec("trailing_last_st"),
@@ -8352,7 +8356,15 @@ class TradingEngine:
                         take_profit=decimal_to_str(mirror_target), source="SIGNAL_CREATION_CHECK",
                     )
                     return "MIRROR_INVALIDATED"
-            if observed is not None and (observed <= trade.entry if direction == "LONG" else observed >= trade.entry):
+            if observed is not None and trade.mirror_trade and MIRROR_ENTRY_AT_LEVEL:
+                if observed == trade.entry:
+                    marketable_now = True
+                else:
+                    marketable_now = False
+                    trade.entry_cross_from = "ABOVE" if observed > trade.entry else "BELOW"
+            else:
+                marketable_now = observed is not None and (observed <= trade.entry if direction == "LONG" else observed >= trade.entry)
+            if marketable_now:
                 if trade.real_intent:
                     self._schedule_market_entry(trade, observed, "SIGNAL_TIME_TOUCH")
                 else:
@@ -12793,7 +12805,22 @@ class TradingEngine:
                         take_profit=decimal_to_str(take_level),
                     )
                     continue
-            if not trade.entry_touch_armed:
+            if trade.mirror_trade and MIRROR_ENTRY_AT_LEVEL:
+                if not trade.entry_cross_from:
+                    if price == target:
+                        touched = True
+                    else:
+                        trade.entry_cross_from = "ABOVE" if price > target else "BELOW"
+                        await self._record_event(
+                            "M15_SIGNAL_TRACE_ARMED", trade,
+                            side_of_entry=trade.entry_cross_from, live_price=decimal_to_str(price),
+                        )
+                        await self._save_active_state()
+                elif trade.entry_cross_from == "ABOVE":
+                    touched = price <= target
+                else:
+                    touched = price >= target
+            elif not trade.entry_touch_armed:
                 if trade.direction == "LONG":
                     if price > target:
                         trade.entry_touch_armed = True
@@ -15122,7 +15149,7 @@ class TradingEngine:
                 lines.append(
                     f"⏳ {t.pair} • PENDING {t.direction} ({t.timeframe} • LEN {t.trend_length})\n"
                     f"Entry reference (next M15 open): {fmt_price(t.entry)}\n"
-                    f"Trace status: {'ARMED' if t.entry_touch_armed else 'WAITING APPROACH'} | expires: {format_wib(t.expires_at)}\n"
+                    f"Trace status: {('WAIT TOUCH dari ' + (t.entry_cross_from or '?')) if (t.mirror_trade and MIRROR_ENTRY_AT_LEVEL) else ('ARMED' if t.entry_touch_armed else 'WAITING APPROACH')} | expires: {format_wib(t.expires_at)}\n"
                     f"SL absolut: {fmt_price(t.stop_loss or t.reference_sl)} | TP absolut: {fmt_price(t.take_profit)} | effective RR: 1:{decimal_to_str(t.take_profit_rr)}\n"
                     f"Qty: {format_qty(t.quantity or Decimal('0'))} | Margin: {t.margin_usdt} USDT | Lev: {t.leverage}x\n"
                     f"Sizing: {'MINIMUM AUTO' if t.min_margin_mode else 'FIXED TARGET'}\n"
