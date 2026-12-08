@@ -306,3 +306,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-08T00:00:00.059107+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SEIUSDT SHORT — EXPIRED
+- Trade ID: `SEIUSDT-20261208-063042-DD7FAF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-08T00:15:00.153100+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
