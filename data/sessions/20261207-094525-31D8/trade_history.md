@@ -300,3 +300,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-07T23:30:00.153437+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAOUSDT SHORT — CANCELED
+- Trade ID: `TAOUSDT-20261208-063045-E565A9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-08T00:00:00.059107+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
