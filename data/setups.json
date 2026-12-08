@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-08T18:55:03.851885+00:00",
+  "updated_at": "2026-12-08T19:00:00.109622+00:00",
   "active_trades": [
     {
       "trade_id": "SUNUSDT-20261208-113645-FF2DB9",
@@ -6709,9 +6709,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796749200000,
-      "ema_exit_last_fast": "745.1519984558262",
-      "ema_exit_last_slow": "754.2852113563605",
+      "ema_exit_last_open_ms": 1796752800000,
+      "ema_exit_last_fast": "748.489598764661",
+      "ema_exit_last_slow": "754.9720103239641",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
