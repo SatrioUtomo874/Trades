@@ -348,3 +348,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-08T02:30:31.677504+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## VANAUSDT SHORT — CANCELED
+- Trade ID: `VANAUSDT-20261208-094559-789772`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-08T03:00:01.029424+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
