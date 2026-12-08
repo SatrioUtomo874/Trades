@@ -348,3 +348,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-08T19:00:01.299441+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BNTUSDT SHORT — EXPIRED
+- Trade ID: `BNTUSDT-20261209-013015-E31592`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-08T19:15:00.169871+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LINKUSDT SHORT — CANCELED
+- Trade ID: `LINKUSDT-20261209-014540-440ED4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-08T19:15:03.481679+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
