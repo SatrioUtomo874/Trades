@@ -798,3 +798,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T08:45:00.309806+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TNSRUSDT SHORT — CANCELED
+- Trade ID: `TNSRUSDT-20261209-154550-B2A9AC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:45:51.745859+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
