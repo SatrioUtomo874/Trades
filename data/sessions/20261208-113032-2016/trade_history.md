@@ -684,3 +684,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T07:15:34.582241+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## PUMPUSDT SHORT — CANCELED
+- Trade ID: `PUMPUSDT-20261209-141543-6826AD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T07:15:43.533582+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
