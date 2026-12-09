@@ -1266,3 +1266,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T17:45:47.698039+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## FLOWUSDT LONG — CANCELED
+- Trade ID: `FLOWUSDT-20261210-010026-44A8A1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:00:27.298259+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ILVUSDT LONG — CANCELED
+- Trade ID: `ILVUSDT-20261210-010031-F0B58B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:00:31.673245+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
