@@ -810,3 +810,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T09:15:01.320760+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IOTXUSDT SHORT — EXPIRED
+- Trade ID: `IOTXUSDT-20261209-154542-16E1AC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:30:00.261879+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BERAUSDT SHORT — EXPIRED
+- Trade ID: `BERAUSDT-20261209-154523-02C727`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:30:00.584641+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## VIRTUALUSDT SHORT — EXPIRED
+- Trade ID: `VIRTUALUSDT-20261209-154554-A25937`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:30:00.921266+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HEMIUSDT SHORT — EXPIRED
+- Trade ID: `HEMIUSDT-20261209-154541-3A7FA3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:30:01.245769+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STABLEUSDT SHORT — EXPIRED
+- Trade ID: `STABLEUSDT-20261209-154548-D256B8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:30:01.888490+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
