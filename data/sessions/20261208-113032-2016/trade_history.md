@@ -1326,3 +1326,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T18:35:32.963634+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## TACUSDT LONG — EXPIRED
+- Trade ID: `TACUSDT-20261210-010046-18A03F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:45:00.195899+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ONTUSDT LONG — EXPIRED
+- Trade ID: `ONTUSDT-20261210-010035-7CFDED`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:45:00.833090+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STARUSDT LONG — EXPIRED
+- Trade ID: `STARUSDT-20261210-010044-5AB99F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:45:01.186641+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
