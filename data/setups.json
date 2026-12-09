@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-09T08:31:00.044158+00:00",
+  "updated_at": "2026-12-09T08:35:00.041521+00:00",
   "active_trades": [
     {
       "trade_id": "CLANKERUSDT-20261208-123023-A71B1F",
@@ -12904,7 +12904,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-09T08:30:50.731989+00:00",
+      "entry_triggered_at": "2026-12-09T08:31:01.560389+00:00",
       "entry_trigger_price": "4.616",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
