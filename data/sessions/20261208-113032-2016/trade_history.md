@@ -1710,3 +1710,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T21:00:01.930278+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## USUSDT LONG — EXPIRED
+- Trade ID: `USUSDT-20261210-033125-7A8832`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T21:15:00.242601+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
