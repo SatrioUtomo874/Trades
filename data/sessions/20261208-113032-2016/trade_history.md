@@ -726,3 +726,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T08:00:05.786395+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## IOTXUSDT SHORT — EXPIRED
+- Trade ID: `IOTXUSDT-20261209-143217-426CC5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:00.842999+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ETHWUSDT SHORT — EXPIRED
+- Trade ID: `ETHWUSDT-20261209-143149-8C2B31`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:01.444520+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUIUSDT SHORT — EXPIRED
+- Trade ID: `SUIUSDT-20261209-143333-BCA42C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:01.954479+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HEMIUSDT SHORT — EXPIRED
+- Trade ID: `HEMIUSDT-20261209-143210-587089`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:02.375007+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUPERUSDT SHORT — EXPIRED
+- Trade ID: `SUPERUSDT-20261209-143337-E0A3AB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:02.604537+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TNSRUSDT SHORT — EXPIRED
+- Trade ID: `TNSRUSDT-20261209-143341-76EF95`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:02.852084+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TURBOUSDT SHORT — EXPIRED
+- Trade ID: `TURBOUSDT-20261209-143344-98DE3D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:03.088259+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000LUNCUSDT SHORT — CANCELED
+- Trade ID: `1000LUNCUSDT-20261209-150019-7A9A04`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T08:15:04.084252+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
