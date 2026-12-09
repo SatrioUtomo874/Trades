@@ -960,3 +960,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T11:15:02.129002+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## 1000LUNCUSDT SHORT — CANCELED
+- Trade ID: `1000LUNCUSDT-20261209-181511-94BC84`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T11:15:12.411966+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
