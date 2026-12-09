@@ -804,3 +804,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T08:45:51.745859+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## GRAMUSDT SHORT — EXPIRED
+- Trade ID: `GRAMUSDT-20261209-153040-49E31D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:15:01.320760+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
