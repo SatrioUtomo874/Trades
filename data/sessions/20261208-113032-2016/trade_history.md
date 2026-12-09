@@ -840,3 +840,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T09:30:01.888490+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUIUSDT SHORT — EXPIRED
+- Trade ID: `SUIUSDT-20261209-160233-ED1158`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:45:00.190730+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000LUNCUSDT SHORT — EXPIRED
+- Trade ID: `1000LUNCUSDT-20261209-160036-AC3CAA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:45:00.510956+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SANDUSDT SHORT — EXPIRED
+- Trade ID: `SANDUSDT-20261209-160212-53A554`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:45:00.822476+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRUMPUSDT SHORT — EXPIRED
+- Trade ID: `TRUMPUSDT-20261209-160246-5D520A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:45:01.147583+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WLDUSDT SHORT — EXPIRED
+- Trade ID: `WLDUSDT-20261209-160309-89F85C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T09:45:01.468382+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
