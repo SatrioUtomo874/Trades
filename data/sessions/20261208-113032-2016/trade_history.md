@@ -1344,3 +1344,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T18:45:01.186641+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FRAXUSDT LONG — CANCELED
+- Trade ID: `FRAXUSDT-20261210-014647-9FFFAD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:46:48.885674+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
