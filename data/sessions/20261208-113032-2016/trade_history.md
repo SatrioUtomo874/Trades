@@ -690,3 +690,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T07:15:43.533582+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## CVXUSDT SHORT — CANCELED
+- Trade ID: `CVXUSDT-20261209-143124-206B41`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T07:31:24.543368+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
