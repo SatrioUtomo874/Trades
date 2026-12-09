@@ -1350,3 +1350,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-09T18:46:48.885674+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## IDUSDT LONG — CANCELED
+- Trade ID: `IDUSDT-20261210-014703-52337B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-09T18:47:04.551494+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
