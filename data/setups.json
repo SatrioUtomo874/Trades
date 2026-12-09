@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-09T04:55:03.294918+00:00",
+  "updated_at": "2026-12-09T05:00:00.065264+00:00",
   "active_trades": [
     {
       "trade_id": "DYDXUSDT-20261208-121533-AD0912",
@@ -2613,9 +2613,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796785200000,
-      "ema_exit_last_fast": "757.2060701176644",
-      "ema_exit_last_slow": "757.8499076287458",
+      "ema_exit_last_open_ms": 1796788800000,
+      "ema_exit_last_fast": "755.9788560941315",
+      "ema_exit_last_slow": "757.2335523897689",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
