@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-09T11:55:05.053426+00:00",
+  "updated_at": "2026-12-09T12:00:00.092355+00:00",
   "active_trades": [
     {
       "trade_id": "CLANKERUSDT-20261208-123023-A71B1F",
@@ -7605,9 +7605,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796810400000,
-      "ema_exit_last_fast": "0.391917665948934",
-      "ema_exit_last_slow": "0.3937902139812852",
+      "ema_exit_last_open_ms": 1796814000000,
+      "ema_exit_last_fast": "0.3918141327591472",
+      "ema_exit_last_slow": "0.3935729218011684",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
