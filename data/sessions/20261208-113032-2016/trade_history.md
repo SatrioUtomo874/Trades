@@ -2760,3 +2760,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T13:45:05.273022+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ARPAUSDT LONG — CANCELED
+- Trade ID: `ARPAUSDT-20261210-201551-54394E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T13:45:42.592098+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
