@@ -2430,3 +2430,45 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T09:56:39.168417+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## AAVEUSDT LONG — EXPIRED
+- Trade ID: `AAVEUSDT-20261210-162138-818410`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:00.009498+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CATUSDT LONG — EXPIRED
+- Trade ID: `1000CATUSDT-20261210-161801-30AA26`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:00.495266+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHRUSDT LONG — EXPIRED
+- Trade ID: `CHRUSDT-20261210-162719-5E903E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:01.171716+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARPAUSDT LONG — EXPIRED
+- Trade ID: `ARPAUSDT-20261210-162254-2EBA1C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:01.576948+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CFXUSDT LONG — EXPIRED
+- Trade ID: `CFXUSDT-20261210-162656-0916D4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:02.026475+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AUSDT LONG — EXPIRED
+- Trade ID: `AUSDT-20261210-162314-4A1CCB`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:02.414109+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AWEUSDT LONG — EXPIRED
+- Trade ID: `AWEUSDT-20261210-162330-51FFD7`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:00:03.425348+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
