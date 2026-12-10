@@ -1914,3 +1914,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T00:46:24.471096+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LTCUSDT LONG — EXPIRED
+- Trade ID: `LTCUSDT-20261210-074553-20CD67`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:00.777153+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRXUSDT LONG — EXPIRED
+- Trade ID: `TRXUSDT-20261210-074618-C3DE03`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:01.433991+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CATUSDT LONG — EXPIRED
+- Trade ID: `1000CATUSDT-20261210-074506-14FE3B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:01.831134+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## NEOUSDT LONG — EXPIRED
+- Trade ID: `NEOUSDT-20261210-074558-24FFD9`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:02.244493+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GUSDT LONG — EXPIRED
+- Trade ID: `GUSDT-20261210-074548-D3B192`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:02.638692+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KSMUSDT LONG — EXPIRED
+- Trade ID: `KSMUSDT-20261210-074551-BC5071`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:03.033677+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RSRUSDT LONG — EXPIRED
+- Trade ID: `RSRUSDT-20261210-074604-2A198F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:03.429815+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAGUSDT LONG — EXPIRED
+- Trade ID: `TAGUSDT-20261210-074617-C98FDB`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:30:04.446274+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
