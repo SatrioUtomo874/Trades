@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-10T10:02:52.556020+00:00",
+  "updated_at": "2026-12-10T10:02:57.559862+00:00",
   "active_trades": [
     {
       "trade_id": "USUALUSDT-20261208-131600-21B5B9",
@@ -9397,9 +9397,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796889600000,
-      "ema_exit_last_fast": "353.24655982067753",
-      "ema_exit_last_slow": "352.80135846395615",
+      "ema_exit_last_open_ms": 1796893200000,
+      "ema_exit_last_fast": "351.175247856542",
+      "ema_exit_last_slow": "351.9003258763238",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
