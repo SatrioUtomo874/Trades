@@ -2844,3 +2844,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T14:39:13.050703+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## ENJUSDT LONG — EXPIRED
+- Trade ID: `ENJUSDT-20261210-211734-36734E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T15:00:00.052067+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHRUSDT LONG — EXPIRED
+- Trade ID: `CHRUSDT-20261210-211703-132696`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T15:00:00.425300+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TURBOUSDT LONG — EXPIRED
+- Trade ID: `TURBOUSDT-20261210-211809-94F00B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T15:00:00.859075+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ROBOUSDT LONG — EXPIRED
+- Trade ID: `ROBOUSDT-20261210-211757-C8495A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T15:00:01.264557+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
