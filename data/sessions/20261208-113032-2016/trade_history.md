@@ -2826,3 +2826,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T14:17:40.937077+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SAPIENUSDT LONG — EXPIRED
+- Trade ID: `SAPIENUSDT-20261210-204614-D1A5D5`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T14:30:00.184240+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
