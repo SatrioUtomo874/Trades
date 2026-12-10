@@ -2964,3 +2964,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T16:00:02.801301+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## THETAUSDT LONG — EXPIRED
+- Trade ID: `THETAUSDT-20261210-223421-AB2322`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:15:00.431809+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ALPINEUSDT LONG — EXPIRED
+- Trade ID: `ALPINEUSDT-20261210-223119-632A80`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:15:01.378958+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
