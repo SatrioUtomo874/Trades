@@ -2916,3 +2916,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T15:45:02.257884+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZKPUSDT LONG — EXPIRED
+- Trade ID: `ZKPUSDT-20261210-222018-CCBC2C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:00.107485+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 0GUSDT LONG — EXPIRED
+- Trade ID: `0GUSDT-20261210-221511-52132B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:00.544050+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARPAUSDT LONG — EXPIRED
+- Trade ID: `ARPAUSDT-20261210-221543-D874A0`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:00.954567+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CETUSUSDT LONG — EXPIRED
+- Trade ID: `CETUSUSDT-20261210-221556-91963F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:01.395246+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHILLGUYUSDT LONG — EXPIRED
+- Trade ID: `CHILLGUYUSDT-20261210-221608-B6661B`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:01.763565+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PEOPLEUSDT LONG — EXPIRED
+- Trade ID: `PEOPLEUSDT-20261210-221735-18A5F5`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:02.125293+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IDUSDT LONG — EXPIRED
+- Trade ID: `IDUSDT-20261210-221625-A4A3FB`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:02.463955+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IOUSDT LONG — EXPIRED
+- Trade ID: `IOUSDT-20261210-221634-46531C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:00:02.801301+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
