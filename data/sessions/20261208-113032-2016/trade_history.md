@@ -2802,3 +2802,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T14:00:02.270667+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CATUSDT LONG — CANCELED
+- Trade ID: `1000CATUSDT-20261210-211509-013CAF`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T14:15:10.623237+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1000SATSUSDT LONG — CANCELED
+- Trade ID: `1000SATSUSDT-20261210-211517-3322C8`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T14:15:17.888064+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ACHUSDT LONG — CANCELED
+- Trade ID: `ACHUSDT-20261210-211527-339EF7`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T14:15:28.234031+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
