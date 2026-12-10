@@ -3036,3 +3036,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T17:30:00.858392+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BLESSUSDT LONG — EXPIRED
+- Trade ID: `BLESSUSDT-20261211-000031-1968AD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T17:45:00.893094+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
