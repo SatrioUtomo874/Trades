@@ -2982,3 +2982,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T16:15:43.514510+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## VVVUSDT LONG — EXPIRED
+- Trade ID: `VVVUSDT-20261210-230916-E4E0C7`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:45:00.293473+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FORMUSDT LONG — EXPIRED
+- Trade ID: `FORMUSDT-20261210-230326-15026F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:45:00.642345+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PHAROSUSDT LONG — EXPIRED
+- Trade ID: `PHAROSUSDT-20261210-230607-6C9B8E`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:45:00.991961+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
