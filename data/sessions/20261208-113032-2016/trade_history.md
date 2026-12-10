@@ -2004,3 +2004,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T02:15:00.995670+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AVNTUSDT LONG — EXPIRED
+- Trade ID: `AVNTUSDT-20261210-084620-FDBD64`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T02:30:00.010768+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AZTECUSDT LONG — EXPIRED
+- Trade ID: `AZTECUSDT-20261210-084633-1E79A0`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T02:30:00.355674+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MANTAUSDT LONG — EXPIRED
+- Trade ID: `MANTAUSDT-20261210-085030-E663D8`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T02:30:00.705063+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SPKUSDT LONG — EXPIRED
+- Trade ID: `SPKUSDT-20261210-085036-E451B1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T02:30:01.088940+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
