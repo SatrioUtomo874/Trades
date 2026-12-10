@@ -2682,3 +2682,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T12:45:00.438812+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PROMUSDT LONG — EXPIRED
+- Trade ID: `PROMUSDT-20261210-191920-0BB9EA`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T13:00:00.290001+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
