@@ -2652,3 +2652,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T12:15:03.353991+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SPKUSDT LONG — CANCELED
+- Trade ID: `SPKUSDT-20261210-192011-603285`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T12:20:11.757332+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
