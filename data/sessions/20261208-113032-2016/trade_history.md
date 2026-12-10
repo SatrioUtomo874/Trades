@@ -2676,3 +2676,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T12:30:01.399061+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AWEUSDT LONG — EXPIRED
+- Trade ID: `AWEUSDT-20261210-190630-BC5166`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T12:45:00.438812+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
