@@ -2520,3 +2520,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T10:30:00.746840+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DOTUSDT LONG — EXPIRED
+- Trade ID: `DOTUSDT-20261210-170038-AD3372`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:45:00.178758+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HYPERUSDT LONG — EXPIRED
+- Trade ID: `HYPERUSDT-20261210-170435-426508`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:45:00.531267+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RSRUSDT LONG — EXPIRED
+- Trade ID: `RSRUSDT-20261210-171209-CCEB59`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:45:00.932983+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STBLUSDT LONG — EXPIRED
+- Trade ID: `STBLUSDT-20261210-171436-D39EFD`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T10:45:02.558325+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
