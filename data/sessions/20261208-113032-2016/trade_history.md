@@ -2820,3 +2820,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T14:15:28.234031+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ILVUSDT LONG — CANCELED
+- Trade ID: `ILVUSDT-20261210-211740-CA6E4F`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T14:17:40.937077+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
