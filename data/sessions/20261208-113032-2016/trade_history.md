@@ -2976,3 +2976,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T16:15:01.378958+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CYBERUSDT LONG — CANCELED
+- Trade ID: `CYBERUSDT-20261210-231542-2CB308`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T16:15:43.514510+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
