@@ -2580,3 +2580,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T11:00:02.211219+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IDUSDT LONG — EXPIRED
+- Trade ID: `IDUSDT-20261210-173138-802D5A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:15:00.555962+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ACHUSDT LONG — EXPIRED
+- Trade ID: `ACHUSDT-20261210-173032-49840C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:15:01.358190+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHRUSDT LONG — CANCELED
+- Trade ID: `CHRUSDT-20261210-174707-570AE4`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:15:05.942170+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SLPUSDT LONG — CANCELED
+- Trade ID: `SLPUSDT-20261210-174825-A2ED03`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:15:07.778359+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## LAYERUSDT LONG — CANCELED
+- Trade ID: `LAYERUSDT-20261210-174751-CC7B7A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:15:09.012270+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
