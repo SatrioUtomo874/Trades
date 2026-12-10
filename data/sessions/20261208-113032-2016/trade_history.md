@@ -1968,3 +1968,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T01:35:44.479600+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CAKEUSDT LONG — EXPIRED
+- Trade ID: `CAKEUSDT-20261210-081008-2189A1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:45:00.911206+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
