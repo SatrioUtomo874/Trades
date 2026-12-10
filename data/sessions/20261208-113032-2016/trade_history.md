@@ -2544,3 +2544,39 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T10:45:02.558325+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## POLUSDT LONG — EXPIRED
+- Trade ID: `POLUSDT-20261210-172022-6A9BA1`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:00:00.025624+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EGLDUSDT LONG — EXPIRED
+- Trade ID: `EGLDUSDT-20261210-171901-0CE397`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:00:00.729929+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ESPORTSUSDT LONG — EXPIRED
+- Trade ID: `ESPORTSUSDT-20261210-171914-2510F0`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:00:01.084866+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SCRUSDT LONG — EXPIRED
+- Trade ID: `SCRUSDT-20261210-172050-749818`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:00:01.487911+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KSMUSDT LONG — EXPIRED
+- Trade ID: `KSMUSDT-20261210-171939-57C688`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:00:01.856159+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MANTAUSDT LONG — EXPIRED
+- Trade ID: `MANTAUSDT-20261210-171954-885C9A`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T11:00:02.211219+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
