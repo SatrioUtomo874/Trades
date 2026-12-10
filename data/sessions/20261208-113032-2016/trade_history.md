@@ -1962,3 +1962,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-10T01:30:04.446274+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STBLUSDT LONG — CANCELED
+- Trade ID: `STBLUSDT-20261210-083541-A6EE46`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-10T01:35:44.479600+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
