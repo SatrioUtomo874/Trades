@@ -3318,3 +3318,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T02:00:03.217790+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GASUSDT SHORT — EXPIRED
+- Trade ID: `GASUSDT-20261211-083450-2B065A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T02:15:01.001145+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ILVUSDT SHORT — EXPIRED
+- Trade ID: `ILVUSDT-20261211-083455-92AE13`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T02:15:01.406024+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JSTUSDT SHORT — EXPIRED
+- Trade ID: `JSTUSDT-20261211-083504-BF56BB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T02:15:03.056413+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
