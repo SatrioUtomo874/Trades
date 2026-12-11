@@ -4962,3 +4962,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T20:30:03.861413+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ARIAUSDT SHORT — CANCELED
+- Trade ID: `ARIAUSDT-20261212-041527-56863A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T21:30:03.487610+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
