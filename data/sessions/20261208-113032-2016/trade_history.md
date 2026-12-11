@@ -5082,3 +5082,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T23:15:16.078354+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BRETTUSDT SHORT — EXPIRED
+- Trade ID: `BRETTUSDT-20261212-054541-78C1F1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T23:30:00.202364+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
