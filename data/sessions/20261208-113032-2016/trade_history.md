@@ -4950,3 +4950,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T18:45:00.158978+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## VVVUSDT SHORT — EXPIRED
+- Trade ID: `VVVUSDT-20261212-011551-D2A1F2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T19:00:00.253845+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
