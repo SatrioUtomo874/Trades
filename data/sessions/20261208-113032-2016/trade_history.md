@@ -5070,3 +5070,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T23:00:13.296661+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ANKRUSDT SHORT — EXPIRED
+- Trade ID: `ANKRUSDT-20261212-053024-92B4D2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T23:15:00.845794+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
