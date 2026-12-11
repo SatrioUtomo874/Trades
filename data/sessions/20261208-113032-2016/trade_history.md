@@ -4968,3 +4968,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T21:30:03.487610+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## GUSDT SHORT — EXPIRED
+- Trade ID: `GUSDT-20261212-040038-CEEC64`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T21:45:00.867504+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
