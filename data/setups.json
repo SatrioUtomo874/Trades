@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-11T12:55:03.629698+00:00",
+  "updated_at": "2026-12-11T13:00:00.113057+00:00",
   "active_trades": [
     {
       "trade_id": "1INCHUSDT-20261211-170008-5DA575",
@@ -4533,9 +4533,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796986800000,
-      "ema_exit_last_fast": "0.09455382327766547",
-      "ema_exit_last_slow": "0.09525065503367908",
+      "ema_exit_last_open_ms": 1796990400000,
+      "ema_exit_last_fast": "0.09495905862213237",
+      "ema_exit_last_slow": "0.0953715045760719",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
