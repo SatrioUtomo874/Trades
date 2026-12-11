@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-11T06:55:03.418229+00:00",
+  "updated_at": "2026-12-11T07:00:00.114639+00:00",
   "active_trades": [
     {
       "trade_id": "ZAMAUSDT-20261211-100038-71739F",
@@ -2741,9 +2741,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796965200000,
-      "ema_exit_last_fast": "0.047332833717117745",
-      "ema_exit_last_slow": "0.047663129783314336",
+      "ema_exit_last_open_ms": 1796968800000,
+      "ema_exit_last_fast": "0.0472962669736942",
+      "ema_exit_last_slow": "0.04761648162119485",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
