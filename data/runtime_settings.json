@@ -11,7 +11,7 @@
   "forced_close_enabled": true,
   "h1_enabled": true,
   "h1_exit_enabled": false,
-  "mirror_enabled": true,
+  "mirror_enabled": false,
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
   "rr_target": "3",
@@ -545,5 +545,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-11T02:54:00.324105+00:00"
+  "updated_at": "2026-12-11T02:54:04.558771+00:00"
 }
