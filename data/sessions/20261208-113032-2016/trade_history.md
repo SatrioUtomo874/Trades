@@ -3336,3 +3336,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T02:15:03.056413+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CETUSUSDT SHORT — EXPIRED
+- Trade ID: `CETUSUSDT-20261211-084614-BCF907`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T02:30:00.211272+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BANANAUSDT SHORT — EXPIRED
+- Trade ID: `BANANAUSDT-20261211-084555-43538F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T02:30:01.004360+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MEMEUSDT SHORT — EXPIRED
+- Trade ID: `MEMEUSDT-20261211-085741-5C2275`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T02:30:01.788141+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
