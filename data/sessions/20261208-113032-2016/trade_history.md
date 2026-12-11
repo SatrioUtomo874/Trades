@@ -4956,3 +4956,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T19:00:00.253845+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — CANCELED
+- Trade ID: `USUSDT-20261212-030802-5552C5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T20:30:03.861413+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
