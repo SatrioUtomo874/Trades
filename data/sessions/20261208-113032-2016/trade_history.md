@@ -4920,3 +4920,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T17:16:00.131727+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## DODOXUSDT SHORT — CANCELED
+- Trade ID: `DODOXUSDT-20261212-001726-5BC693`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T17:20:00.680549+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
