@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-11T08:55:04.479719+00:00",
+  "updated_at": "2026-12-11T09:00:00.069479+00:00",
   "active_trades": [
     {
       "trade_id": "GOATUSDT-20261211-101539-0CB31C",
@@ -2741,9 +2741,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1796972400000,
-      "ema_exit_last_fast": "2.01535048350764",
-      "ema_exit_last_slow": "2.023767856475377",
+      "ema_exit_last_open_ms": 1796976000000,
+      "ema_exit_last_fast": "2.014280386806112",
+      "ema_exit_last_slow": "2.022516233159434",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
