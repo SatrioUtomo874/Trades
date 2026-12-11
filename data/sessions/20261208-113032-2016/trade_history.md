@@ -5034,3 +5034,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T22:30:01.012794+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARCUSDT SHORT — EXPIRED
+- Trade ID: `ARCUSDT-20261212-050027-731074`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:45:00.536535+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARIAUSDT SHORT — EXPIRED
+- Trade ID: `ARIAUSDT-20261212-050032-0B7692`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:45:01.133171+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — EXPIRED
+- Trade ID: `USUSDT-20261212-051448-95D978`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:45:01.714236+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
