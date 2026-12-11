@@ -4974,3 +4974,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T21:45:00.867504+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUIUSDT SHORT — EXPIRED
+- Trade ID: `SUIUSDT-20261212-041627-902E29`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:00:00.055061+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WLDUSDT SHORT — EXPIRED
+- Trade ID: `WLDUSDT-20261212-041632-340018`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:00:00.679955+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## POLYXUSDT SHORT — EXPIRED
+- Trade ID: `POLYXUSDT-20261212-041616-041589`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:00:01.282216+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ANKRUSDT SHORT — EXPIRED
+- Trade ID: `ANKRUSDT-20261212-041524-83D349`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T22:00:02.138524+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
