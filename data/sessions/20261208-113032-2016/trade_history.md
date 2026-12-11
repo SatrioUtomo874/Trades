@@ -5088,3 +5088,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T23:30:00.202364+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GENIUSUSDT SHORT — CANCELED
+- Trade ID: `GENIUSUSDT-20261212-063049-A88BA3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T23:30:49.553916+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
