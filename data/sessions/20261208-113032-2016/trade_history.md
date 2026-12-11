@@ -5094,3 +5094,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T23:30:49.553916+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## VVVUSDT SHORT — CANCELED
+- Trade ID: `VVVUSDT-20261212-061610-5AE734`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T23:45:00.140548+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
