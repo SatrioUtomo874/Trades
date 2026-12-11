@@ -5076,3 +5076,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-11T23:15:00.845794+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIGENSYNUSDT SHORT — CANCELED
+- Trade ID: `AIGENSYNUSDT-20261212-061515-AF4F3D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-11T23:15:16.078354+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
