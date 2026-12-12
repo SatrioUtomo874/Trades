@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-12T21:55:03.447001+00:00",
+  "updated_at": "2026-12-12T22:00:00.102276+00:00",
   "active_trades": [
     {
       "trade_id": "BOMEUSDT-20261213-000142-5E8CC7",
@@ -565,9 +565,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797105600000,
-      "ema_exit_last_fast": "0.06273155497415776",
-      "ema_exit_last_slow": "0.06302443516605263",
+      "ema_exit_last_open_ms": 1797109200000,
+      "ema_exit_last_fast": "0.06287324397932621",
+      "ema_exit_last_slow": "0.06306221378732058",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
