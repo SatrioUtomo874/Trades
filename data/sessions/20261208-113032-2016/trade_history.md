@@ -5262,3 +5262,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T05:00:00.620619+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AWEUSDT SHORT — CANCELED
+- Trade ID: `AWEUSDT-20261212-113351-B6F403`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T05:00:42.759537+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
