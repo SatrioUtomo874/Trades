@@ -5664,3 +5664,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T16:15:00.336845+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## NEOUSDT SHORT — CANCELED
+- Trade ID: `NEOUSDT-20261212-231608-1331F1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T16:16:08.902306+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
