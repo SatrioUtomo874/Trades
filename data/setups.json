@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-12T08:46:17.892546+00:00",
+  "updated_at": "2026-12-12T08:50:00.069819+00:00",
   "active_trades": [
     {
       "trade_id": "1INCHUSDT-20261211-170008-5DA575",
@@ -13032,7 +13032,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-12T08:46:16.610171+00:00",
+      "entry_triggered_at": "2026-12-12T08:48:55.406116+00:00",
       "entry_trigger_price": "0.18855",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
