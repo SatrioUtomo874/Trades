@@ -5676,3 +5676,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T16:16:48.660486+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AIGENSYNUSDT SHORT — CANCELED
+- Trade ID: `AIGENSYNUSDT-20261212-233018-546ECA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T16:30:18.779207+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
