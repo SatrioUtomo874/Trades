@@ -5268,3 +5268,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T05:00:42.759537+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ASTERUSDT SHORT — EXPIRED
+- Trade ID: `ASTERUSDT-20261212-113314-496232`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T05:15:00.305658+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
