@@ -5244,3 +5244,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T04:00:01.090655+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WIFUSDT SHORT — EXPIRED
+- Trade ID: `WIFUSDT-20261212-110707-9D1AB8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T04:45:00.148210+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
