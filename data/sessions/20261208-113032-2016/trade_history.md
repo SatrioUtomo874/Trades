@@ -5136,3 +5136,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T00:25:05.660300+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
+## TIAUSDT SHORT — EXPIRED
+- Trade ID: `TIAUSDT-20261212-070837-A8D9A6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:45:00.065187+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ICNTUSDT SHORT — EXPIRED
+- Trade ID: `ICNTUSDT-20261212-070526-C71C89`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:45:00.553963+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XNYUSDT SHORT — EXPIRED
+- Trade ID: `XNYUSDT-20261212-070939-BEFC69`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:45:00.842063+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
