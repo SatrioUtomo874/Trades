@@ -6366,3 +6366,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T20:00:00.154659+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARUSDT SHORT — EXPIRED
+- Trade ID: `ARUSDT-20261213-030052-E8236C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T20:45:00.144400+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PLUMEUSDT SHORT — EXPIRED
+- Trade ID: `PLUMEUSDT-20261213-030504-F78AED`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T20:45:00.697363+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MERLUSDT SHORT — CANCELED
+- Trade ID: `MERLUSDT-20261213-031556-84F837`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T20:45:03.293441+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
