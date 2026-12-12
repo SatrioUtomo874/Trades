@@ -5130,3 +5130,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T00:15:01.816684+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## PROVEUSDT SHORT — CANCELED
+- Trade ID: `PROVEUSDT-20261212-071737-B0FC69`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:25:05.660300+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
