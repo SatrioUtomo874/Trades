@@ -5322,3 +5322,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T07:15:00.860879+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XNYUSDT SHORT — EXPIRED
+- Trade ID: `XNYUSDT-20261212-134802-E643D2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T07:30:00.238526+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MANTRAUSDT SHORT — CANCELED
+- Trade ID: `MANTRAUSDT-20261212-140637-D1C541`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T07:30:02.162915+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
