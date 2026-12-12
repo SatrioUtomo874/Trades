@@ -5658,3 +5658,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T15:47:19.575792+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## KGENUSDT SHORT — EXPIRED
+- Trade ID: `KGENUSDT-20261212-223044-4DC8E4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T16:15:00.336845+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
