@@ -5106,3 +5106,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T00:00:00.027242+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WIFUSDT SHORT — EXPIRED
+- Trade ID: `WIFUSDT-20261212-063109-48EE8B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:15:00.158175+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZROUSDT SHORT — EXPIRED
+- Trade ID: `ZROUSDT-20261212-063112-7010A3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:15:00.710703+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CTRUSDT SHORT — EXPIRED
+- Trade ID: `CTRUSDT-20261212-063040-71CD81`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:15:01.016358+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KASUSDT SHORT — CANCELED
+- Trade ID: `KASUSDT-20261212-070548-2085C2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T00:15:01.816684+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
