@@ -5694,3 +5694,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T16:45:00.494751+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CYBERUSDT SHORT — CANCELED
+- Trade ID: `CYBERUSDT-20261212-234558-CDDE32`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T16:46:38.154968+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
