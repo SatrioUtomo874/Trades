@@ -5292,3 +5292,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-12T05:30:01.335482+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## DOODUSDT SHORT — CANCELED
+- Trade ID: `DOODUSDT-20261212-123042-898867`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-12T05:35:01.341753+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
