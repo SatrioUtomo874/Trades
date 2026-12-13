@@ -6750,3 +6750,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T02:45:58.279182+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SNXUSDT SHORT — CANCELED
+- Trade ID: `SNXUSDT-20261213-094611-E3546D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T02:46:12.393947+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
