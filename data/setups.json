@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-13T06:55:04.739710+00:00",
+  "updated_at": "2026-12-13T07:00:00.080374+00:00",
   "active_trades": [
     {
       "trade_id": "AVAAIUSDT-20261213-003025-0955ED",
@@ -3381,9 +3381,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797138000000,
-      "ema_exit_last_fast": "0.07315220155248031",
-      "ema_exit_last_slow": "0.07329344093975454",
+      "ema_exit_last_open_ms": 1797141600000,
+      "ema_exit_last_fast": "0.07330776124198425",
+      "ema_exit_last_slow": "0.0733513099452314",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
