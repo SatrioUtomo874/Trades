@@ -5295,6 +5295,12 @@ class TradingEngine:
             except (InvalidOperation, ValueError):
                 log.warning("AUTOSTOP_PERCENT tidak valid; konfigurasi env diabaikan.")
         self._equity_peak: Decimal | None = None
+        self._mtm_peak: Decimal | None = None
+        self._mtm_max_dd = Decimal("0")
+        self._mtm_source: str | None = None
+        self._mtm_last_check = 0.0
+        self._mtm_last_persist = 0.0
+        self._mtm_dirty = False
         self._equity_last: Decimal | None = None
         self._autostop_triggered = False
         self._autostop_last_check = 0.0
@@ -5808,6 +5814,13 @@ class TradingEngine:
             self.h1_enabled = True
             self.h1_exit_enabled = bool(payload.get("h1_exit_enabled", False))
             self.mirror_enabled = bool(payload.get("mirror_enabled", False))
+            try:
+                _mp = payload.get("mtm_peak"); _md = payload.get("mtm_max_dd")
+                self._mtm_peak = Decimal(str(_mp)) if _mp not in (None, "") else None
+                self._mtm_max_dd = Decimal(str(_md)) if _md not in (None, "") else Decimal("0")
+                self._mtm_source = payload.get("mtm_source") or None
+            except (InvalidOperation, ValueError, TypeError):
+                self._mtm_peak, self._mtm_max_dd, self._mtm_source = None, Decimal("0"), None
             self.supertrend_atr_length = 10
             self.supertrend_factor = 3.0
             self.rr_target = Decimal("3")
@@ -5961,6 +5974,9 @@ class TradingEngine:
                 "h1_enabled": bool(self.h1_enabled),
                 "h1_exit_enabled": bool(self.h1_exit_enabled),
                 "mirror_enabled": bool(self.mirror_enabled),
+                "mtm_peak": decimal_to_str(self._mtm_peak),
+                "mtm_max_dd": decimal_to_str(self._mtm_max_dd),
+                "mtm_source": self._mtm_source,
                 "supertrend_atr_length": self.supertrend_atr_length,
                 "supertrend_factor": self.supertrend_factor,
                 "rr_target": decimal_to_str(self.rr_target),
@@ -15470,7 +15486,35 @@ class TradingEngine:
             "Perintah: /autostop <persen> | /autostop reset | /autostop off"
         )
 
+    async def _track_mtm_drawdown(self) -> None:
+        """Max drawdown dari equity mark-to-market (saldo + PnL closed + floating)."""
+        now = time.monotonic()
+        if now - self._mtm_last_check < AUTOSTOP_CHECK_SECONDS:
+            return
+        self._mtm_last_check = now
+        equity = self._autostop_equity()
+        if equity is None or not equity.is_finite() or equity <= 0:
+            return
+        source = self._autostop_source_name()
+        if self._mtm_source != source or self._mtm_peak is None:
+            self._mtm_source = source
+            self._mtm_peak = max(equity, SIM_START_BALANCE) if source != "REAL" else equity
+            self._mtm_max_dd = Decimal("0")
+            self._mtm_dirty = True
+        if equity > self._mtm_peak:
+            self._mtm_peak = equity
+            self._mtm_dirty = True
+        dd = self._mtm_peak - equity
+        if dd > self._mtm_max_dd:
+            self._mtm_max_dd = dd
+            self._mtm_dirty = True
+        if self._mtm_dirty and now - self._mtm_last_persist >= 60.0:
+            self._mtm_last_persist = now
+            self._mtm_dirty = False
+            await self._save_runtime_settings()
+
     async def _autostop_check(self, force: bool = False) -> None:
+        await self._track_mtm_drawdown()
         if self.autostop_percent is None or self._autostop_triggered:
             return
         now_mono = time.monotonic()
@@ -15891,8 +15935,13 @@ class TradingEngine:
                 if not bool(row.get("real_enabled"))
             )
             paper_equity = float(SIM_START_BALANCE) + paper_realized
-            balance_line = f"PAPER EQUITY EST. {paper_equity:.4f} USDT  •  START {float(SIM_START_BALANCE):.2f}"
-            balance_freshness = "ledger estimate"
+            mtm_equity = self._autostop_equity()
+            if mtm_equity is not None and mtm_equity.is_finite() and mtm_equity > 0:
+                balance_line = f"PAPER EQUITY {float(mtm_equity):.4f} USDT (incl. floating)  •  START {float(SIM_START_BALANCE):.2f}"
+                balance_freshness = "mark-to-market"
+            else:
+                balance_line = f"PAPER EQUITY EST. {paper_equity:.4f} USDT  •  START {float(SIM_START_BALANCE):.2f}"
+                balance_freshness = "ledger estimate"
 
         fresh_prices = sum(1 for item in self.prices.values() if item.live)
         market_age = self._stats_age_text(getattr(self.ws, "last_message_at", None))
@@ -15956,7 +16005,9 @@ class TradingEngine:
             f"WIN RATE {win_rate:5.1f}% {self._stats_bar(win_rate)}   PF {('∞' if math.isinf(profit_factor) else f'{profit_factor:.2f}' if profit_factor > 0 else '—')}",
             f"REALIZED {total_realized:+.4f} USDT   •   FLOATING {floating_total:+.4f} USDT",
             f"24H PNL {pnl_24h:+.4f} USDT ({len(closed_24h)} closes)   •   EXP {expectancy:+.4f}/trade",
-            f"AVG WIN {avg_win:+.4f}   •   AVG LOSS {avg_loss:+.4f}   •   MAX DD {max_dd:.4f} USDT",
+            f"AVG WIN {avg_win:+.4f}   •   AVG LOSS {avg_loss:+.4f}   •   MAX DD closed {max_dd:.4f} USDT",
+            (lambda eq: f"MAX DD incl. floating {float(self._mtm_max_dd):.4f}  •  DD SEKARANG "
+                        f"{(float(max(self._mtm_peak - eq, Decimal('0'))) if (eq is not None and self._mtm_peak is not None) else 0.0):.4f} USDT")(self._autostop_equity()),
             f"TOTAL R {total_r:+.3f}R",
             "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
             "[ EXIT BREAKDOWN / PNL ]",
