@@ -6702,3 +6702,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T01:45:05.587604+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## COOKIEUSDT SHORT — CANCELED
+- Trade ID: `COOKIEUSDT-20261213-083040-E9EEDA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T02:00:05.005178+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
