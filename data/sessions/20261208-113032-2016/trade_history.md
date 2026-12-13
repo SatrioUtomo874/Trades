@@ -6648,3 +6648,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T01:15:00.769431+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MTLUSDT SHORT — EXPIRED
+- Trade ID: `MTLUSDT-20261213-074616-EB87A1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T01:30:00.296937+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HOLOUSDT SHORT — EXPIRED
+- Trade ID: `HOLOUSDT-20261213-074606-9D7FC3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T01:30:00.610837+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SPORTFUNUSDT SHORT — EXPIRED
+- Trade ID: `SPORTFUNUSDT-20261213-074634-6E1F50`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T01:30:00.925776+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TLMUSDT SHORT — EXPIRED
+- Trade ID: `TLMUSDT-20261213-074637-A2610E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T01:30:01.263603+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUPERUSDT SHORT — EXPIRED
+- Trade ID: `SUPERUSDT-20261213-074636-3EC046`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T01:30:01.596965+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
