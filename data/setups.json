@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-13T04:35:05.553052+00:00",
+  "updated_at": "2026-12-13T04:40:02.863280+00:00",
   "active_trades": [
     {
       "trade_id": "AVAAIUSDT-20261213-003025-0955ED",
@@ -13032,8 +13032,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-13T04:35:03.752183+00:00",
-      "entry_trigger_price": "1.0837",
+      "entry_triggered_at": "2026-12-13T04:40:02.767006+00:00",
+      "entry_trigger_price": "1.0833",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
@@ -13160,8 +13160,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-13T04:33:49.574243+00:00",
-      "entry_trigger_price": "0.0600412",
+      "entry_triggered_at": "2026-12-13T04:37:57.380657+00:00",
+      "entry_trigger_price": "0.06004069",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
