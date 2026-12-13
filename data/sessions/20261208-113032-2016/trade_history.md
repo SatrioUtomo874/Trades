@@ -6876,3 +6876,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T05:30:26.614175+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RIVERUSDT LONG — CANCELED
+- Trade ID: `RIVERUSDT-20261213-124556-7CBB2C`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T06:00:00.111313+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
