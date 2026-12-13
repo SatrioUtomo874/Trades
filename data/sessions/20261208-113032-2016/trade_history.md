@@ -6708,3 +6708,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T02:00:05.005178+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## MOCAUSDT SHORT — CANCELED
+- Trade ID: `MOCAUSDT-20261213-093057-0FFCE1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T02:30:58.555977+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
