@@ -6732,3 +6732,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T02:45:11.929532+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ERAUSDT SHORT — CANCELED
+- Trade ID: `ERAUSDT-20261213-094538-A60CAD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T02:45:39.086463+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
