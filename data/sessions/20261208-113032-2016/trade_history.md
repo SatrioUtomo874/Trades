@@ -6738,3 +6738,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T02:45:39.086463+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## METUSDT SHORT — CANCELED
+- Trade ID: `METUSDT-20261213-094554-A14D7D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T02:45:55.524984+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MEUSDT SHORT — CANCELED
+- Trade ID: `MEUSDT-20261213-094557-9548C9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T02:45:58.279182+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
