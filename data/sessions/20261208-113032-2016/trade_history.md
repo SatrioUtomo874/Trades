@@ -6948,3 +6948,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T08:15:59.973183+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## ALLUSDT LONG — CANCELED
+- Trade ID: `ALLUSDT-20261213-153042-6BDDF6`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T08:30:44.272841+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
