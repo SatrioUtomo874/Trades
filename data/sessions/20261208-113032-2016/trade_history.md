@@ -6846,3 +6846,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-13T04:45:00.734593+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RIVERUSDT LONG — EXPIRED
+- Trade ID: `RIVERUSDT-20261213-112031-F2FADA`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-13T05:00:00.592882+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
