@@ -870,3 +870,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-14T12:15:00.866234+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## AIOUSDT SHORT — CANCELED
+- Trade ID: `AIOUSDT-20261214-194513-343523`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-14T12:45:14.106265+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
