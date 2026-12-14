@@ -858,3 +858,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-14T12:00:03.047440+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## RAVEUSDT SHORT — EXPIRED
+- Trade ID: `RAVEUSDT-20261214-183051-A94FE9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-14T12:15:00.156682+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZETAUSDT SHORT — CANCELED
+- Trade ID: `ZETAUSDT-20261214-191406-E8B737`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-14T12:15:00.866234+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
