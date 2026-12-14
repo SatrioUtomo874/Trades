@@ -8,12 +8,12 @@
     21
   ],
   "strategy_profile": "H4_CONFLUENCE_V1",
-  "forced_close_enabled": false,
+  "forced_close_enabled": true,
   "h1_enabled": true,
   "h1_exit_enabled": false,
   "mirror_enabled": true,
   "mtm_peak": "102.3401098167217299402646098",
-  "mtm_max_dd": "4.73327495884793988126309457",
+  "mtm_max_dd": "4.739833450334075353013923",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
@@ -548,5 +548,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-14T10:34:17.628247+00:00"
+  "updated_at": "2026-12-14T10:34:22.835693+00:00"
 }
