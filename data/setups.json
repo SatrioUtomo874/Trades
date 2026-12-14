@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-14T06:55:03.328711+00:00",
+  "updated_at": "2026-12-14T07:00:00.061739+00:00",
   "active_trades": [
     {
       "trade_id": "BNBUSDT-20261213-161516-99FB89",
@@ -4661,9 +4661,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797224400000,
-      "ema_exit_last_fast": "4.2059498897965275",
-      "ema_exit_last_slow": "4.257474157389409",
+      "ema_exit_last_open_ms": 1797228000000,
+      "ema_exit_last_fast": "4.188219911837222",
+      "ema_exit_last_slow": "4.24473105217219",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
