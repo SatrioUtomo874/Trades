@@ -450,3 +450,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-14T08:15:00.175863+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BASEDUSDT LONG — EXPIRED
+- Trade ID: `BASEDUSDT-20261214-144520-935A57`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-14T08:30:00.338760+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
