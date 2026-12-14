@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-14T11:55:00.587067+00:00",
+  "updated_at": "2026-12-14T12:00:00.613860+00:00",
   "active_trades": [
     {
       "trade_id": "CHIPUSDT-20261214-181525-B9E593",
@@ -181,9 +181,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797242400000,
-      "ema_exit_last_fast": "0.22663105886869425",
-      "ema_exit_last_slow": "0.2270061617085686",
+      "ema_exit_last_open_ms": 1797246000000,
+      "ema_exit_last_fast": "0.2272248470949554",
+      "ema_exit_last_slow": "0.22724196518960782",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
