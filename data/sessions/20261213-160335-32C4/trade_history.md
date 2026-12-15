@@ -3174,3 +3174,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T22:30:02.886563+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MINAUSDT SHORT — CANCELED
+- Trade ID: `MINAUSDT-20261216-053328-D34C51`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:45:03.378916+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## WALUSDT SHORT — CANCELED
+- Trade ID: `WALUSDT-20261216-051740-4CC99A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:45:06.193561+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## FLOWUSDT SHORT — CANCELED
+- Trade ID: `FLOWUSDT-20261216-053245-91CCEF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:45:08.608751+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ORDERUSDT SHORT — CANCELED
+- Trade ID: `ORDERUSDT-20261216-051729-9501BF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:45:09.664584+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
