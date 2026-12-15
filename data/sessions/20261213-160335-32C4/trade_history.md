@@ -2070,3 +2070,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T12:00:20.162695+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## WLDUSDT SHORT — EXPIRED
+- Trade ID: `WLDUSDT-20261215-183252-D7F307`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:00.016659+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BMTUSDT SHORT — EXPIRED
+- Trade ID: `BMTUSDT-20261215-183031-6EEF78`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:01.344952+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## YGGUSDT SHORT — EXPIRED
+- Trade ID: `YGGUSDT-20261215-183322-20BF87`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:01.748519+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## POLYXUSDT SHORT — EXPIRED
+- Trade ID: `POLYXUSDT-20261215-183056-AB2ACE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:02.116650+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RONINUSDT SHORT — EXPIRED
+- Trade ID: `RONINUSDT-20261215-183102-EDE19C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:02.465595+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SAFEUSDT SHORT — EXPIRED
+- Trade ID: `SAFEUSDT-20261215-183105-9E8E06`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:02.795075+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STBLUSDT SHORT — EXPIRED
+- Trade ID: `STBLUSDT-20261215-183149-334D19`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:03.121143+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TWTUSDT SHORT — EXPIRED
+- Trade ID: `TWTUSDT-20261215-183215-FFBA26`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T12:15:03.448957+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
