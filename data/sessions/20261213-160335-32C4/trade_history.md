@@ -2874,3 +2874,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T19:30:02.832069+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## OGNUSDT SHORT — CANCELED
+- Trade ID: `OGNUSDT-20261216-023126-232B60`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T19:31:27.841055+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
