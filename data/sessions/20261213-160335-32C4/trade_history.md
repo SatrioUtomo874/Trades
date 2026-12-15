@@ -3048,3 +3048,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:30:41.705770+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CHIPUSDT SHORT — EXPIRED
+- Trade ID: `CHIPUSDT-20261216-031236-CAD6A8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:45:00.229065+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
