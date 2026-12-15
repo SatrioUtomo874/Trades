@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-15T04:55:03.210825+00:00",
+  "updated_at": "2026-12-15T05:00:00.058016+00:00",
   "active_trades": [
     {
       "trade_id": "BANUSDT-20261214-191523-853AB4",
@@ -2485,9 +2485,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797303600000,
-      "ema_exit_last_fast": "112.64815069436753",
-      "ema_exit_last_slow": "113.88774948240948",
+      "ema_exit_last_open_ms": 1797307200000,
+      "ema_exit_last_fast": "113.10852055549402",
+      "ema_exit_last_slow": "113.98431771128134",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
