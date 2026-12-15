@@ -2490,3 +2490,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T16:15:42.454602+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## COLLECTUSDT SHORT — CANCELED
+- Trade ID: `COLLECTUSDT-20261215-231535-6F0873`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T16:20:00.437485+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
