@@ -1524,3 +1524,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T10:01:25.596350+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## BLURUSDT SHORT — CANCELED
+- Trade ID: `BLURUSDT-20261215-164700-3CA937`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:01:44.958319+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
