@@ -2544,3 +2544,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T16:50:12.452859+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
+## MASKUSDT SHORT — CANCELED
+- Trade ID: `MASKUSDT-20261215-233120-34F30C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T16:52:20.283166+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
