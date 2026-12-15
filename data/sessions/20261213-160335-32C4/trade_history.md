@@ -3120,3 +3120,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T21:45:01.287756+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FOGOUSDT SHORT — CANCELED
+- Trade ID: `FOGOUSDT-20261216-044553-F6AE56`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T21:45:54.594089+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
