@@ -2688,3 +2688,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T18:15:33.647667+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## SSVUSDT SHORT — CANCELED
+- Trade ID: `SSVUSDT-20261216-011609-7182BD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T18:17:10.764262+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
