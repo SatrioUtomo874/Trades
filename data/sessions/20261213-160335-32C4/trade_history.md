@@ -2472,3 +2472,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T15:45:00.154743+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRIAUSDT SHORT — EXPIRED
+- Trade ID: `TRIAUSDT-20261215-223222-7D5453`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T16:15:00.149834+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BCHUSDT SHORT — CANCELED
+- Trade ID: `BCHUSDT-20261215-230122-B6EA13`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T16:15:02.040335+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
