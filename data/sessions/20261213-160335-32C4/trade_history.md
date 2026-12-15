@@ -3132,3 +3132,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T21:47:34.338880+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## FLOWUSDT SHORT — EXPIRED
+- Trade ID: `FLOWUSDT-20261216-043117-6E1A81`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:15:00.481892+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DOODUSDT SHORT — EXPIRED
+- Trade ID: `DOODUSDT-20261216-044049-B02425`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:15:01.723404+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
