@@ -3054,3 +3054,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:45:00.229065+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LUNA2USDT SHORT — CANCELED
+- Trade ID: `LUNA2USDT-20261216-034538-3E5847`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:45:39.403664+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
