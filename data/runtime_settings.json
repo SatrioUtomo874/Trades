@@ -539,14 +539,14 @@
     "M15:ZKUSDT": 1797322500000,
     "M15:ZORAUSDT": 1797322500000,
     "M15:ZROUSDT": 1797322500000,
-    "M15:ZRXUSDT": 1797321600000,
-    "M15:\u725b\u6765USDT": 1797321600000,
-    "M15:\u9f99\u867eUSDT": 1797321600000
+    "M15:ZRXUSDT": 1797322500000,
+    "M15:\u725b\u6765USDT": 1797322500000,
+    "M15:\u9f99\u867eUSDT": 1797322500000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 512,
-  "scan_resume_boundary_ms": 1797322500000,
+  "scan_resume_cursor": 0,
+  "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-15T08:22:19.870995+00:00"
+  "updated_at": "2026-12-15T08:22:22.120330+00:00"
 }
