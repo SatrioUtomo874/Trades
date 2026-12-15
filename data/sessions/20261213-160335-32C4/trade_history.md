@@ -2538,3 +2538,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T16:45:01.948309+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARCUSDT SHORT — CANCELED
+- Trade ID: `ARCUSDT-20261215-234538-532ED0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T16:50:12.452859+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
