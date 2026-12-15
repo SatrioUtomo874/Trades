@@ -2298,3 +2298,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T13:15:08.425534+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## RUNEUSDT SHORT — EXPIRED
+- Trade ID: `RUNEUSDT-20261215-194605-BF98DD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T13:30:00.209533+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SFPUSDT SHORT — EXPIRED
+- Trade ID: `SFPUSDT-20261215-194705-E38415`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T13:30:00.532153+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SAGAUSDT SHORT — EXPIRED
+- Trade ID: `SAGAUSDT-20261215-194623-A234B1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T13:30:00.835216+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## INXUSDT SHORT — CANCELED
+- Trade ID: `INXUSDT-20261215-202923-4C850F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T13:30:03.792283+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
