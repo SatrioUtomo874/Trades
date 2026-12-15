@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-15T14:15:07.848100+00:00",
+  "updated_at": "2026-12-15T14:15:38.227284+00:00",
   "active_trades": [
     {
       "trade_id": "BANUSDT-20261214-191523-853AB4",
@@ -12904,8 +12904,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-15T14:15:01.391335+00:00",
-      "entry_trigger_price": "0.004624",
+      "entry_triggered_at": "2026-12-15T14:15:37.968316+00:00",
+      "entry_trigger_price": "0.004631",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
@@ -13032,8 +13032,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-15T14:15:01.634714+00:00",
-      "entry_trigger_price": "0.00336361",
+      "entry_triggered_at": "2026-12-15T14:15:38.214983+00:00",
+      "entry_trigger_price": "0.003375",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
