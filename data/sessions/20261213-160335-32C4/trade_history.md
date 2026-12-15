@@ -3060,3 +3060,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:45:39.403664+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## WALUSDT SHORT — CANCELED
+- Trade ID: `WALUSDT-20261216-034551-9B9C1B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T21:17:00.012525+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
