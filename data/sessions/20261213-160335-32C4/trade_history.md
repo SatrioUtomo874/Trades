@@ -3006,3 +3006,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:15:07.044719+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GTCUSDT SHORT — CANCELED
+- Trade ID: `GTCUSDT-20261216-024612-779195`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:17:21.443122+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
