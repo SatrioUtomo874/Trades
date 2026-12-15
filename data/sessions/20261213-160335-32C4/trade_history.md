@@ -1482,3 +1482,39 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T09:46:13.695280+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BUSDT SHORT — EXPIRED
+- Trade ID: `BUSDT-20261215-161531-33CAF9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:00:01.108973+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ETHFIUSDT SHORT — EXPIRED
+- Trade ID: `ETHFIUSDT-20261215-161534-26CCE4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:00:07.688087+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAOUSDT SHORT — EXPIRED
+- Trade ID: `TAOUSDT-20261215-161610-CF6714`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:00:09.029485+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FRAXUSDT SHORT — CANCELED
+- Trade ID: `FRAXUSDT-20261215-164946-F00041`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:00:09.305031+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
+## TIAUSDT SHORT — EXPIRED
+- Trade ID: `TIAUSDT-20261215-161613-528C9C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:00:10.203154+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## YGGUSDT SHORT — EXPIRED
+- Trade ID: `YGGUSDT-20261215-161627-624CFA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T10:00:10.970454+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
