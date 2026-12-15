@@ -1446,3 +1446,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T09:00:34.044879+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## APTUSDT SHORT — CANCELED
+- Trade ID: `APTUSDT-20261215-161522-CAB818`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T09:15:22.376774+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
