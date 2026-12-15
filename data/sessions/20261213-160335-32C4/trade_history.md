@@ -3144,3 +3144,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T22:15:01.723404+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000RATSUSDT SHORT — EXPIRED
+- Trade ID: `1000RATSUSDT-20261216-044508-63ED40`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:30:00.398981+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AVAAIUSDT SHORT — EXPIRED
+- Trade ID: `AVAAIUSDT-20261216-044535-2C4919`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:30:01.054704+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRASSUSDT SHORT — EXPIRED
+- Trade ID: `GRASSUSDT-20261216-044600-34CC96`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:30:01.393547+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SIGNUSDT SHORT — EXPIRED
+- Trade ID: `SIGNUSDT-20261216-044614-0540D7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:30:02.558180+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GTCUSDT SHORT — EXPIRED
+- Trade ID: `GTCUSDT-20261216-044602-BDCFA5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T22:30:02.886563+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
