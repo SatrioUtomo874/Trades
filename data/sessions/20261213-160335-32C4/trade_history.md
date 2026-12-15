@@ -2904,3 +2904,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T19:45:00.296164+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EDUUSDT SHORT — EXPIRED
+- Trade ID: `EDUUSDT-20261216-022552-9E1F57`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:00:05.094381+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 牛来USDT SHORT — EXPIRED
+- Trade ID: `牛来USDT-20261216-022307-28698B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:00:07.234005+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TIAUSDT SHORT — EXPIRED
+- Trade ID: `TIAUSDT-20261216-022059-E41D08`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:00:08.314336+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
