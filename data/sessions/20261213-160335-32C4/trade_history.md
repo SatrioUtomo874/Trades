@@ -3018,3 +3018,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:19:57.576290+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SKRUSDT SHORT — CANCELED
+- Trade ID: `SKRUSDT-20261216-032049-18CA49`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:30:00.117708+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SKYUSDT SHORT — EXPIRED
+- Trade ID: `SKYUSDT-20261216-024645-BBE527`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:30:01.172649+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ONUSDT SHORT — EXPIRED
+- Trade ID: `ONUSDT-20261216-024624-50CCAF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:30:01.535340+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XANUSDT SHORT — EXPIRED
+- Trade ID: `XANUSDT-20261216-024656-3180AF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:30:01.911007+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
