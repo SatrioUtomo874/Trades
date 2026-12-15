@@ -3042,3 +3042,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:30:01.911007+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PREDICTUSDT SHORT — CANCELED
+- Trade ID: `PREDICTUSDT-20261216-033041-92354B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:30:41.705770+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
