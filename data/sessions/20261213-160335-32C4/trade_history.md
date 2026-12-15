@@ -2880,3 +2880,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T19:31:27.841055+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SFPUSDT SHORT — CANCELED
+- Trade ID: `SFPUSDT-20261216-023314-899764`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T19:33:22.541782+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
