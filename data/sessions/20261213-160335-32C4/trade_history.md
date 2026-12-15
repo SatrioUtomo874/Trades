@@ -1476,3 +1476,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T09:45:00.795845+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## API3USDT SHORT — CANCELED
+- Trade ID: `API3USDT-20261215-164612-57D0A5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T09:46:13.695280+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
