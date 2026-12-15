@@ -3108,3 +3108,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T21:32:02.951245+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ELSAUSDT SHORT — EXPIRED
+- Trade ID: `ELSAUSDT-20261216-040223-A6DF29`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T21:45:00.176249+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARXUSDT SHORT — EXPIRED
+- Trade ID: `ARXUSDT-20261216-040115-C5C775`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T21:45:01.287756+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
