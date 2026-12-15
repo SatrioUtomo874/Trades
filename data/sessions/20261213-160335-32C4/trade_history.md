@@ -3012,3 +3012,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T20:17:21.443122+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## PHAUSDT SHORT — CANCELED
+- Trade ID: `PHAUSDT-20261216-024632-615185`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T20:19:57.576290+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
