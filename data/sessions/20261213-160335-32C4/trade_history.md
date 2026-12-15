@@ -2322,3 +2322,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T13:30:03.792283+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## KITEUSDT SHORT — CANCELED
+- Trade ID: `KITEUSDT-20261215-203020-B101AC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T13:30:28.871745+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
