@@ -3198,3 +3198,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T22:45:09.664584+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## JTOUSDT SHORT — EXPIRED
+- Trade ID: `JTOUSDT-20261216-051643-453D93`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T23:00:00.227475+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BOMEUSDT SHORT — EXPIRED
+- Trade ID: `BOMEUSDT-20261216-051547-AF3D2B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T23:00:00.563165+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MOVEUSDT SHORT — EXPIRED
+- Trade ID: `MOVEUSDT-20261216-051713-F6AABB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T23:00:00.878755+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LPTUSDT SHORT — EXPIRED
+- Trade ID: `LPTUSDT-20261216-051659-361EFF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T23:00:02.016281+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CELRUSDT SHORT — CANCELED
+- Trade ID: `CELRUSDT-20261216-053208-D6F96E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T23:00:10.060132+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
