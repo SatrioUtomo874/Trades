@@ -13,7 +13,7 @@
   "h1_exit_enabled": false,
   "mirror_enabled": true,
   "mtm_peak": "108.5340226344790151778052773",
-  "mtm_max_dd": "4.8581355849449427913735024",
+  "mtm_max_dd": "4.9037936592899952943615362",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
@@ -39,9 +39,9 @@
     "M15:1000XECUSDT": 1797336000000,
     "M15:1INCHUSDT": 1797336000000,
     "M15:1MBABYDOGEUSDT": 1797336000000,
-    "M15:2ZUSDT": 1797335100000,
-    "M15:4USDT": 1797335100000,
-    "M15:AAVEUSDT": 1797335100000,
+    "M15:2ZUSDT": 1797336000000,
+    "M15:4USDT": 1797336000000,
+    "M15:AAVEUSDT": 1797336000000,
     "M15:ACEUSDT": 1797335100000,
     "M15:ACHUSDT": 1797335100000,
     "M15:ACTUSDT": 1797335100000,
@@ -545,8 +545,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 14,
+  "scan_resume_cursor": 17,
   "scan_resume_boundary_ms": 1797336000000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-15T12:04:09.621033+00:00"
+  "updated_at": "2026-12-15T12:05:10.355816+00:00"
 }
