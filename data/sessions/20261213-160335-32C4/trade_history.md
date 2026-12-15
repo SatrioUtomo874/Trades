@@ -2010,3 +2010,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-15T11:45:01.030312+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IOUSDT SHORT — CANCELED
+- Trade ID: `IOUSDT-20261215-184721-C9407F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-15T11:47:24.805657+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
