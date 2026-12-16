@@ -4626,3 +4626,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:00:09.155603+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HANAUSDT SHORT — CANCELED
+- Trade ID: `HANAUSDT-20261217-040406-32E72B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:04:15.885424+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
