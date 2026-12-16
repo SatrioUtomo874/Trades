@@ -4698,3 +4698,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:40:33.875013+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## XTZUSDT SHORT — CANCELED
+- Trade ID: `XTZUSDT-20261217-040911-1CFC63`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:40:50.077856+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
