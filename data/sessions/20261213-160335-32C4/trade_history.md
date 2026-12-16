@@ -3558,3 +3558,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T03:00:08.775747+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CLOUSDT SHORT — CANCELED
+- Trade ID: `CLOUSDT-20261216-100326-F0CAD2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:05:03.979253+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
