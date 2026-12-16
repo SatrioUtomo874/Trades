@@ -3492,3 +3492,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T02:00:02.265754+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FILUSDT SHORT — EXPIRED
+- Trade ID: `FILUSDT-20261216-083200-7D801A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:15:02.120732+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
