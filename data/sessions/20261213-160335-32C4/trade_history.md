@@ -4782,3 +4782,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T22:15:39.657245+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## IOTAUSDT SHORT — EXPIRED
+- Trade ID: `IOTAUSDT-20261217-044957-A2BDEA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:30:00.396807+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRADOORUSDT SHORT — EXPIRED
+- Trade ID: `TRADOORUSDT-20261217-044848-007FCE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:30:01.375897+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EGLDUSDT SHORT — EXPIRED
+- Trade ID: `EGLDUSDT-20261217-044952-47F6C6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:30:01.920830+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HYPERUSDT SHORT — EXPIRED
+- Trade ID: `HYPERUSDT-20261217-044955-254046`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:30:02.555946+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
