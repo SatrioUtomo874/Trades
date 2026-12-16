@@ -3480,3 +3480,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T01:45:02.238209+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LUNA2USDT SHORT — EXPIRED
+- Trade ID: `LUNA2USDT-20261216-082447-7A124F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:00:00.796901+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SUPERUSDT SHORT — EXPIRED
+- Trade ID: `SUPERUSDT-20261216-081929-92FB9D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:00:02.265754+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
