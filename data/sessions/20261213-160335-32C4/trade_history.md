@@ -4770,3 +4770,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T22:00:56.771370+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DATAIPUSDT SHORT — EXPIRED
+- Trade ID: `DATAIPUSDT-20261217-043211-D94DB4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:15:00.132309+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
