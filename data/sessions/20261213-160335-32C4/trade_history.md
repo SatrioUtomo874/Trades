@@ -3582,3 +3582,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T03:26:24.701253+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PYTHUSDT SHORT — EXPIRED
+- Trade ID: `PYTHUSDT-20261216-094733-AE187C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:30:00.294314+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ORDIUSDT SHORT — EXPIRED
+- Trade ID: `ORDIUSDT-20261216-094537-31466F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:30:03.119889+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
