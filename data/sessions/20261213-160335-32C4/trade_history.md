@@ -4962,3 +4962,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T23:00:51.822776+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## KAVAUSDT SHORT — EXPIRED
+- Trade ID: `KAVAUSDT-20261217-053754-FC6317`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:00.173250+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WCTUSDT SHORT — EXPIRED
+- Trade ID: `WCTUSDT-20261217-053232-72CE08`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:00.706582+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ANKRUSDT SHORT — EXPIRED
+- Trade ID: `ANKRUSDT-20261217-053708-A96B15`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:01.183112+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ESPORTSUSDT SHORT — EXPIRED
+- Trade ID: `ESPORTSUSDT-20261217-053719-AF4F8B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:01.616302+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LUNA2USDT SHORT — EXPIRED
+- Trade ID: `LUNA2USDT-20261217-053914-9AEFEA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:02.188668+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRASSUSDT SHORT — EXPIRED
+- Trade ID: `GRASSUSDT-20261217-053722-874127`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:02.670646+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PLAYUSDT SHORT — EXPIRED
+- Trade ID: `PLAYUSDT-20261217-054033-154047`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:03.135985+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## INUSDT SHORT — EXPIRED
+- Trade ID: `INUSDT-20261217-053723-D7CF56`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:15:03.560912+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
