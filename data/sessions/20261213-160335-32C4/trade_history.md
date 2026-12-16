@@ -3372,3 +3372,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T01:03:46.119492+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## NEWTUSDT SHORT — EXPIRED
+- Trade ID: `NEWTUSDT-20261216-073021-409BA3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T01:15:09.181800+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
