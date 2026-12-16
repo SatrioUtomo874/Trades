@@ -4764,3 +4764,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T22:00:18.611984+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XTZUSDT SHORT — CANCELED
+- Trade ID: `XTZUSDT-20261217-050056-1B52F7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:00:56.771370+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
