@@ -4416,3 +4416,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T19:15:53.399784+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## SUIUSDT SHORT — EXPIRED
+- Trade ID: `SUIUSDT-20261217-020138-F7D8A2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T19:45:07.160153+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
