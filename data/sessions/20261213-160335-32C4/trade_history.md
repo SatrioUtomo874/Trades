@@ -4692,3 +4692,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:30:05.189726+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MTLUSDT SHORT — CANCELED
+- Trade ID: `MTLUSDT-20261217-040545-54E329`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:40:33.875013+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
