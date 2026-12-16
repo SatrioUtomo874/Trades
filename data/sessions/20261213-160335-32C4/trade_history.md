@@ -4806,3 +4806,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T22:30:02.555946+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WETUSDT SHORT — CANCELED
+- Trade ID: `WETUSDT-20261217-053339-50FD4B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:33:55.612619+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
