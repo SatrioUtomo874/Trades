@@ -3672,3 +3672,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T05:45:01.631546+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## INXUSDT SHORT — EXPIRED
+- Trade ID: `INXUSDT-20261216-121545-F666E2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T06:00:00.207233+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
