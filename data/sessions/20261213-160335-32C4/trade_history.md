@@ -4704,3 +4704,51 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:40:50.077856+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SPACEUSDT SHORT — EXPIRED
+- Trade ID: `SPACEUSDT-20261217-040812-625AB3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:00.115174+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CHEEMSUSDT SHORT — EXPIRED
+- Trade ID: `1000CHEEMSUSDT-20261217-040046-E0C147`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:00.966110+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CYBERUSDT SHORT — EXPIRED
+- Trade ID: `CYBERUSDT-20261217-040239-B7CDD4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:02.145911+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000LUNCUSDT SHORT — EXPIRED
+- Trade ID: `1000LUNCUSDT-20261217-040111-C5C0F7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:03.341350+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TLMUSDT SHORT — EXPIRED
+- Trade ID: `TLMUSDT-20261217-040900-77520A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:04.312959+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ESPORTSUSDT SHORT — EXPIRED
+- Trade ID: `ESPORTSUSDT-20261217-040321-4EB903`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:05.064412+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WCTUSDT SHORT — EXPIRED
+- Trade ID: `WCTUSDT-20261217-040910-E8D0B2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:05.488119+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ONUSDT SHORT — EXPIRED
+- Trade ID: `ONUSDT-20261217-040624-40478C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:45:05.900384+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
