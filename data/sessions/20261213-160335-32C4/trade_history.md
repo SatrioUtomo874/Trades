@@ -4632,3 +4632,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:04:15.885424+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XAIUSDT SHORT — EXPIRED
+- Trade ID: `XAIUSDT-20261217-033209-4F49A6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:15:00.067441+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIOUSDT SHORT — EXPIRED
+- Trade ID: `AIOUSDT-20261217-033020-B82135`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:15:02.417498+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EDUUSDT SHORT — EXPIRED
+- Trade ID: `EDUUSDT-20261217-033032-3BD690`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:15:02.822513+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XANUSDT SHORT — EXPIRED
+- Trade ID: `XANUSDT-20261217-033229-345F8B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:15:04.264087+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## QTUMUSDT SHORT — EXPIRED
+- Trade ID: `QTUMUSDT-20261217-033128-0EF566`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:15:05.776882+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
