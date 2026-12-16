@@ -4572,3 +4572,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T20:46:33.302607+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## JCTUSDT SHORT — CANCELED
+- Trade ID: `JCTUSDT-20261217-034928-14915A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T20:49:29.502221+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
