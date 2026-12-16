@@ -5016,3 +5016,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T23:27:30.703995+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## ATHUSDT SHORT — EXPIRED
+- Trade ID: `ATHUSDT-20261217-054906-DD3940`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:30:00.512758+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CVCUSDT SHORT — EXPIRED
+- Trade ID: `CVCUSDT-20261217-055114-70AA56`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:30:00.947504+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HEMIUSDT SHORT — EXPIRED
+- Trade ID: `HEMIUSDT-20261217-055127-8D4424`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:30:01.577267+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MIRAUSDT SHORT — EXPIRED
+- Trade ID: `MIRAUSDT-20261217-055138-DD849E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:30:02.478603+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
