@@ -4554,3 +4554,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T20:19:52.897798+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LQTYUSDT SHORT — CANCELED
+- Trade ID: `LQTYUSDT-20261217-032233-F2BB8E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T20:22:35.772892+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
