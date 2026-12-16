@@ -3984,3 +3984,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T11:45:00.240776+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## AINUSDT SHORT — EXPIRED
+- Trade ID: `AINUSDT-20261216-181512-EF3E53`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T12:00:00.581254+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
