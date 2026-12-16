@@ -3378,3 +3378,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T01:15:09.181800+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PHAROSUSDT SHORT — CANCELED
+- Trade ID: `PHAROSUSDT-20261216-074604-B19755`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T01:16:08.744995+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
