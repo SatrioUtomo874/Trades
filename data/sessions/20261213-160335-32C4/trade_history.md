@@ -4560,3 +4560,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T20:22:35.772892+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## GMXUSDT SHORT — CANCELED
+- Trade ID: `GMXUSDT-20261217-033041-8B6E1F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T20:30:43.084531+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
