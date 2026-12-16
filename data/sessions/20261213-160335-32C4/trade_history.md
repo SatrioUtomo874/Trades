@@ -3534,3 +3534,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T02:49:18.496057+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HOTUSDT SHORT — EXPIRED
+- Trade ID: `HOTUSDT-20261216-092206-0C4DCB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:00:00.878298+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## INUSDT SHORT — EXPIRED
+- Trade ID: `INUSDT-20261216-092406-CA4C06`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:00:02.274515+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JTOUSDT SHORT — EXPIRED
+- Trade ID: `JTOUSDT-20261216-092710-CEF4FD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:00:05.353076+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KATUSDT SHORT — EXPIRED
+- Trade ID: `KATUSDT-20261216-092912-46163E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T03:00:08.775747+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
