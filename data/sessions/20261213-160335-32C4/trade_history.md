@@ -3528,3 +3528,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T02:45:03.308596+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ROBOUSDT SHORT — CANCELED
+- Trade ID: `ROBOUSDT-20261216-094913-D3202F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:49:18.496057+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
