@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-16T09:55:05.388442+00:00",
+  "updated_at": "2026-12-16T10:00:00.178317+00:00",
   "active_trades": [
     {
       "trade_id": "LIGHTUSDT-20261214-234530-A24C5B",
@@ -4661,9 +4661,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797408000000,
-      "ema_exit_last_fast": "0.000019308280337425825",
-      "ema_exit_last_slow": "0.000019280373461291465",
+      "ema_exit_last_open_ms": 1797411600000,
+      "ema_exit_last_fast": "0.00001925462426994066",
+      "ema_exit_last_slow": "0.000019258521328446786",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
