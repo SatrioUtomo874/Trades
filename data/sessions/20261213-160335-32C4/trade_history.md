@@ -4668,3 +4668,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:18:17.726991+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## TAUSDT SHORT — EXPIRED
+- Trade ID: `TAUSDT-20261217-035338-ADD586`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:30:00.232934+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRASSUSDT SHORT — EXPIRED
+- Trade ID: `GRASSUSDT-20261217-034926-4C2264`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:30:03.022245+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MARSCOINUSDT SHORT — EXPIRED
+- Trade ID: `MARSCOINUSDT-20261217-035058-9B4E76`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:30:04.160490+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KSMUSDT SHORT — EXPIRED
+- Trade ID: `KSMUSDT-20261217-035017-BFB8BE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:30:05.189726+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
