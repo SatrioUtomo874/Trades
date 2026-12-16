@@ -3606,3 +3606,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T03:45:00.136845+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BROCCOLI714USDT SHORT — EXPIRED
+- Trade ID: `BROCCOLI714USDT-20261216-102006-162AB6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T04:00:00.391088+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRASSUSDT SHORT — EXPIRED
+- Trade ID: `GRASSUSDT-20261216-102357-8D77EC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T04:00:03.327786+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
