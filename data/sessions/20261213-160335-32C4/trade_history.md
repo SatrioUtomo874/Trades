@@ -3684,3 +3684,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T06:10:47.578536+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## BTWUSDT SHORT — EXPIRED
+- Trade ID: `BTWUSDT-20261216-123423-970851`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T06:15:00.094757+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SAGAUSDT SHORT — EXPIRED
+- Trade ID: `SAGAUSDT-20261216-124005-D4840B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T06:15:03.413929+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
