@@ -3510,3 +3510,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T02:35:33.190262+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
+## ACHUSDT SHORT — EXPIRED
+- Trade ID: `ACHUSDT-20261216-090105-F77995`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:45:00.171250+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DASHUSDT SHORT — EXPIRED
+- Trade ID: `DASHUSDT-20261216-091249-896C59`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:45:02.535221+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EDUUSDT SHORT — EXPIRED
+- Trade ID: `EDUUSDT-20261216-091305-C59DEA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:45:03.308596+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
