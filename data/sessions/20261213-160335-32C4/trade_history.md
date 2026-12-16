@@ -4050,3 +4050,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T13:15:01.272504+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MAVIAUSDT SHORT — EXPIRED
+- Trade ID: `MAVIAUSDT-20261216-200200-C4A7E9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T13:45:00.457568+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZETAUSDT SHORT — CANCELED
+- Trade ID: `ZETAUSDT-20261216-201719-6D9D9C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T13:45:05.391763+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
