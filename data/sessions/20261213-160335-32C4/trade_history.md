@@ -3678,3 +3678,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T06:00:00.207233+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MINAUSDT SHORT — CANCELED
+- Trade ID: `MINAUSDT-20261216-123832-32066B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T06:10:47.578536+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
