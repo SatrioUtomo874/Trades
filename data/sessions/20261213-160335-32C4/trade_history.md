@@ -4776,3 +4776,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T22:15:00.132309+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AGLDUSDT SHORT — CANCELED
+- Trade ID: `AGLDUSDT-20261217-051536-4BE904`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T22:15:39.657245+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
