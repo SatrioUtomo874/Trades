@@ -5040,3 +5040,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T23:30:02.478603+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRASSUSDT SHORT — CANCELED
+- Trade ID: `GRASSUSDT-20261217-064718-E0CD0E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:47:21.825009+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
