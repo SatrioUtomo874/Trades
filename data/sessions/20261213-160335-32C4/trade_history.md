@@ -3504,3 +3504,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T02:30:00.740349+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CUSDT SHORT — CANCELED
+- Trade ID: `CUSDT-20261216-091233-B8B063`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:35:33.190262+00:00 | Reason: MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED
