@@ -4662,3 +4662,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T21:15:05.776882+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1INCHUSDT SHORT — CANCELED
+- Trade ID: `1INCHUSDT-20261217-040137-0D09E3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T21:18:17.726991+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
