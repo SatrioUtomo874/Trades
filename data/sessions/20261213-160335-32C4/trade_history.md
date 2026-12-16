@@ -3726,3 +3726,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T06:30:04.602888+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## MUSDT SHORT — EXPIRED
+- Trade ID: `MUSDT-20261216-132100-92A809`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T07:00:00.492681+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PIEVERSEUSDT SHORT — EXPIRED
+- Trade ID: `PIEVERSEUSDT-20261216-132104-2AE40E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T07:00:02.569152+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WLFIUSDT SHORT — EXPIRED
+- Trade ID: `WLFIUSDT-20261216-132131-3C7AFC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T07:00:03.719005+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
