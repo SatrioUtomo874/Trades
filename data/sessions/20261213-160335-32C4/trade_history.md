@@ -4956,3 +4956,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T23:00:10.408467+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CHEEMSUSDT SHORT — CANCELED
+- Trade ID: `1000CHEEMSUSDT-20261217-053610-80239E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T23:00:51.822776+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
