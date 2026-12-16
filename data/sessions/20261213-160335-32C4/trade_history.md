@@ -3744,3 +3744,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T07:00:03.719005+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## VELVETUSDT SHORT — CANCELED
+- Trade ID: `VELVETUSDT-20261216-133214-1B24B8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T07:01:07.808764+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
