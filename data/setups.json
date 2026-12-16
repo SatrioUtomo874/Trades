@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-16T20:23:43.211059+00:00",
+  "updated_at": "2026-12-16T20:25:05.163370+00:00",
   "active_trades": [
     {
       "trade_id": "LIGHTUSDT-20261214-234530-A24C5B",
@@ -13032,7 +13032,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-16T20:23:26.088398+00:00",
+      "entry_triggered_at": "2026-12-16T20:24:46.123852+00:00",
       "entry_trigger_price": "13.66",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
@@ -13288,8 +13288,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-16T20:23:42.585061+00:00",
-      "entry_trigger_price": "0.02736",
+      "entry_triggered_at": "2026-12-16T20:25:03.088045+00:00",
+      "entry_trigger_price": "0.02736312",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
