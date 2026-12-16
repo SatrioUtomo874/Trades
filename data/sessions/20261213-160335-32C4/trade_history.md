@@ -3498,3 +3498,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-16T02:15:02.120732+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DEXEUSDT SHORT — EXPIRED
+- Trade ID: `DEXEUSDT-20261216-084626-113900`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-16T02:30:00.740349+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
