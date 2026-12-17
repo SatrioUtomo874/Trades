@@ -342,3 +342,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T13:00:02.289837+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FHEUSDT SHORT — EXPIRED
+- Trade ID: `FHEUSDT-20261217-193032-628CDC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:15:00.135338+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AINUSDT SHORT — EXPIRED
+- Trade ID: `AINUSDT-20261217-193013-BFBB2B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:15:00.727797+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
