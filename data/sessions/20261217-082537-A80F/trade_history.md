@@ -648,3 +648,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T21:45:03.082084+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## AIOTUSDT SHORT — EXPIRED
+- Trade ID: `AIOTUSDT-20261218-041518-312E5B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T22:00:00.129147+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
