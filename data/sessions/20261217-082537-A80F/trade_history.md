@@ -492,3 +492,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T16:00:00.945332+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SOONUSDT SHORT — CANCELED
+- Trade ID: `SOONUSDT-20261217-224607-4269EE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T16:15:00.632152+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## IDOLUSDT SHORT — EXPIRED
+- Trade ID: `IDOLUSDT-20261217-223708-1E335C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T16:15:01.077240+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
