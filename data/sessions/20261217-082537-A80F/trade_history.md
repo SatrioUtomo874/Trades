@@ -504,3 +504,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T16:15:01.077240+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SHELLUSDT SHORT — EXPIRED
+- Trade ID: `SHELLUSDT-20261217-224557-309944`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T16:30:00.186896+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
