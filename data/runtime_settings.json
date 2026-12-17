@@ -65,12 +65,21 @@
     "M15:ALLOUSDT": 1797470100000,
     "M15:ALLUSDT": 1797470100000,
     "M15:ALPINEUSDT": 1797470100000,
-    "M15:ALTUSDT": 1797470100000
+    "M15:ALTUSDT": 1797470100000,
+    "M15:ANIMEUSDT": 1797470100000,
+    "M15:ANKRUSDT": 1797470100000,
+    "M15:APEUSDT": 1797470100000,
+    "M15:API3USDT": 1797470100000,
+    "M15:APRUSDT": 1797470100000,
+    "M15:APTUSDT": 1797470100000,
+    "M15:ARBUSDT": 1797470100000,
+    "M15:ARCUSDT": 1797470100000,
+    "M15:ARIAUSDT": 1797470100000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 41,
+  "scan_resume_cursor": 50,
   "scan_resume_boundary_ms": 1797470100000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-17T01:26:46.994648+00:00"
+  "updated_at": "2026-12-17T01:26:56.203669+00:00"
 }
