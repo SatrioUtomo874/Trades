@@ -66,3 +66,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T03:30:01.085387+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PENDLEUSDT SHORT — EXPIRED
+- Trade ID: `PENDLEUSDT-20261217-101535-1D3654`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T04:00:00.143667+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
