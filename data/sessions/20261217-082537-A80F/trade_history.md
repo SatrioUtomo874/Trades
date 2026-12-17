@@ -354,3 +354,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T13:15:00.727797+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JCTUSDT SHORT — CANCELED
+- Trade ID: `JCTUSDT-20261217-203051-290CFC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:30:51.836097+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
