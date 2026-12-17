@@ -558,3 +558,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T18:00:00.733218+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TOWNSUSDT SHORT — EXPIRED
+- Trade ID: `TOWNSUSDT-20261218-004548-630107`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:30:00.373069+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIOTUSDT SHORT — EXPIRED
+- Trade ID: `AIOTUSDT-20261218-004514-F71D4E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:30:00.915071+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BSBUSDT SHORT — EXPIRED
+- Trade ID: `BSBUSDT-20261218-004529-823EA5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:30:01.210603+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRUSTUSDT SHORT — EXPIRED
+- Trade ID: `TRUSTUSDT-20261218-004550-698D32`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:30:01.889281+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
