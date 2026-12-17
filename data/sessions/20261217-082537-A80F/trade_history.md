@@ -600,3 +600,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T20:00:00.025581+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAUSDT SHORT — EXPIRED
+- Trade ID: `TAUSDT-20261218-023258-4E3435`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T20:15:00.151234+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
