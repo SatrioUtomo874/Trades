@@ -48,3 +48,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T03:15:00.215631+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EVAAUSDT SHORT — CANCELED
+- Trade ID: `EVAAUSDT-20261217-101524-CA1E7A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T03:30:00.122050+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SUPERUSDT SHORT — EXPIRED
+- Trade ID: `SUPERUSDT-20261217-094544-A48B07`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T03:30:00.685359+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KITEUSDT SHORT — EXPIRED
+- Trade ID: `KITEUSDT-20261217-094534-41A53D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T03:30:01.085387+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
