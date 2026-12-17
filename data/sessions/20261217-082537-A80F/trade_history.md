@@ -630,3 +630,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T21:00:00.169919+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BLESSUSDT SHORT — EXPIRED
+- Trade ID: `BLESSUSDT-20261218-033025-20ADC2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T21:15:00.122893+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ACUUSDT SHORT — CANCELED
+- Trade ID: `ACUUSDT-20261218-040009-09D6E9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T21:15:03.120021+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
