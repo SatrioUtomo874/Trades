@@ -192,3 +192,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T08:30:12.642474+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ESPORTSUSDT SHORT — CANCELED
+- Trade ID: `ESPORTSUSDT-20261217-153108-D5100B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T08:35:03.014928+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
