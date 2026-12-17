@@ -32,12 +32,17 @@
     "M15:1000CHEEMSUSDT": 1797470100000,
     "M15:1000FLOKIUSDT": 1797470100000,
     "M15:1000LUNCUSDT": 1797470100000,
-    "M15:1000PEPEUSDT": 1797470100000
+    "M15:1000PEPEUSDT": 1797470100000,
+    "M15:1000RATSUSDT": 1797470100000,
+    "M15:1000SATSUSDT": 1797470100000,
+    "M15:1000SHIBUSDT": 1797470100000,
+    "M15:1000XECUSDT": 1797470100000,
+    "M15:1INCHUSDT": 1797470100000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 8,
+  "scan_resume_cursor": 13,
   "scan_resume_boundary_ms": 1797470100000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-17T01:26:14.128067+00:00"
+  "updated_at": "2026-12-17T01:26:17.967562+00:00"
 }
