@@ -204,3 +204,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T08:45:00.591582+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MAGMAUSDT SHORT — EXPIRED
+- Trade ID: `MAGMAUSDT-20261217-152717-C03109`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:00:00.094807+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
