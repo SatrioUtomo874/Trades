@@ -246,3 +246,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T09:45:00.694702+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LABUSDT SHORT — CANCELED
+- Trade ID: `LABUSDT-20261217-164550-7648DA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:45:51.642970+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
