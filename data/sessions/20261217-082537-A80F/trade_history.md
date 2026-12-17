@@ -366,3 +366,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T13:45:01.132284+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## ZESTUSDT SHORT — EXPIRED
+- Trade ID: `ZESTUSDT-20261217-201542-074ED2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:00:00.216331+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SOONUSDT SHORT — EXPIRED
+- Trade ID: `SOONUSDT-20261217-201538-7762BA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:00:00.618696+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
