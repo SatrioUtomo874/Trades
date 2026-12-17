@@ -402,3 +402,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T14:15:01.635041+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GPSUSDT SHORT — EXPIRED
+- Trade ID: `GPSUSDT-20261217-204610-8C25EE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:30:00.153018+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
