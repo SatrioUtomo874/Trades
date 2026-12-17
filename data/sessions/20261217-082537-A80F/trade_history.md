@@ -360,3 +360,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T13:30:51.836097+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ORDERUSDT SHORT — CANCELED
+- Trade ID: `ORDERUSDT-20261217-201534-24FE6B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:45:01.132284+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
