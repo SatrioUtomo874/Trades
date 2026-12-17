@@ -210,3 +210,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T09:00:00.094807+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EVAAUSDT SHORT — EXPIRED
+- Trade ID: `EVAAUSDT-20261217-153109-1D09A7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:15:00.038648+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — EXPIRED
+- Trade ID: `USUSDT-20261217-153046-20E474`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:15:00.392186+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CROSSUSDT SHORT — EXPIRED
+- Trade ID: `CROSSUSDT-20261217-153102-49A602`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:15:00.711882+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SOONUSDT SHORT — EXPIRED
+- Trade ID: `SOONUSDT-20261217-153140-70539B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:15:01.134444+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
