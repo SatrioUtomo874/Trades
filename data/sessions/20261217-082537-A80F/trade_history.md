@@ -168,3 +168,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T08:15:00.165382+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SWARMSUSDT SHORT — CANCELED
+- Trade ID: `SWARMSUSDT-20261217-152959-F28BA6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T08:30:00.164806+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## ESPUSDT SHORT — EXPIRED
+- Trade ID: `ESPUSDT-20261217-144544-06B869`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T08:30:00.486658+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARXUSDT SHORT — CANCELED
+- Trade ID: `ARXUSDT-20261217-152121-2B1503`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T08:30:03.127312+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
