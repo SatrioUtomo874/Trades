@@ -540,3 +540,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T17:45:00.150083+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DRIFTUSDT SHORT — EXPIRED
+- Trade ID: `DRIFTUSDT-20261218-002422-A90A35`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:00:00.135091+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MEGAUSDT SHORT — EXPIRED
+- Trade ID: `MEGAUSDT-20261218-002607-38A915`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:00:00.423169+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SPORTFUNUSDT SHORT — EXPIRED
+- Trade ID: `SPORTFUNUSDT-20261218-002619-12B57F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T18:00:00.733218+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
