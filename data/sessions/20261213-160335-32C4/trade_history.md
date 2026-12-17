@@ -5112,3 +5112,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T00:45:00.930972+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ICPUSDT SHORT — CANCELED
+- Trade ID: `ICPUSDT-20261217-072116-14B538`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T00:46:56.242630+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
