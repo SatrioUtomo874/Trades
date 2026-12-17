@@ -150,3 +150,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T06:45:00.851474+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## OPGUSDT SHORT — EXPIRED
+- Trade ID: `OPGUSDT-20261217-140031-0889EF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T07:45:00.154863+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## USUSDT SHORT — CANCELED
+- Trade ID: `USUSDT-20261217-141604-131919`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T07:45:00.703752+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
