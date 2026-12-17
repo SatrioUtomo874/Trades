@@ -5106,3 +5106,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T00:30:03.338090+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 4USDT SHORT — EXPIRED
+- Trade ID: `4USDT-20261217-070355-651ECF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T00:45:00.930972+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
