@@ -72,3 +72,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T04:00:00.143667+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## METUSDT SHORT — EXPIRED
+- Trade ID: `METUSDT-20261217-104919-5BA453`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T04:30:00.340109+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
