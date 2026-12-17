@@ -654,3 +654,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T22:00:00.129147+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MEGAUSDT SHORT — EXPIRED
+- Trade ID: `MEGAUSDT-20261218-050149-ABDC83`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T22:45:00.138997+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
