@@ -102,3 +102,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T05:15:00.971984+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZETAUSDT SHORT — EXPIRED
+- Trade ID: `ZETAUSDT-20261217-114647-55F303`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T05:30:00.519274+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AIOTUSDT SHORT — EXPIRED
+- Trade ID: `AIOTUSDT-20261217-114550-23A70A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T05:30:01.168114+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
