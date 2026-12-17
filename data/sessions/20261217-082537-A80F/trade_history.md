@@ -588,3 +588,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T18:45:00.386603+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IDOLUSDT SHORT — EXPIRED
+- Trade ID: `IDOLUSDT-20261218-011600-8039CF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T19:00:00.053183+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
