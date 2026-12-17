@@ -456,3 +456,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T15:30:07.504550+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## FHEUSDT SHORT — EXPIRED
+- Trade ID: `FHEUSDT-20261217-220248-A03E93`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T15:45:00.289140+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DATAIPUSDT SHORT — EXPIRED
+- Trade ID: `DATAIPUSDT-20261217-220214-CA7511`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T15:45:00.629817+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ONUSDT SHORT — EXPIRED
+- Trade ID: `ONUSDT-20261217-220329-E6620C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T15:45:00.955143+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAIKOUSDT SHORT — EXPIRED
+- Trade ID: `TAIKOUSDT-20261217-220359-A952B0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T15:45:01.783136+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
