@@ -84,3 +84,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T05:00:00.114654+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RECALLUSDT SHORT — EXPIRED
+- Trade ID: `RECALLUSDT-20261217-113102-EE97E1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T05:15:00.142283+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JCTUSDT SHORT — EXPIRED
+- Trade ID: `JCTUSDT-20261217-113052-A523C0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T05:15:00.665569+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OPGUSDT SHORT — EXPIRED
+- Trade ID: `OPGUSDT-20261217-113100-89EAA3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T05:15:00.971984+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
