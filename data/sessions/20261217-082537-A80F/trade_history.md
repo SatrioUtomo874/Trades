@@ -444,3 +444,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T15:26:34.263732+00:00 | Reason: MIRROR_LEVEL_CROSSED_BEFORE_ENTRY
+## SKYAIUSDT SHORT — CANCELED
+- Trade ID: `SKYAIUSDT-20261217-220348-8ECDB1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T15:30:05.125554+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## MEGAUSDT SHORT — CANCELED
+- Trade ID: `MEGAUSDT-20261217-221936-6A4A26`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T15:30:07.504550+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
