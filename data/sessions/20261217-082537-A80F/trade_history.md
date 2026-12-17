@@ -138,3 +138,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T06:00:01.873184+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SPXUSDT SHORT — EXPIRED
+- Trade ID: `SPXUSDT-20261217-130554-71142B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T06:45:00.138639+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SAGAUSDT SHORT — CANCELED
+- Trade ID: `SAGAUSDT-20261217-131549-4762D1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T06:45:00.851474+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
