@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-17T11:55:03.090277+00:00",
+  "updated_at": "2026-12-17T12:00:00.081558+00:00",
   "active_trades": [
     {
       "trade_id": "HUSDT-20261217-084119-B1DF21",
@@ -1077,9 +1077,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797501600000,
-      "ema_exit_last_fast": "0.03344458736660645",
-      "ema_exit_last_slow": "0.03467361405715969",
+      "ema_exit_last_open_ms": 1797505200000,
+      "ema_exit_last_fast": "0.03344366989328516",
+      "ema_exit_last_slow": "0.03456146732469063",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
