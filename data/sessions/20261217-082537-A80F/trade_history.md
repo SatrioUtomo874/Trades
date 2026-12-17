@@ -234,3 +234,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T09:15:01.134444+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZKCUSDT SHORT — EXPIRED
+- Trade ID: `ZKCUSDT-20261217-160129-48FDB1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:45:00.426662+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRUSTUSDT SHORT — EXPIRED
+- Trade ID: `TRUSTUSDT-20261217-160116-7E5575`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T09:45:00.694702+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
