@@ -480,3 +480,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T15:45:01.783136+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BANANAS31USDT SHORT — EXPIRED
+- Trade ID: `BANANAS31USDT-20261217-221545-638014`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T16:00:00.597915+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SPORTFUNUSDT SHORT — EXPIRED
+- Trade ID: `SPORTFUNUSDT-20261217-222536-828D63`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T16:00:00.945332+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
