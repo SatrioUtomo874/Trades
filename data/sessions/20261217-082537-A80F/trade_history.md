@@ -642,3 +642,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T21:15:03.120021+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## SPORTFUNUSDT SHORT — CANCELED
+- Trade ID: `SPORTFUNUSDT-20261218-043045-4C9E38`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T21:45:03.082084+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
