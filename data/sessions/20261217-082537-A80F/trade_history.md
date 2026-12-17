@@ -114,3 +114,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T05:30:01.168114+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WCTUSDT SHORT — EXPIRED
+- Trade ID: `WCTUSDT-20261217-121551-140F54`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T06:00:00.145939+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SYRUPUSDT SHORT — EXPIRED
+- Trade ID: `SYRUPUSDT-20261217-121548-A174AA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T06:00:00.702808+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ZAMAUSDT SHORT — EXPIRED
+- Trade ID: `ZAMAUSDT-20261217-121553-74D9E7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T06:00:01.288749+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARXUSDT SHORT — EXPIRED
+- Trade ID: `ARXUSDT-20261217-121524-54C6C8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T06:00:01.873184+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
