@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-17T18:05:01.310666+00:00",
+  "updated_at": "2026-12-17T18:10:03.078761+00:00",
   "active_trades": [
     {
       "trade_id": "HUSDT-20261217-084119-B1DF21",
@@ -1512,8 +1512,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-17T17:50:25.404532+00:00",
-      "entry_trigger_price": "0.05989",
+      "entry_triggered_at": "2026-12-17T18:09:27.807249+00:00",
+      "entry_trigger_price": "0.0598988",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
@@ -1640,8 +1640,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-17T17:49:38.912952+00:00",
-      "entry_trigger_price": "0.0006218",
+      "entry_triggered_at": "2026-12-17T18:10:02.644660+00:00",
+      "entry_trigger_price": "0.0006247",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
