@@ -270,3 +270,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T10:00:01.243473+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## NIGHTUSDT SHORT — EXPIRED
+- Trade ID: `NIGHTUSDT-20261217-163029-422EC1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T10:15:00.213169+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BSBUSDT SHORT — EXPIRED
+- Trade ID: `BSBUSDT-20261217-163019-4DFDFF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T10:15:00.867993+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DRIFTUSDT SHORT — EXPIRED
+- Trade ID: `DRIFTUSDT-20261217-163023-BB4E00`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T10:15:01.430034+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
