@@ -252,3 +252,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T09:45:51.642970+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CAPUSDT SHORT — EXPIRED
+- Trade ID: `CAPUSDT-20261217-161534-31219A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T10:00:00.354146+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AVAAIUSDT SHORT — EXPIRED
+- Trade ID: `AVAAIUSDT-20261217-161522-07BF0C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T10:00:00.621210+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FHEUSDT SHORT — EXPIRED
+- Trade ID: `FHEUSDT-20261217-161539-A91720`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T10:00:01.243473+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
