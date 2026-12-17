@@ -56,12 +56,15 @@
     "M15:AINUSDT": 1797470100000,
     "M15:AIOTUSDT": 1797470100000,
     "M15:AIOUSDT": 1797470100000,
-    "M15:AIXBTUSDT": 1797470100000
+    "M15:AIXBTUSDT": 1797470100000,
+    "M15:AKEUSDT": 1797470100000,
+    "M15:AKTUSDT": 1797470100000,
+    "M15:ALCHUSDT": 1797470100000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 32,
+  "scan_resume_cursor": 35,
   "scan_resume_boundary_ms": 1797470100000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-17T01:26:37.466595+00:00"
+  "updated_at": "2026-12-17T01:26:40.765905+00:00"
 }
