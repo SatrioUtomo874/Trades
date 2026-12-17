@@ -42,3 +42,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T03:00:00.057332+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RAREUSDT SHORT — EXPIRED
+- Trade ID: `RAREUSDT-20261217-093013-A9D378`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T03:15:00.215631+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
