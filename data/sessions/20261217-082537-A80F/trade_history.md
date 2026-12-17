@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T02:30:00.917660+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## EDENUSDT SHORT — EXPIRED
+- Trade ID: `EDENUSDT-20261217-091531-7B97DE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T03:00:00.057332+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
