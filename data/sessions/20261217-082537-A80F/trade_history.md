@@ -606,3 +606,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T20:15:00.151234+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## YBUSDT SHORT — CANCELED
+- Trade ID: `YBUSDT-20261218-031605-050030`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T20:16:05.954879+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
