@@ -324,3 +324,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T11:30:00.148663+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BANANAS31USDT SHORT — EXPIRED
+- Trade ID: `BANANAS31USDT-20261217-191519-6FC26B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:00:00.492846+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAUSDT SHORT — EXPIRED
+- Trade ID: `TAUSDT-20261217-191539-14F3F5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:00:00.912263+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRUSTUSDT SHORT — EXPIRED
+- Trade ID: `TRUSTUSDT-20261217-191541-A48190`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T13:00:02.289837+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
