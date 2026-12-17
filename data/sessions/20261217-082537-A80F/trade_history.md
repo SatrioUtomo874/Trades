@@ -186,3 +186,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T08:30:03.127312+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## TAGUSDT SHORT — CANCELED
+- Trade ID: `TAGUSDT-20261217-153012-8583D2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T08:30:12.642474+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
