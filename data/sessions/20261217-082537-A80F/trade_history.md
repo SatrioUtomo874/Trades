@@ -378,3 +378,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-17T14:00:00.618696+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IDOLUSDT SHORT — EXPIRED
+- Trade ID: `IDOLUSDT-20261217-203046-8E1F26`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:15:00.140634+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TRADOORUSDT SHORT — EXPIRED
+- Trade ID: `TRADOORUSDT-20261217-203129-F2C22B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:15:00.662127+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MAGMAUSDT SHORT — EXPIRED
+- Trade ID: `MAGMAUSDT-20261217-203055-A83C6C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:15:01.040108+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RECALLUSDT SHORT — EXPIRED
+- Trade ID: `RECALLUSDT-20261217-203101-2AD204`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-17T14:15:01.635041+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
