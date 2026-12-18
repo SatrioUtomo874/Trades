@@ -12,7 +12,7 @@
   "h1_enabled": true,
   "h1_exit_enabled": false,
   "mirror_enabled": false,
-  "mtm_peak": "103.5909272148535060049942542",
+  "mtm_peak": "103.6696878297153372097000485",
   "mtm_max_dd": "3.35655001104245821763844773",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
@@ -425,7 +425,7 @@
     "M15:SKYUSDT": 1797585300000,
     "M15:SLPUSDT": 1797585300000,
     "M15:SLXUSDT": 1797585300000,
-    "M15:SNXUSDT": 1797584400000,
+    "M15:SNXUSDT": 1797585300000,
     "M15:SOLUSDT": 1797584400000,
     "M15:SOLVUSDT": 1797584400000,
     "M15:SOMIUSDT": 1797584400000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 400,
+  "scan_resume_cursor": 401,
   "scan_resume_boundary_ms": 1797585300000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-18T09:19:48.359435+00:00"
+  "updated_at": "2026-12-18T09:19:49.364224+00:00"
 }
