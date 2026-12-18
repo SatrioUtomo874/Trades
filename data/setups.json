@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-18T13:55:03.974788+00:00",
+  "updated_at": "2026-12-18T14:00:00.155464+00:00",
   "active_trades": [
     {
       "trade_id": "FOLKSUSDT-20261218-120105-29BB4A",
@@ -437,9 +437,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797595200000,
-      "ema_exit_last_fast": "0.04962585597274216",
-      "ema_exit_last_slow": "0.04967840278243992",
+      "ema_exit_last_open_ms": 1797598800000,
+      "ema_exit_last_fast": "0.04961068477819373",
+      "ema_exit_last_slow": "0.04966672980221811",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
