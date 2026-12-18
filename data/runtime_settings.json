@@ -121,10 +121,10 @@
     "M15:BLESSUSDT": 1797609600000,
     "M15:BLUAIUSDT": 1797609600000,
     "M15:BLURUSDT": 1797609600000,
-    "M15:BMTUSDT": 1797608700000,
-    "M15:BNBUSDT": 1797608700000,
-    "M15:BNTUSDT": 1797608700000,
-    "M15:BOMEUSDT": 1797608700000,
+    "M15:BMTUSDT": 1797609600000,
+    "M15:BNBUSDT": 1797609600000,
+    "M15:BNTUSDT": 1797609600000,
+    "M15:BOMEUSDT": 1797609600000,
     "M15:BRETTUSDT": 1797608700000,
     "M15:BREVUSDT": 1797608700000,
     "M15:BROCCOLI714USDT": 1797608700000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 96,
+  "scan_resume_cursor": 100,
   "scan_resume_boundary_ms": 1797609600000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-18T16:02:49.092970+00:00"
+  "updated_at": "2026-12-18T16:02:55.367597+00:00"
 }
