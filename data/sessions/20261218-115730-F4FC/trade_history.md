@@ -102,3 +102,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-18T14:01:24.223864+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BANANAS31USDT SHORT — EXPIRED
+- Trade ID: `BANANAS31USDT-20261218-204612-1423F2`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T14:30:00.155612+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LIGHTUSDT SHORT — EXPIRED
+- Trade ID: `LIGHTUSDT-20261218-204801-3BA0CA`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T14:30:00.549972+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
