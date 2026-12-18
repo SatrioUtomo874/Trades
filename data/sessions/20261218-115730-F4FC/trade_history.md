@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-18T08:30:55.027495+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CROSSUSDT SHORT — CANCELED
+- Trade ID: `CROSSUSDT-20261218-154523-4993CC`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T08:45:23.666297+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
