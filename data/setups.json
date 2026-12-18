@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-18T08:45:37.266971+00:00",
+  "updated_at": "2026-12-18T08:50:03.081815+00:00",
   "active_trades": [
     {
       "trade_id": "FOLKSUSDT-20261218-120105-29BB4A",
@@ -1512,8 +1512,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-18T08:43:22.215615+00:00",
-      "entry_trigger_price": "0.005187",
+      "entry_triggered_at": "2026-12-18T08:49:53.191118+00:00",
+      "entry_trigger_price": "0.00518705",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
