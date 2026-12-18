@@ -12,7 +12,7 @@
   "h1_enabled": true,
   "h1_exit_enabled": false,
   "mirror_enabled": false,
-  "mtm_peak": "100.0477782571182053494391717",
+  "mtm_peak": "100.0693485763589301121656601",
   "mtm_max_dd": "0.0207269197584124245038827",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
@@ -524,12 +524,24 @@
     "M15:ZAMAUSDT": 1797570000000,
     "M15:ZBTUSDT": 1797570000000,
     "M15:ZECUSDT": 1797570000000,
-    "M15:ZENUSDT": 1797570000000
+    "M15:ZENUSDT": 1797570000000,
+    "M15:ZEREBROUSDT": 1797570000000,
+    "M15:ZESTUSDT": 1797570000000,
+    "M15:ZETAUSDT": 1797570000000,
+    "M15:ZILUSDT": 1797570000000,
+    "M15:ZKCUSDT": 1797570000000,
+    "M15:ZKPUSDT": 1797570000000,
+    "M15:ZKUSDT": 1797570000000,
+    "M15:ZORAUSDT": 1797570000000,
+    "M15:ZROUSDT": 1797570000000,
+    "M15:ZRXUSDT": 1797570000000,
+    "M15:\u725b\u6765USDT": 1797570000000,
+    "M15:\u9f99\u867eUSDT": 1797570000000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 500,
-  "scan_resume_boundary_ms": 1797569100000,
+  "scan_resume_cursor": 0,
+  "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-18T05:01:47.560355+00:00"
+  "updated_at": "2026-12-18T05:01:57.556327+00:00"
 }
