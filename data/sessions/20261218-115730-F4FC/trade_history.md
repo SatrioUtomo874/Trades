@@ -42,3 +42,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-18T08:45:23.666297+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## NEARUSDT SHORT — EXPIRED
+- Trade ID: `NEARUSDT-20261218-151541-9C96C3`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T09:00:00.141128+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
