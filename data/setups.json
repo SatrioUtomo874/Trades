@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-18T22:00:02.627317+00:00",
+  "updated_at": "2026-12-18T22:00:02.931430+00:00",
   "active_trades": [
     {
       "trade_id": "CAPUSDT-20261218-210016-0DC9B2",
@@ -437,9 +437,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1797624000000,
-      "ema_exit_last_fast": "0.1748635846056697",
-      "ema_exit_last_slow": "0.17552785761985515",
+      "ema_exit_last_open_ms": 1797627600000,
+      "ema_exit_last_fast": "0.17486686768453577",
+      "ema_exit_last_slow": "0.17546896147259558",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
