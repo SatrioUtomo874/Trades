@@ -48,3 +48,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-18T09:00:00.141128+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BANANAS31USDT SHORT — EXPIRED
+- Trade ID: `BANANAS31USDT-20261218-153024-A5A888`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T09:15:00.129998+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
