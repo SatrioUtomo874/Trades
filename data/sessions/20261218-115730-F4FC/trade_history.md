@@ -18,3 +18,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-18T07:16:32.102889+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SPORTFUNUSDT SHORT — EXPIRED
+- Trade ID: `SPORTFUNUSDT-20261218-141635-479B41`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T08:00:00.193785+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
