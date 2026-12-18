@@ -684,3 +684,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-18T00:30:00.072211+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IDOLUSDT SHORT — EXPIRED
+- Trade ID: `IDOLUSDT-20261218-074523-8C42B9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T01:30:00.347016+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MAVIAUSDT SHORT — EXPIRED
+- Trade ID: `MAVIAUSDT-20261218-074530-CE0BE6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-18T01:30:01.991152+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
