@@ -11,7 +11,7 @@
   "forced_close_enabled": true,
   "h1_enabled": true,
   "h1_exit_enabled": false,
-  "mirror_enabled": false,
+  "mirror_enabled": true,
   "mtm_peak": "100",
   "mtm_max_dd": "0",
   "mtm_source": "PAPER",
@@ -30,5 +30,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-23T03:56:19.412431+00:00"
+  "updated_at": "2026-12-23T03:56:31.267523+00:00"
 }
