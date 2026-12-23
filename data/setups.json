@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-23T03:58:49.709154+00:00",
+  "updated_at": "2026-12-23T04:00:00.989949+00:00",
   "active_trades": [
     {
       "trade_id": "AUCTIONUSDT-20261223-105848-AAA747",
@@ -109,7 +109,7 @@
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
-      "entry_cross_from": "",
+      "entry_cross_from": "BELOW",
       "entry_touch_missed": false,
       "trailing_last_close_ms": 0,
       "trailing_last_st": null,
