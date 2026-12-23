@@ -174,3 +174,39 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T15:46:38.689668+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## APEUSDT LONG — EXPIRED
+- Trade ID: `APEUSDT-20261223-230046-4BA3E5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T16:45:00.521396+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BLUAIUSDT LONG — EXPIRED
+- Trade ID: `BLUAIUSDT-20261223-230137-399382`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T16:45:01.521361+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GOATUSDT LONG — EXPIRED
+- Trade ID: `GOATUSDT-20261223-230813-BAB80A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T16:45:02.377396+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CFGUSDT LONG — EXPIRED
+- Trade ID: `CFGUSDT-20261223-230203-DD1593`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T16:45:03.530599+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HUMAUSDT LONG — EXPIRED
+- Trade ID: `HUMAUSDT-20261223-230853-47113A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T16:45:04.721137+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HUSDT LONG — EXPIRED
+- Trade ID: `HUSDT-20261223-230934-4DBAFC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T16:45:05.425072+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
