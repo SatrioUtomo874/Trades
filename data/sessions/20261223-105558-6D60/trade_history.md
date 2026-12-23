@@ -246,3 +246,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T17:47:03.755218+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## POLYXUSDT LONG — CANCELED
+- Trade ID: `POLYXUSDT-20261224-004723-E90D19`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T17:47:27.456473+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
