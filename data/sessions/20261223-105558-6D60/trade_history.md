@@ -78,3 +78,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:45:44.885319+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KAITOUSDT LONG — CANCELED
+- Trade ID: `KAITOUSDT-20261223-194613-FC51C9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:46:17.087974+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
