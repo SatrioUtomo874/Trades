@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-23T17:12:54.268508+00:00",
+  "updated_at": "2026-12-23T17:13:06.278017+00:00",
   "active_trades": [
     {
       "trade_id": "DRIFTUSDT-20261223-144541-7412D0",
@@ -1204,10 +1204,10 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "INITIALIZING",
-      "ema_exit_last_open_ms": 0,
-      "ema_exit_last_fast": null,
-      "ema_exit_last_slow": null,
+      "ema_exit_state": "ACTIVE",
+      "ema_exit_last_open_ms": 1798041600000,
+      "ema_exit_last_fast": "0.05069994706388775",
+      "ema_exit_last_slow": "0.050474917627532694",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
@@ -1217,7 +1217,7 @@
       "ema_exit_order_id": null,
       "ema_exit_order_status": "NOT_SUBMITTED",
       "ema_exit_attempts": 0,
-      "ema_exit_last_error": "/fapi/v1/klines: Transport error Binance REST /fapi/v1/klines: HTTPSConnectionPool(host='fapi.binance.com', port=443): Max retries exceeded with url: /fapi/v1/klines?symbol=APEUSDT&interval=1h&endTime=1798045899580&limit=100 (Caused by ProxyError('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='180.180.217.52', port=8080) at 0x77c32b274910>, 'Connection to 180.180.217.52 timed out. (connect timeout=20)')))",
+      "ema_exit_last_error": null,
       "expires_at": "2026-12-23T17:45:00+00:00",
       "status": "FILLED",
       "created_at": "2026-12-23T17:00:21.774700+00:00",
