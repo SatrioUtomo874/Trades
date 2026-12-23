@@ -258,3 +258,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T18:30:00.334179+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## HMSTRUSDT LONG — CANCELED
+- Trade ID: `HMSTRUSDT-20261224-013109-A104F3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T18:31:13.091684+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
