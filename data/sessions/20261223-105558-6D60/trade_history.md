@@ -90,3 +90,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:46:37.484042+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## YGGUSDT LONG — CANCELED
+- Trade ID: `YGGUSDT-20261223-194658-5DB8DE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:47:00.186093+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
