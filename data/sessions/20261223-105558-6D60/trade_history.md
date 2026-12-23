@@ -240,3 +240,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T17:46:43.947909+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MEMEUSDT LONG — CANCELED
+- Trade ID: `MEMEUSDT-20261224-004700-080006`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T17:47:03.755218+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
