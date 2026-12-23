@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T11:15:00.269387+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CATUSDT LONG — CANCELED
+- Trade ID: `1000CATUSDT-20261223-190014-2ED766`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:00:15.278394+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
