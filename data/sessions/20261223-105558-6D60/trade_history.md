@@ -102,3 +102,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T13:00:00.886811+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MAVUSDT LONG — EXPIRED
+- Trade ID: `MAVUSDT-20261223-193120-E473F4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T13:15:00.277208+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SEIUSDT LONG — EXPIRED
+- Trade ID: `SEIUSDT-20261223-193137-CFFE21`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T13:15:01.467317+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RUNEUSDT LONG — EXPIRED
+- Trade ID: `RUNEUSDT-20261223-193133-1BAB3C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T13:15:02.687761+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
