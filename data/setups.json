@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-23T17:11:10.446627+00:00",
+  "updated_at": "2026-12-23T17:11:30.217250+00:00",
   "active_trades": [
     {
       "trade_id": "DRIFTUSDT-20261223-144541-7412D0",
@@ -1204,7 +1204,7 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "INITIALIZING",
+      "ema_exit_state": "INIT_RETRY",
       "ema_exit_last_open_ms": 0,
       "ema_exit_last_fast": null,
       "ema_exit_last_slow": null,
@@ -1217,7 +1217,7 @@
       "ema_exit_order_id": null,
       "ema_exit_order_status": "NOT_SUBMITTED",
       "ema_exit_attempts": 0,
-      "ema_exit_last_error": null,
+      "ema_exit_last_error": "/fapi/v1/klines: Transport error Binance REST /fapi/v1/klines: HTTPSConnectionPool(host='fapi.binance.com', port=443): Read timed out. (read timeout=20)",
       "expires_at": "2026-12-23T17:45:00+00:00",
       "status": "FILLED",
       "created_at": "2026-12-23T17:00:21.774700+00:00",
