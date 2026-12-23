@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-23T16:11:54.070870+00:00",
+  "updated_at": "2026-12-23T16:15:07.372167+00:00",
   "active_trades": [
     {
       "trade_id": "DRIFTUSDT-20261223-144541-7412D0",
@@ -1384,7 +1384,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-23T16:00:51.272774+00:00",
+      "entry_triggered_at": "2026-12-23T16:15:07.082980+00:00",
       "entry_trigger_price": "0.0506",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
@@ -1512,8 +1512,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-23T16:11:53.888133+00:00",
-      "entry_trigger_price": "0.0065",
+      "entry_triggered_at": "2026-12-23T16:14:35.393186+00:00",
+      "entry_trigger_price": "0.006512",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
@@ -1768,7 +1768,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-23T16:11:24.082758+00:00",
+      "entry_triggered_at": "2026-12-23T16:15:04.188114+00:00",
       "entry_trigger_price": "0.00951",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
