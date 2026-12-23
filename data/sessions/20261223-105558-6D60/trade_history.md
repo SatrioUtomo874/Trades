@@ -84,3 +84,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:46:17.087974+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SAPIENUSDT LONG — CANCELED
+- Trade ID: `SAPIENUSDT-20261223-194635-477710`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:46:37.484042+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
