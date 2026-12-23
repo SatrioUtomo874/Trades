@@ -252,3 +252,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T17:47:27.456473+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PIPPINUSDT LONG — EXPIRED
+- Trade ID: `PIPPINUSDT-20261224-004718-20E315`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T18:30:00.334179+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
