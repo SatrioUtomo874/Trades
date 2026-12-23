@@ -96,3 +96,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:47:00.186093+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## QTUMUSDT LONG — EXPIRED
+- Trade ID: `QTUMUSDT-20261223-191839-8255B9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T13:00:00.886811+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
