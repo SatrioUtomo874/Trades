@@ -234,3 +234,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T17:46:27.557753+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LABUSDT LONG — CANCELED
+- Trade ID: `LABUSDT-20261224-004640-52D6BE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T17:46:43.947909+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
