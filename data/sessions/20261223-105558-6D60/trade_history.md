@@ -60,3 +60,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:18:46.084994+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZECUSDT LONG — CANCELED
+- Trade ID: `ZECUSDT-20261223-193152-016DA6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:31:54.680829+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
