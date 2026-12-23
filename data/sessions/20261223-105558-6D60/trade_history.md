@@ -210,3 +210,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T16:45:05.425072+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OGNUSDT LONG — EXPIRED
+- Trade ID: `OGNUSDT-20261223-232533-98DA4A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T17:00:00.366536+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
