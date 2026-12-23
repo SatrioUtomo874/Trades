@@ -369,8 +369,8 @@
     "M15:POLUSDT": 1798012800000,
     "M15:POLYXUSDT": 1798012800000,
     "M15:PONSUSDT": 1798012800000,
-    "M15:POPCATUSDT": 1798011900000,
-    "M15:PORTALUSDT": 1798011900000,
+    "M15:POPCATUSDT": 1798012800000,
+    "M15:PORTALUSDT": 1798012800000,
     "M15:POWERUSDT": 1798011900000,
     "M15:POWRUSDT": 1798011900000,
     "M15:PREDICTUSDT": 1798011900000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 348,
+  "scan_resume_cursor": 350,
   "scan_resume_boundary_ms": 1798012800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-23T08:05:52.280230+00:00"
+  "updated_at": "2026-12-23T08:05:57.071010+00:00"
 }
