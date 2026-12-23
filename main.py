@@ -1352,14 +1352,17 @@ class ProxyFailoverManager:
         "402 payment required", "407 proxy",
     )
 
-    def __init__(self) -> None:
+    def __init__(self, *, paper_only: bool = False) -> None:
+        self.paper_only = bool(paper_only)
         self.enabled = PROXY_AUTO_FAILOVER
         self._lock = threading.RLock()
-        self.static_url = BINANCE_PROXY_URL or ""
-        self._direct_egress = "direct" if self.static_url else BINANCE_EGRESS_ID
-        self._static_egress = BINANCE_EGRESS_ID if self.static_url else ""
-        self.mode = self.STATIC if self.static_url else self.DIRECT
-        self.active_url: str = self.static_url
+        # PAPER is deliberately isolated: it never falls back to the Render IP
+        # and never consumes BINANCE_PROXY_URL. Its only egress is ProxyScrape.
+        self.static_url = "" if self.paper_only else (BINANCE_PROXY_URL or "")
+        self._direct_egress = "paper:uninitialized" if self.paper_only else ("direct" if self.static_url else BINANCE_EGRESS_ID)
+        self._static_egress = "" if self.paper_only else (BINANCE_EGRESS_ID if self.static_url else "")
+        self.mode = self.AUTO if self.paper_only else (self.STATIC if self.static_url else self.DIRECT)
+        self.active_url: str = "" if self.paper_only else self.static_url
         self.egress_id: str = self._static_egress if self.static_url else self._direct_egress
         self.generation = 0
         self.fail_count = 0
@@ -1394,12 +1397,40 @@ class ProxyFailoverManager:
         url = self.active_url
         return {"proxy": url} if url else {}
 
+    async def wait_until_ready(self, timeout: float = 90.0) -> None:
+        """Wait for a validated ProxyScrape route; PAPER must never go DIRECT."""
+        deadline = time.monotonic() + max(1.0, float(timeout))
+        while True:
+            with self._lock:
+                ready = bool(self.active_url) and not self._needs_failover
+                enabled = self.enabled
+            if ready:
+                return
+            if not enabled:
+                raise RuntimeError("ProxyScrape failover PAPER dinonaktifkan; tidak ada route PAPER yang aman.")
+            if time.monotonic() >= deadline:
+                raise TimeoutError("Belum ada proxy ProxyScrape yang lolos tes Binance; PAPER menolak memakai IP Render.")
+            await asyncio.sleep(0.25)
+
+    def start_initial_discovery(self) -> None:
+        """Start ProxyScrape discovery in a daemon worker without blocking the bot."""
+        if self.paper_only and self.enabled:
+            self._schedule("PAPER startup: mencari proxy ProxyScrape")
+
     @property
     def home_mode(self) -> str:
+        if self.paper_only:
+            return "PROXYSCRAPE_ONLY"
         return self.STATIC if self.static_url else self.DIRECT
 
     def describe(self) -> str:
-        return f"{self.mode}:{mask_proxy_url(self.active_url)} egress={self.egress_id}"
+        # An empty PAPER route means discovery is in progress, not DIRECT.
+        route = (
+            "PROXYSCRAPE-WAITING"
+            if self.paper_only and not self.active_url
+            else mask_proxy_url(self.active_url)
+        )
+        return f"{self.mode}:{route} egress={self.egress_id}"
 
     def bind(self, loop: asyncio.AbstractEventLoop | None, listener: Any) -> None:
         self._loop = loop
@@ -1414,9 +1445,12 @@ class ProxyFailoverManager:
         # `cooldown_seconds` is the exchange-reported duration, not the bot's
         # longer local cooldown (which includes our safety margin).
         if status in (418, 451) or (
-            status == 429 and float(cooldown_seconds or 0.0) > PROXY_SWITCH_MIN_COOLDOWN_SECONDS
-        ):
-            self._on_blocked(status, cooldown_seconds)
+            status == 429 and (
+                self.paper_only
+                or float(cooldown_seconds or 0.0) > PROXY_SWITCH_MIN_COOLDOWN_SECONDS
+            )
+        ) or (self.paper_only and status >= 500):
+            self._on_blocked(status, cooldown_seconds or 60.0)
         elif status < 500 and status != 429:
             self.fail_count = 0
 
@@ -1438,7 +1472,7 @@ class ProxyFailoverManager:
             self.fail_count += 1
             count = self.fail_count
             url, mode = self.active_url, self.mode
-        if not (proxy_side or count >= PROXY_FAIL_THRESHOLD):
+        if not (proxy_side or self.paper_only or count >= PROXY_FAIL_THRESHOLD):
             log.info(
                 "[PROXY] transport error #%d/%d via %s: %s",
                 count, PROXY_FAIL_THRESHOLD, mask_proxy_url(url), low[:160],
@@ -1479,7 +1513,12 @@ class ProxyFailoverManager:
                 self.pool = [item for item in self.pool if item[0] != url]
             if self._needs_failover and self._worker_running:
                 return
-        label = {418: "IP BANNED (HTTP 418)", 451: "LOKASI DIBLOKIR (HTTP 451)"}.get(status, f"RATE LIMIT PANJANG (HTTP {status})")
+        label = (
+            {418: "IP BANNED (HTTP 418)", 451: "LOKASI DIBLOKIR (HTTP 451)"}.get(
+                status, f"SERVER/ROUTE UNAVAILABLE (HTTP {status})" if status >= 500
+                else f"RATE LIMIT PANJANG (HTTP {status})"
+            )
+        )
         log.info("[PROXY] Binance menolak egress %s: %s, ban/cooldown %.0fs", self.describe(), label, ttl)
         self._schedule(f"egress {mode} {mask_proxy_url(url)} -> {label}")
 
@@ -1524,6 +1563,8 @@ class ProxyFailoverManager:
 
     def _home_check_useful(self, now: float) -> bool:
         """A return-home probe only makes sense if it could land on a *different* route."""
+        if self.paper_only:
+            return False
         if self.mode == self.AUTO:
             return True
         if self.mode == self.DIRECT and self.static_url and now >= self.static_dead_until:
@@ -1676,6 +1717,8 @@ class ProxyFailoverManager:
         return self.blacklist.get(url, 0.0) <= time.monotonic() and url != self.static_url
 
     def _home_candidates(self, exclude_current: bool) -> list[tuple[str, str | None]]:
+        if self.paper_only:
+            return []
         now = time.monotonic()
         rows: list[tuple[str, str | None]] = []
         if self.static_url and now >= self.static_dead_until and not (exclude_current and self.mode == self.STATIC):
@@ -1717,7 +1760,11 @@ class ProxyFailoverManager:
         for _ in range(4):
             candidate = self._next_pool_entry()
             if candidate is None:
-                if refreshed or time.monotonic() - self._last_fetch < PROXY_REFETCH_MIN_SECONDS and self._last_fetch:
+                if refreshed or (
+                    not self.paper_only
+                    and time.monotonic() - self._last_fetch < PROXY_REFETCH_MIN_SECONDS
+                    and self._last_fetch
+                ):
                     break
                 refreshed = True
                 self._refresh_pool()
@@ -1725,6 +1772,9 @@ class ProxyFailoverManager:
                 if candidate is None:
                     break
             url, latency = candidate
+            if self.paper_only:
+                self._switch(self.AUTO, url, reason, latency)
+                return
             ok, detail, latency_now = self._probe(url)
             if ok:
                 self._switch(self.AUTO, url, reason, latency_now or latency)
@@ -1734,9 +1784,9 @@ class ProxyFailoverManager:
                 self.blacklist[url] = time.monotonic() + PROXY_BLACKLIST_SECONDS
                 self.pool = [item for item in self.pool if item[0] != url]
         with self._lock:
-            self._retry_at = time.monotonic() + self._retry_backoff
-            wait = self._retry_backoff
-            self._retry_backoff = min(300.0, self._retry_backoff * 2)
+            wait = 2.0 if self.paper_only else self._retry_backoff
+            self._retry_at = time.monotonic() + wait
+            self._retry_backoff = 2.0 if self.paper_only else min(300.0, self._retry_backoff * 2)
         log.info(
             "[PROXY] ===== FAILOVER GAGAL setelah %.1fs: tidak ada rute Binance yang sehat. Coba lagi %.0fs lagi "
             "(route tetap %s) =====", time.monotonic() - started, wait, self.describe(),
@@ -1796,6 +1846,8 @@ class ProxyFailoverManager:
         log.info("[PROXY] validasi selesai | diuji=%d | gagal=%d | sehat=%d", tested, failed, len(healthy))
 
     def _return_home(self) -> None:
+        if self.paper_only:
+            return
         with self._lock:
             self._home_check_at = time.monotonic() + PROXY_HOME_CHECK_SECONDS
         if not self._home_candidates(exclude_current=True):
@@ -1833,20 +1885,38 @@ class ProxyFailoverManager:
                 self.static_dead_until = 0.0
             if kind == self.DIRECT:
                 self.direct_ban_until = 0.0
-        BINANCE_COOLDOWN.rebind(old_egress, new_egress)
+        cooldown_name = "PAPER_BINANCE_COOLDOWN" if self.paper_only else "BINANCE_COOLDOWN"
+        cooldown_gate = globals().get(cooldown_name)
+        if cooldown_gate is not None:
+            cooldown_gate.rebind(old_egress, new_egress)
         old_ip = self.exit_ip
         self.exit_ip = ""
-        new_ip = self.refresh_exit_ip(f"setelah switch ({reason})")
+        if self.paper_only:
+            # PAPER does not require an API-key whitelist. Never delay the route
+            # swap or scanner recovery on third-party IP-echo requests.
+            new_ip = ""
+            self._notify({
+                "kind": "switched", "reason": reason, "old": old_desc, "new": new_desc,
+                "mode": kind, "latency_ms": latency_ms, "generation": self.generation,
+                "exit_ip": "", "old_ip": old_ip,
+            })
+            threading.Thread(
+                target=self.refresh_exit_ip,
+                args=(f"background setelah switch ({reason})",),
+                name="paper-proxy-exit-ip", daemon=True,
+            ).start()
+        else:
+            new_ip = self.refresh_exit_ip(f"setelah switch ({reason})")
+            self._notify({
+                "kind": "switched", "reason": reason, "old": old_desc, "new": new_desc,
+                "mode": kind, "latency_ms": latency_ms, "generation": self.generation,
+                "exit_ip": new_ip, "old_ip": old_ip,
+            })
         log.info(
             "[PROXY] ===== SWITCH EGRESS: %s  ->  %s | IP KELUAR BARU=%s (sebelumnya %s) | latency=%.0fms | alasan=%s "
-            "| pasang ke REST + WebSocket =====",
-            old_desc, new_desc, new_ip or "tidak terdeteksi", old_ip or "?", latency_ms, reason,
+            "| REST + WebSocket diarahkan ke egress baru =====",
+            old_desc, new_desc, new_ip or "sedang dideteksi / tidak tersedia", old_ip or "?", latency_ms, reason,
         )
-        self._notify({
-            "kind": "switched", "reason": reason, "old": old_desc, "new": new_desc,
-            "mode": kind, "latency_ms": latency_ms, "generation": self.generation,
-            "exit_ip": new_ip, "old_ip": old_ip,
-        })
 
     def _notify(self, info: dict[str, Any]) -> None:
         loop, listener = self._loop, self._listener
@@ -1870,7 +1940,8 @@ class ProxyFailoverManager:
             }
 
 
-PROXY_MANAGER = ProxyFailoverManager()
+PROXY_MANAGER = ProxyFailoverManager()  # ORIGINAL REAL egress manager: DIRECT -> static -> ProxyScrape
+PAPER_PROXY_MANAGER = ProxyFailoverManager(paper_only=True)  # PAPER: ProxyScrape ONLY
 
 
 class BinanceCooldownGate:
@@ -1879,7 +1950,8 @@ class BinanceCooldownGate:
     Keep the last ban interval on disk so an order that expired while the bot
     was offline can still be recognized after the IP cooldown has elapsed.
     """
-    def __init__(self) -> None:
+    def __init__(self, *, persist_state: bool = True) -> None:
+        self._persist_state = bool(persist_state)
         self._lock = threading.Lock()
         self._until = 0.0
         self._last_request = 0.0
@@ -1992,6 +2064,8 @@ class BinanceCooldownGate:
                 self._persist_locked()
 
     def _persist_locked(self) -> None:
+        if not self._persist_state:
+            return
         try:
             self._state_path.parent.mkdir(parents=True, exist_ok=True)
             now_epoch = time.time()
@@ -2095,10 +2169,15 @@ class BinanceCooldownGate:
 
 BINANCE_COOLDOWN = BinanceCooldownGate()
 BINANCE_HTTP_LOCK = asyncio.Lock()
+PAPER_BINANCE_COOLDOWN = BinanceCooldownGate(persist_state=False)
+PAPER_BINANCE_HTTP_LOCK = asyncio.Lock()
 
 
-def _local_rate_limit_error(endpoint: str) -> "BinanceRateLimitError":
-    remaining = max(1.0, BINANCE_COOLDOWN.remaining())
+def _local_rate_limit_error(
+    endpoint: str, gate: "BinanceCooldownGate" | None = None,
+) -> "BinanceRateLimitError":
+    active_gate = gate or BINANCE_COOLDOWN
+    remaining = max(1.0, active_gate.remaining())
     exc = BinanceRateLimitError(
         f"Binance REST sedang cooldown global ({remaining:.0f}s); request ditahan tanpa dikirim.",
         status_code=429, code=-1003, endpoint=endpoint,
@@ -2245,8 +2324,9 @@ class BinanceREST:
     Tidak ada API order.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, proxy_manager_getter: Any | None = None) -> None:
         self.base_url = BINANCE_REST_BASE
+        self._proxy_manager_getter = proxy_manager_getter or (lambda: PROXY_MANAGER)
         self._exchange_info_cache: dict[str, SymbolMeta] | None = None
         self._exchange_info_cached_at = 0.0
         self._exchange_info_cache_ttl_seconds = float(UNIVERSE_REFRESH_SECONDS)
@@ -2395,23 +2475,34 @@ class BinanceREST:
         path: str,
         params: dict[str, Any] | None = None,
     ) -> Any:
-        """Public REST with a shared IP cooldown; never fires during a 418/429 ban."""
+        """Public market REST routed through PAPER or REAL egress by current mode."""
         params = params or {}
+        manager = self._proxy_manager_getter()
+        if getattr(manager, "paper_only", False):
+            await manager.wait_until_ready()
+        # Re-read after waiting in case /real on changed the active lane.
+        manager = self._proxy_manager_getter()
+        is_paper = bool(getattr(manager, "paper_only", False))
+        if is_paper:
+            await manager.wait_until_ready()
+        gate = PAPER_BINANCE_COOLDOWN if is_paper else BINANCE_COOLDOWN
+        http_lock = PAPER_BINANCE_HTTP_LOCK if is_paper else BINANCE_HTTP_LOCK
+
         async with self._request_lock:
-            async with BINANCE_HTTP_LOCK:
-                cooldown = BINANCE_COOLDOWN.remaining()
+            async with http_lock:
+                cooldown = gate.remaining()
                 if cooldown > 0:
-                    raise _local_rate_limit_error(path)
-                spacing = BINANCE_COOLDOWN.wait_for_request_slot(BINANCE_PUBLIC_REQUEST_SPACING_SECONDS)
+                    raise _local_rate_limit_error(path, gate)
+                spacing = gate.wait_for_request_slot(BINANCE_PUBLIC_REQUEST_SPACING_SECONDS)
                 if spacing > 0:
                     await asyncio.sleep(spacing)
-                if BINANCE_COOLDOWN.remaining() > 0:
-                    raise _local_rate_limit_error(path)
+                if gate.remaining() > 0:
+                    raise _local_rate_limit_error(path, gate)
 
                 def request() -> tuple[int, Any, dict[str, str], str]:
                     response = self._session.get(
                         f"{self.base_url}{path}", params=params,
-                        proxies=PROXY_MANAGER.request_proxies(),
+                        proxies=manager.request_proxies(),
                         timeout=HTTP_REQUEST_SECONDS,
                     )
                     try:
@@ -2423,17 +2514,14 @@ class BinanceREST:
                 try:
                     status, payload, headers, body_text = await asyncio.to_thread(request)
                 except requests.RequestException as exc:
-                    PROXY_MANAGER.observe_transport_error(str(exc))
+                    manager.observe_transport_error(str(exc))
                     raise BinanceAPIError(
                         f"Transport error Binance REST {path}: {exc}",
                         status_code=None, code=None, endpoint=path,
                     ) from exc
                 self._last_request_monotonic = time.monotonic()
-                BINANCE_COOLDOWN.record_request()
+                gate.record_request()
 
-                # IMPORTANT: publish the IP cooldown BEFORE releasing the shared
-                # HTTP lock. Otherwise a scanner/maintenance waiter can slip one
-                # more request between the 429/418 response and gate activation.
                 used = headers.get("X-MBX-USED-WEIGHT-1M") or headers.get("x-mbx-used-weight-1m")
                 API_STATS.record(path, status, used, estimate_request_weight(path, params))
                 code = payload.get("code") if isinstance(payload, dict) else None
@@ -2449,10 +2537,11 @@ class BinanceREST:
                         "headers": headers, "status_code": status, "text": body_text,
                     })())
                     cooldown = max(1.0, server_seconds + rate_limit_safety(status))
-                    self._rest_cooldown_until = max(self._rest_cooldown_until, time.monotonic() + cooldown)
-                    BINANCE_COOLDOWN.extend(cooldown, f"HTTP {status} {path}: {message}")
+                    if not is_paper:
+                        self._rest_cooldown_until = max(self._rest_cooldown_until, time.monotonic() + cooldown)
+                    gate.extend(cooldown, f"HTTP {status} {path}: {message}")
                     proxy_status = status if status in {418, 429, 451} else (429 if str(code) in {"-1003", "-1015"} else status)
-                    PROXY_MANAGER.observe_http(proxy_status, server_seconds)
+                    manager.observe_http(proxy_status, server_seconds)
                     raise BinanceRateLimitError(
                         f"Binance REST {path}: HTTP {status}, code={code}, {message}",
                         status_code=status or 429,
@@ -2463,8 +2552,7 @@ class BinanceREST:
                         retry_after_known=known,
                     )
 
-        # `code` and `message` are set for every HTTP response above.
-        PROXY_MANAGER.observe_http(status)
+        manager.observe_http(status)
         if status >= 400:
             raise BinanceAPIError(
                 f"Binance REST {path}: HTTP {status}: {message}",
@@ -4080,9 +4168,11 @@ class BinanceWebSocket:
         self,
         on_price,
         on_kline=None,
+        proxy_manager_getter: Any | None = None,
     ) -> None:
         self.on_price = on_price
         self.on_kline = on_kline
+        self._proxy_manager_getter = proxy_manager_getter or (lambda: PROXY_MANAGER)
 
         self._stop = asyncio.Event()
         self._task: asyncio.Task | None = None
@@ -4452,15 +4542,21 @@ class BinanceWebSocket:
         backoff = WS_RECONNECT_MIN
 
         while not self._stop.is_set():
+            proxy_manager = self._proxy_manager_getter()
+            proxy_generation = int(proxy_manager.generation)
             try:
+                if getattr(proxy_manager, "paper_only", False):
+                    await proxy_manager.wait_until_ready()
                 log.info(
-                    "Menghubungkan Binance WebSocket: %s",
+                    "Menghubungkan Binance WebSocket: %s | lane=%s | route=%s",
                     BINANCE_WS_BASE,
+                    "PAPER" if getattr(proxy_manager, "paper_only", False) else "REAL",
+                    proxy_manager.describe(),
                 )
 
                 async with ws_connect(
                     BINANCE_WS_BASE,
-                    **PROXY_MANAGER.ws_kwargs(),
+                    **proxy_manager.ws_kwargs(),
                     # Binance sends server ping frames; websockets automatically replies.
                     # Disable client keepalive to avoid client/server ping races that can
                     # produce a misleading 1011 keepalive timeout during command sends.
@@ -4471,6 +4567,12 @@ class BinanceWebSocket:
                 ) as ws:
                     self._ws = ws
                     self._expected_route_disconnect = False
+                    if (
+                        self._proxy_manager_getter() is not proxy_manager
+                        or int(proxy_manager.generation) != proxy_generation
+                    ):
+                        self._expected_route_disconnect = True
+                        raise ConnectionError("Egress berubah saat market WebSocket sedang connect; reconnect pada route terbaru.")
                     self.connected = True
                     self.last_message_at = now_utc()
                     self.reconnect_count += 1
@@ -4488,6 +4590,12 @@ class BinanceWebSocket:
                     backoff = WS_RECONNECT_MIN
 
                     while not self._stop.is_set():
+                        if (
+                            self._proxy_manager_getter() is not proxy_manager
+                            or int(proxy_manager.generation) != proxy_generation
+                        ):
+                            self._expected_route_disconnect = True
+                            raise ConnectionError("Proxy route berubah; market WebSocket reconnect pada lane terbaru.")
                         try:
                             raw = await asyncio.wait_for(
                                 ws.recv(),
@@ -4555,12 +4663,14 @@ class BinanceWebSocket:
                     log.info("[WS MARKET] koneksi lama ditutup normal karena route berganti; reconnect melalui egress baru")
                 elif not self._outage_notice_active:
                     self._outage_notice_active = True
+                    if getattr(proxy_manager, "paper_only", False):
+                        proxy_manager.observe_transport_error(f"WS market: {exc}")
                     log.warning("Binance WebSocket terputus; reconnect otomatis berjalan: %s", exc)
 
             except Exception as exc:
                 if self._stop.is_set():
                     break
-                PROXY_MANAGER.observe_transport_error(f"WS market: {exc}")
+                proxy_manager.observe_transport_error(f"WS market: {exc}")
 
                 log.exception(
                     "Error Binance WebSocket: %s",
@@ -5249,10 +5359,13 @@ class TradingEngine:
         self.session_notes_path = f"{self.session_data_dir}/notes.json"
         self.session_deferred_commands_path = f"{self.session_data_dir}/deferred_commands.json"
 
-        self.rest = BinanceREST()
-        self.real = BinanceRealClient()
+        self.rest = BinanceREST(proxy_manager_getter=self._market_data_proxy_manager)
+        self.real = BinanceRealClient()  # signed/private traffic is permanently bound to REAL manager
         self.github = GitHubStore()
-        self.ws = BinanceWebSocket(self._on_price, self._on_kline)
+        self.ws = BinanceWebSocket(
+            self._on_price, self._on_kline,
+            proxy_manager_getter=self._market_data_proxy_manager,
+        )
         self.user_ws = BinanceUserDataWebSocket(self.real, self._on_user_data_event)
 
         self.real_mode = False  # New REAL entries always require explicit /real on.
@@ -5376,6 +5489,8 @@ class TradingEngine:
         self._scan_cycle_lock = asyncio.Lock()
         self._trade_lock = asyncio.Lock()
         self._fc_task: asyncio.Task | None = None
+        self._fc_ws = None
+        self._fc_expected_route_disconnect = False
         self.fc_enabled = True
         self._fc_reset_state()
         # Next-M15-open execution: one entry at a time so every margin check
@@ -6135,6 +6250,60 @@ class TradingEngine:
         await self._remove_deferred_command(str(item.get("command_id") or ""))
         await self.reply(f"✅ Perintah tertunda selesai diproses: {command_text}")
 
+    def _market_data_proxy_manager(self) -> ProxyFailoverManager:
+        """PAPER market data uses ProxyScrape only; REAL mode uses the original manager."""
+        return PROXY_MANAGER if self.real_mode else PAPER_PROXY_MANAGER
+
+    async def _reconnect_market_ws_for_mode(self, reason: str) -> None:
+        """Close only the public market socket so it reconnects on the selected lane."""
+        raw_ws = getattr(self.ws, "_ws", None)
+        if raw_ws is not None:
+            try:
+                self.ws._expected_route_disconnect = True
+                await raw_ws.close()
+                log.info("[PROXY] market WS ditutup untuk mengganti lane: %s", reason)
+            except Exception:
+                self.ws._expected_route_disconnect = False
+                log.debug("[PROXY] gagal mengganti lane market WS", exc_info=True)
+        raw_fc_ws = getattr(self, "_fc_ws", None)
+        if raw_fc_ws is not None:
+            try:
+                self._fc_expected_route_disconnect = True
+                await raw_fc_ws.close()
+                log.info("[PROXY] forced-close WS ditutup untuk mengganti lane: %s", reason)
+            except Exception:
+                self._fc_expected_route_disconnect = False
+                log.debug("[PROXY] gagal mengganti lane forced-close WS", exc_info=True)
+
+    async def _on_paper_egress_changed(self, info: dict[str, Any]) -> None:
+        """PAPER proxy rotation never pauses the scanner or touches REAL state."""
+        try:
+            if self._market_data_proxy_manager() is not PAPER_PROXY_MANAGER:
+                return
+            if info.get("kind") == "switched":
+                await self._reconnect_market_ws_for_mode("ProxyScrape PAPER berganti")
+                self.rest._rest_cooldown_until = 0.0
+                log.info(
+                    "[PAPER PROXY] route siap | %s | pool_sehat=%d | scanner tidak dihentikan",
+                    PAPER_PROXY_MANAGER.describe(), len(PAPER_PROXY_MANAGER.pool),
+                )
+                await self.reply(
+                    "🔁 PAPER PROXY BERGANTI\n"
+                    f"ROUTE : {PAPER_PROXY_MANAGER.describe()}\n"
+                    f"IP    : {PAPER_PROXY_MANAGER.exit_ip or 'tidak terdeteksi'}\n"
+                    f"POOL  : {len(PAPER_PROXY_MANAGER.pool)} proxy sehat\n"
+                    "STATUS: scanner PAPER tetap berjalan; market WebSocket menyambung ulang otomatis."
+                )
+            elif info.get("kind") == "exhausted":
+                await self.reply(
+                    "⚠️ PAPER PROXY POOL SEMENTARA HABIS\n"
+                    f"DETAIL: {str(info.get('reason') or '-')[:220]}\n"
+                    "Bot tetap hidup dan otomatis mengambil serta menguji daftar ProxyScrape lagi. "
+                    "PAPER tidak akan fallback ke IP Render atau proxy REAL."
+                )
+        except Exception:
+            log.exception("[PAPER PROXY] gagal memproses perubahan route")
+
     async def _on_egress_changed(self, info: dict[str, Any]) -> None:
         """Apply a pre-tested public route switch and send one consolidated notice."""
         try:
@@ -6142,12 +6311,16 @@ class TradingEngine:
                 self._real_route_waiting_user = True
                 self.user_ws.require_manual_retry()
                 if BINANCE_COOLDOWN.remaining() <= 0:
-                    # The new egress is clean: drop per-client copies of the old IP's cooldown.
-                    self.rest._rest_cooldown_until = 0.0
+                    # The new REAL egress is clean: clear only REAL-lane cooldown copies.
+                    if self.real_mode:
+                        self.rest._rest_cooldown_until = 0.0
                     self.real._cooldown_until = 0.0
                     self.real._server_cooldown_until = 0.0
                     self.real._early_cooldown_until = 0.0
-                for label, sock in (("market", self.ws), ("user", self.user_ws)):
+                sockets_to_reconnect = [("user", self.user_ws)]
+                if self.real_mode:
+                    await self._reconnect_market_ws_for_mode("REAL egress berganti")
+                for label, sock in sockets_to_reconnect:
                     raw_ws = getattr(sock, "_ws", None)
                     if raw_ws is not None:
                         try:
@@ -6160,19 +6333,22 @@ class TradingEngine:
                             setattr(sock, "_expected_route_disconnect", False)
                             log.debug("[PROXY] gagal menutup WS %s", label, exc_info=True)
 
-                # Every IP change pauses the scanner until the user sends /scan on again.
+                # REAL egress changes only hold the REAL entry scanner. PAPER
+                # scanning is on its own ProxyScrape manager and must continue.
                 scan_was_on = bool(self.scan_enabled or self.scan_schedule_waiting)
-                self.scan_enabled = False
-                self._scan_trigger_now = False
-                self._scanner_symbols.clear()
-                self.scan_schedule_waiting = False
-                self.scan_schedule_slots = ()
-                self.scan_schedule_armed_at = None
-                self.scan_schedule_activated_at = None
-                self._scan_schedule_last_fired_minute = None
+                if self.real_mode:
+                    self.scan_enabled = False
+                    self._scan_trigger_now = False
+                    self._scanner_symbols.clear()
+                    self.scan_schedule_waiting = False
+                    self.scan_schedule_slots = ()
+                    self.scan_schedule_armed_at = None
+                    self.scan_schedule_activated_at = None
+                    self._scan_schedule_last_fired_minute = None
                 log.info(
-                    "[PROXY] scanner dihentikan karena IP berganti (sebelumnya %s); menunggu /scan on",
-                    "ON/terjadwal" if scan_was_on else "sudah OFF",
+                    "[REAL PROXY] egress berganti | scanner=%s",
+                    "ditahan sampai /scan on" if self.real_mode and scan_was_on else
+                    ("tetap berjalan pada ProxyScrape" if not self.real_mode else "OFF"),
                 )
 
                 # ProxyManager only switches to a route after its repeated public
@@ -6216,7 +6392,7 @@ class TradingEngine:
                     "API KEY    : BELUM DITES (tidak ada request private)\n"
                     "ACTION     : masukkan IP BARU ke Binance API Management. Setelah selesai, kirim /real on.\n"
                     "STATUS     : route ditahan; REST REAL menunggu whitelist dan /real on.\n"
-                    f"SCANNER    : OFF — kirim /scan on setelah whitelist/route siap"
+                    f"SCANNER    : {'OFF — kirim /scan on setelah whitelist/route siap' if self.real_mode else 'PAPER tetap berjalan melalui ProxyScrape'}"
                     f"{risk}"
                 )
             elif info.get("kind") == "exhausted":
@@ -6231,11 +6407,13 @@ class TradingEngine:
             log.exception("[PROXY] gagal memproses perubahan egress")
 
     def _binance_cooldown_remaining(self) -> float:
-        return max(
-            BINANCE_COOLDOWN.remaining(),
-            self.rest._rest_cooldown_until - time.monotonic(),
-            self.real.cooldown_remaining,
-        )
+        if self.real_mode:
+            return max(
+                BINANCE_COOLDOWN.remaining(),
+                self.rest._rest_cooldown_until - time.monotonic(),
+                self.real.cooldown_remaining,
+            )
+        return max(0.0, PAPER_BINANCE_COOLDOWN.remaining())
 
     def _real_permission_route_identity(self) -> tuple[str, str, str]:
         """Return stable identity, current exit IP, and display route."""
@@ -6363,7 +6541,7 @@ class TradingEngine:
             if status == "PUBLIC_TESTING" and not force:
                 return False
 
-            cooldown = self._binance_cooldown_remaining()
+            cooldown = max(BINANCE_COOLDOWN.remaining(), self.real.cooldown_remaining)
             if cooldown > 0:
                 self._real_egress_preflight_status[identity] = "RATE_LIMITED"
                 log.info(
@@ -6774,9 +6952,9 @@ class TradingEngine:
         active-trade snapshots, deferred commands, cooldown markers, saved
         listenKeys, scanner cursors, or previous Autostop state are imported.
         Exchange market data is fetched only after an explicit /scan on. A
-        lightweight public-only Binance egress preflight checks the exit IP and
-        repeated /fapi/v1/time responses. No authenticated/private endpoint is
-        called until the user explicitly sends /real on.
+        PAPER starts its ProxyScrape-only egress discovery in the background.
+        REAL egress preflight is deferred until the user explicitly sends /real on;
+        no Binance request is sent directly through Render during PAPER startup.
         """
         if self._running:
             return
@@ -6788,13 +6966,15 @@ class TradingEngine:
             PROXY_MANAGER.egress_id, "ON" if PROXY_MANAGER.active_url else "OFF",
         )
         log.info(
-            "[PROXY] auto-failover=%s | route=%s | home=%s | sumber=ProxyScrape | pool=%d | uji<=%d kandidat, timeout=%.0fs | "
-            "urutan: DIRECT/Render -> BINANCE_PROXY_URL -> pool ProxyScrape (divalidasi ke Binance sebelum dipakai)",
+            "[PROXY] REAL auto-failover=%s | route=%s | home=%s | PAPER=ProxyScrape-only | pool=%d | uji<=%d kandidat, timeout=%.0fs | "
+            "REAL order/private tetap di manager asli; PAPER market data tidak memakai DIRECT Render",
             "ON" if PROXY_MANAGER.enabled else "OFF", PROXY_MANAGER.describe(), PROXY_MANAGER.home_mode,
             PROXY_POOL_SIZE, PROXY_MAX_CANDIDATES, PROXY_TEST_TIMEOUT_SECONDS,
         )
         PROXY_MANAGER.bind(asyncio.get_running_loop(), self._on_egress_changed)
-        PROXY_MANAGER.refresh_exit_ip_async("startup")
+        PAPER_PROXY_MANAGER.enabled = True  # PAPER always requires ProxyScrape; no DIRECT fallback switch exists.
+        PAPER_PROXY_MANAGER.bind(asyncio.get_running_loop(), self._on_paper_egress_changed)
+        PAPER_PROXY_MANAGER.start_initial_discovery()
         self.real_mode = False
         self.scan_enabled = False
         self._scan_trigger_now = False
@@ -6927,7 +7107,8 @@ class TradingEngine:
             "PERHATIAN: yang dikosongkan hanya ledger lokal bot. Posisi, order entry, dan Algo TP/SL yang sudah ada di Binance TIDAK ditutup/dibatalkan oleh startup; bot sesi baru tidak mengadopsinya otomatis. Periksa akun Binance secara terpisah sebelum REAL digunakan.\n"
             "PUBLIC EGRESS TEST: bot menguji IP keluar, kestabilan koneksi, dan Binance public API. Tes API key/IP hanya dilakukan setelah /real on."
         )
-        self._schedule_real_egress_preflight("startup")
+        # REAL preflight is intentionally deferred until explicit /real on.
+        # PAPER startup must not send Binance requests directly from Render.
 
     async def stop(self) -> None:
         """Immediately stop this in-memory engine session without touching exchange or saved data.
@@ -6940,6 +7121,7 @@ class TradingEngine:
             return
         self._running = False
         PROXY_MANAGER.bind(None, None)
+        PAPER_PROXY_MANAGER.bind(None, None)
         preflight_task = self._real_egress_preflight_task
         if preflight_task is not None and not preflight_task.done():
             preflight_task.cancel()
@@ -10474,7 +10656,13 @@ class TradingEngine:
         """Serialized recovery loop: never poll REST during an IP cooldown."""
         while self._running:
             try:
-                PROXY_MANAGER.tick()  # non-blocking; worker thread does fetch/validate/switch
+                real_route_needed = self.real_mode or any(
+                    trade.real_enabled and trade.status in {"PENDING", "FILLED"}
+                    for trade in self.active_trades.values()
+                )
+                if real_route_needed:
+                    PROXY_MANAGER.tick()  # REAL lane only when REAL mode/exposure needs it
+                PAPER_PROXY_MANAGER.tick() # PAPER lane: ProxyScrape-only continuous failover
                 # Local-only guard runs even while Binance REST is rate-limited.
                 await self._autostop_check()
                 cooldown = self._binance_cooldown_remaining()
@@ -14030,6 +14218,7 @@ class TradingEngine:
             await self.user_ws.start()
             self._last_user_ws_reconnect_count = self.user_ws.reconnect_count
             self.real_mode = True
+            await self._reconnect_market_ws_for_mode("/real on")
             self._real_route_waiting_user = False
             self._clear_real_ip_permission_block_for_current_route()
             if self.autostop_percent is not None:
@@ -14045,7 +14234,8 @@ class TradingEngine:
             )
         elif arg == "off":
             self.real_mode = False
-            await self.reply("🟡 REAL OFF untuk entry baru. Pending entry-window yang belum dikirim tidak dieksekusi; posisi REAL yang sudah ada tetap direkonsiliasi dan dikelola sampai selesai.")
+            await self._reconnect_market_ws_for_mode("/real off → PAPER")
+            await self.reply("🟡 REAL OFF untuk entry baru. Public market data kembali memakai proxy ProxyScrape PAPER; posisi REAL yang sudah ada tetap dikelola melalui REST/private WebSocket REAL dan tidak disentuh oleh proxy PAPER.")
         else:
             await self.reply(f"REAL: {'ON' if self.real_mode else 'OFF'}\nGunakan /real on atau /real off.")
 
@@ -14697,18 +14887,36 @@ class TradingEngine:
         backoff = WS_RECONNECT_MIN
         while self._running:
             sync_task: asyncio.Task | None = None
+            fc_proxy_manager = self._market_data_proxy_manager()
+            fc_proxy_generation = int(fc_proxy_manager.generation)
             try:
                 if self._binance_cooldown_remaining() > 0:
                     await asyncio.sleep(5.0)
                     continue
                 self._fc_pairs.clear()
+                if getattr(fc_proxy_manager, "paper_only", False):
+                    await fc_proxy_manager.wait_until_ready()
+                    fc_proxy_generation = int(fc_proxy_manager.generation)
                 async with ws_connect(
-                    BINANCE_WS_BASE, **PROXY_MANAGER.ws_kwargs(),
+                    BINANCE_WS_BASE, **fc_proxy_manager.ws_kwargs(),
                     ping_interval=None, ping_timeout=None, close_timeout=3, max_queue=512,
                 ) as ws:
+                    self._fc_ws = ws
+                    if (
+                        self._market_data_proxy_manager() is not fc_proxy_manager
+                        or int(fc_proxy_manager.generation) != fc_proxy_generation
+                    ):
+                        self._fc_expected_route_disconnect = True
+                        raise ConnectionError("FC route berubah saat connect; reconnect pada lane terbaru.")
                     backoff = WS_RECONNECT_MIN
                     sync_task = asyncio.create_task(self._fc_sync_loop(ws), name="fc-sync")
                     while self._running:
+                        if (
+                            self._market_data_proxy_manager() is not fc_proxy_manager
+                            or int(fc_proxy_manager.generation) != fc_proxy_generation
+                        ):
+                            self._fc_expected_route_disconnect = True
+                            raise ConnectionError("FC proxy route berubah; reconnect pada egress terbaru.")
                         if sync_task.done():
                             sync_task.result()
                             raise ConnectionError("FC sync berhenti.")
@@ -14735,8 +14943,19 @@ class TradingEngine:
             except Exception as exc:
                 if not self._running:
                     break
-                log.warning("[FC] guard terputus; reconnect: %s", exc)
+                if self._fc_expected_route_disconnect:
+                    self._fc_expected_route_disconnect = False
+                    log.info("[FC] koneksi lama ditutup karena route berubah; reconnect otomatis.")
+                else:
+                    if getattr(fc_proxy_manager, "paper_only", False):
+                        try:
+                            fc_proxy_manager.observe_transport_error(f"WS forced-close: {exc}")
+                        except Exception:
+                            pass
+                    log.warning("[FC] guard terputus; reconnect: %s", exc)
             finally:
+                if self._fc_ws is not None:
+                    self._fc_ws = None
                 if sync_task is not None:
                     sync_task.cancel()
             if not self._running:
