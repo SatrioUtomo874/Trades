@@ -173,7 +173,7 @@
     "M15:CYBERUSDT": 1798012800000,
     "M15:CYSUSDT": 1798012800000,
     "M15:DASHUSDT": 1798012800000,
-    "M15:DATAIPUSDT": 1798011900000,
+    "M15:DATAIPUSDT": 1798012800000,
     "M15:DEEPUSDT": 1798011900000,
     "M15:DEXEUSDT": 1798011900000,
     "M15:DIAUSDT": 1798011900000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 149,
+  "scan_resume_cursor": 150,
   "scan_resume_boundary_ms": 1798012800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-23T08:02:33.682958+00:00"
+  "updated_at": "2026-12-23T08:02:35.325487+00:00"
 }
