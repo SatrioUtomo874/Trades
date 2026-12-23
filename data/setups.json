@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-23T09:12:45.366116+00:00",
+  "updated_at": "2026-12-23T09:12:45.767160+00:00",
   "active_trades": [
     {
       "trade_id": "DRIFTUSDT-20261223-144541-7412D0",
@@ -1076,7 +1076,7 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "INIT_RETRY",
+      "ema_exit_state": "INITIALIZING",
       "ema_exit_last_open_ms": 0,
       "ema_exit_last_fast": null,
       "ema_exit_last_slow": null,
