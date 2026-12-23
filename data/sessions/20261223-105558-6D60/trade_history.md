@@ -72,3 +72,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:45:30.286164+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CRVUSDT LONG — CANCELED
+- Trade ID: `CRVUSDT-20261223-194542-898828`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:45:44.885319+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
