@@ -66,3 +66,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-23T12:31:54.680829+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BANANAUSDT LONG — CANCELED
+- Trade ID: `BANANAUSDT-20261223-194528-E1E168`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-23T12:45:30.286164+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
