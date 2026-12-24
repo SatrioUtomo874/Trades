@@ -126,3 +126,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T09:15:00.148838+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## FOGOUSDT LONG — EXPIRED
+- Trade ID: `FOGOUSDT-20261224-154607-A2649F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T09:30:00.231992+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
