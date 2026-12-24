@@ -90,3 +90,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T08:46:26.932320+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SQDUSDT LONG — CANCELED
+- Trade ID: `SQDUSDT-20261224-154657-F0C2F5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T08:46:59.222798+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
