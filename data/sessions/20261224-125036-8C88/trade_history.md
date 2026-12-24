@@ -294,3 +294,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:50:34.967558+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HYPEUSDT LONG — CANCELED
+- Trade ID: `HYPEUSDT-20261224-195151-088E0F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:52:00.871667+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
