@@ -288,3 +288,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:46:19.464031+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CTKUSDT LONG — CANCELED
+- Trade ID: `CTKUSDT-20261224-195026-782042`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:50:34.967558+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
