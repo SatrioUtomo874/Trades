@@ -312,3 +312,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:54:02.205794+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## GIGGLEUSDT LONG — EXPIRED
+- Trade ID: `GIGGLEUSDT-20261224-194322-A98EFC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T13:15:00.365590+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KAVAUSDT LONG — EXPIRED
+- Trade ID: `KAVAUSDT-20261224-194350-348F69`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T13:15:02.325925+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
