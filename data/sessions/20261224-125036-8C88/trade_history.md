@@ -156,3 +156,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T10:00:52.232919+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZETAUSDT LONG — CANCELED
+- Trade ID: `ZETAUSDT-20261224-170115-49851B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T10:01:18.041768+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
