@@ -270,3 +270,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:45:03.436087+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## STABLEUSDT LONG — CANCELED
+- Trade ID: `STABLEUSDT-20261224-194525-4988F8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:45:32.759266+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TAOUSDT LONG — CANCELED
+- Trade ID: `TAOUSDT-20261224-194551-F7ED58`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:45:57.063082+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
