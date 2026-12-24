@@ -222,3 +222,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:20:56.150763+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SFPUSDT LONG — CANCELED
+- Trade ID: `SFPUSDT-20261224-192841-6E153A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:28:46.622834+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
