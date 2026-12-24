@@ -438,3 +438,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T15:26:22.258803+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KAVAUSDT LONG — CANCELED
+- Trade ID: `KAVAUSDT-20261224-222800-4690AE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:28:06.053614+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
