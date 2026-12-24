@@ -84,3 +84,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T08:46:03.447069+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KITEUSDT LONG — CANCELED
+- Trade ID: `KITEUSDT-20261224-154623-14D683`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T08:46:26.932320+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
