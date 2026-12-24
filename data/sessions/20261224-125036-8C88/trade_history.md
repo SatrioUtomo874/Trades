@@ -216,3 +216,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:08:43.942165+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ONTUSDT LONG — CANCELED
+- Trade ID: `ONTUSDT-20261224-192049-8DC5E8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:20:56.150763+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
