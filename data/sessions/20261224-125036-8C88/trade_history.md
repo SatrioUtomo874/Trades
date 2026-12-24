@@ -750,3 +750,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T23:15:08.077120+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ETCUSDT LONG — CANCELED
+- Trade ID: `ETCUSDT-20261225-062643-B99076`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T23:26:48.256504+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
