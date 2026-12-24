@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-24T15:01:01.744803+00:00",
+  "updated_at": "2026-12-24T15:03:27.053149+00:00",
   "active_trades": [
     {
       "trade_id": "BROCCOLIF3BUSDT-20261224-130510-F5A86E",
@@ -1384,7 +1384,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-24T14:57:00.147947+00:00",
+      "entry_triggered_at": "2026-12-24T15:03:15.454186+00:00",
       "entry_trigger_price": "0.0508",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
@@ -1512,8 +1512,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": null,
-      "entry_trigger_price": null,
+      "entry_triggered_at": "2026-12-24T15:03:16.454119+00:00",
+      "entry_trigger_price": "0.11040306",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": false,
