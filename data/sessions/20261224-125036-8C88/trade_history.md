@@ -576,3 +576,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T21:04:26.240221+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AEVOUSDT LONG — EXPIRED
+- Trade ID: `AEVOUSDT-20261225-033903-9A394B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T21:15:01.443391+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
