@@ -120,3 +120,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T09:00:44.361089+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 4USDT LONG — EXPIRED
+- Trade ID: `4USDT-20261224-153317-19D040`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T09:15:00.148838+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
