@@ -36,3 +36,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T07:46:51.656113+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BLUAIUSDT LONG — CANCELED
+- Trade ID: `BLUAIUSDT-20261224-150257-F4BF5A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T08:03:01.480647+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
