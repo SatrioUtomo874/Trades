@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-24T07:00:12.643010+00:00",
+  "updated_at": "2026-12-24T07:00:14.420271+00:00",
   "active_trades": [
     {
       "trade_id": "BROCCOLIF3BUSDT-20261224-130510-F5A86E",
@@ -437,9 +437,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1798088400000,
-      "ema_exit_last_fast": "0.02275562484619836",
-      "ema_exit_last_slow": "0.022569038840768094",
+      "ema_exit_last_open_ms": 1798092000000,
+      "ema_exit_last_fast": "0.022768499876958687",
+      "ema_exit_last_slow": "0.022591853491607358",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
