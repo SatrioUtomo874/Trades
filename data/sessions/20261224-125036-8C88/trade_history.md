@@ -54,3 +54,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T08:17:19.830263+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## USUSDT LONG — CANCELED
+- Trade ID: `USUSDT-20261224-152014-A5AE7E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T08:20:16.348634+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
