@@ -672,3 +672,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T22:31:52.843165+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BNBUSDT LONG — CANCELED
+- Trade ID: `BNBUSDT-20261225-053354-A23B55`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T22:34:16.656770+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
