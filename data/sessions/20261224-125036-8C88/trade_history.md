@@ -474,3 +474,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T15:29:52.150569+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AIOUSDT LONG — CANCELED
+- Trade ID: `AIOUSDT-20261224-223054-37F4F2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:31:03.457126+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
