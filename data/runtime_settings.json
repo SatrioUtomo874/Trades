@@ -12,7 +12,7 @@
   "h1_enabled": true,
   "h1_exit_enabled": false,
   "mirror_enabled": false,
-  "mtm_peak": "101.7066332025152509150558804",
+  "mtm_peak": "102.1595187901662363497093706",
   "mtm_max_dd": "1.38145307678116369662720527",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
@@ -543,5 +543,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-24T07:36:13.726049+00:00"
+  "updated_at": "2026-12-24T07:37:13.762540+00:00"
 }
