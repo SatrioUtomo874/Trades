@@ -642,3 +642,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T22:30:22.563707+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1MBABYDOGEUSDT LONG — CANCELED
+- Trade ID: `1MBABYDOGEUSDT-20261225-053037-C2EDC2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T22:30:41.952997+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 2ZUSDT LONG — CANCELED
+- Trade ID: `2ZUSDT-20261225-053046-0BE956`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T22:30:50.843244+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
