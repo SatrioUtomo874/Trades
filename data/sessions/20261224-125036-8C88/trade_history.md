@@ -138,3 +138,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T09:34:37.245838+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## PIEVERSEUSDT LONG — CANCELED
+- Trade ID: `PIEVERSEUSDT-20261224-164622-2E895E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T09:46:24.338080+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
