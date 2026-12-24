@@ -450,3 +450,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T15:28:26.655503+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RIVERUSDT LONG — CANCELED
+- Trade ID: `RIVERUSDT-20261224-222852-8CE92E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:28:57.358022+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SUNUSDT LONG — CANCELED
+- Trade ID: `SUNUSDT-20261224-222914-389CEA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:29:19.358923+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOSHIUSDT LONG — CANCELED
+- Trade ID: `TOSHIUSDT-20261224-222925-144FCE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:29:29.655614+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
