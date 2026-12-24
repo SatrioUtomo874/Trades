@@ -13,7 +13,7 @@
   "h1_exit_enabled": false,
   "mirror_enabled": false,
   "mtm_peak": "100.0528870720490546755237609",
-  "mtm_max_dd": "0.24427609157322765434405438",
+  "mtm_max_dd": "0.28230748688914251514413204",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
@@ -174,12 +174,25 @@
     "M15:CYBERUSDT": 1798092000000,
     "M15:CYSUSDT": 1798092000000,
     "M15:DASHUSDT": 1798092000000,
-    "M15:DATAIPUSDT": 1798092000000
+    "M15:DATAIPUSDT": 1798092000000,
+    "M15:DEEPUSDT": 1798092000000,
+    "M15:DEXEUSDT": 1798092000000,
+    "M15:DIAUSDT": 1798092000000,
+    "M15:DODOXUSDT": 1798092000000,
+    "M15:DOGEUSDT": 1798092000000,
+    "M15:DOGSUSDT": 1798092000000,
+    "M15:DOLOUSDT": 1798092000000,
+    "M15:DOODUSDT": 1798092000000,
+    "M15:DOSUSDT": 1798092000000,
+    "M15:DOTUSDT": 1798092000000,
+    "M15:DRIFTUSDT": 1798092000000,
+    "M15:DUSKUSDT": 1798092000000,
+    "M15:DYDXUSDT": 1798092000000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 150,
+  "scan_resume_cursor": 163,
   "scan_resume_boundary_ms": 1798092000000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-24T06:07:39.515470+00:00"
+  "updated_at": "2026-12-24T06:08:18.845770+00:00"
 }
