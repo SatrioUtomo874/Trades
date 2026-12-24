@@ -570,3 +570,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T21:03:38.241933+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## IRYSUSDT LONG — CANCELED
+- Trade ID: `IRYSUSDT-20261225-040421-439FB9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T21:04:26.240221+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
