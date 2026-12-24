@@ -324,3 +324,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T13:15:02.325925+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 2ZUSDT LONG — EXPIRED
+- Trade ID: `2ZUSDT-20261224-200130-10055B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T13:45:00.557074+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BCHUSDT LONG — EXPIRED
+- Trade ID: `BCHUSDT-20261224-200221-890DE7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T13:45:01.708402+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CETUSUSDT LONG — EXPIRED
+- Trade ID: `CETUSUSDT-20261224-200252-A61999`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T13:45:03.230293+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
