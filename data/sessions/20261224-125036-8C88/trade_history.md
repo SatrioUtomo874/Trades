@@ -234,3 +234,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:30:01.549927+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SSVUSDT LONG — CANCELED
+- Trade ID: `SSVUSDT-20261224-193128-9A3951`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:31:35.005652+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
