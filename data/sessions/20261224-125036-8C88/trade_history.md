@@ -384,3 +384,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T14:12:38.054868+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KATUSDT LONG — EXPIRED
+- Trade ID: `KATUSDT-20261224-211209-7664A6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T14:45:03.152234+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
