@@ -432,3 +432,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T15:25:08.458890+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FLUIDUSDT LONG — CANCELED
+- Trade ID: `FLUIDUSDT-20261224-222616-9F079F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:26:22.258803+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
