@@ -168,3 +168,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T10:15:53.831065+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## UAIUSDT LONG — CANCELED
+- Trade ID: `UAIUSDT-20261224-171620-F01AA9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T10:16:22.947911+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
