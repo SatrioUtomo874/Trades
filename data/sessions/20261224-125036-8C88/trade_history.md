@@ -150,3 +150,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T10:00:22.238115+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KMNOUSDT LONG — CANCELED
+- Trade ID: `KMNOUSDT-20261224-170050-48E0D4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T10:00:52.232919+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
