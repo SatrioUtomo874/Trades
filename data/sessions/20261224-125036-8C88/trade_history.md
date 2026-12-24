@@ -192,3 +192,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:00:51.657134+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DEEPUSDT LONG — CANCELED
+- Trade ID: `DEEPUSDT-20261224-190240-EEE7CC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:02:45.148669+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
