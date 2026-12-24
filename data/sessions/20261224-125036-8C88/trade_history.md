@@ -246,3 +246,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:33:58.760143+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SAPIENUSDT LONG — CANCELED
+- Trade ID: `SAPIENUSDT-20261224-194446-3DD758`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:44:52.958148+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LTCUSDT LONG — EXPIRED
+- Trade ID: `LTCUSDT-20261224-191228-D196EF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:45:00.063636+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CGPTUSDT LONG — EXPIRED
+- Trade ID: `CGPTUSDT-20261224-190204-E89A29`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:45:00.998290+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LQTYUSDT LONG — EXPIRED
+- Trade ID: `LQTYUSDT-20261224-191200-3CCB2D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:45:03.436087+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
