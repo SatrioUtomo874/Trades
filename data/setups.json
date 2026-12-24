@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-24T21:32:31.132913+00:00",
+  "updated_at": "2026-12-24T21:33:44.514428+00:00",
   "active_trades": [
     {
       "trade_id": "REDUSDT-20261224-154649-00BBA6",
@@ -1716,7 +1716,7 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "INITIALIZING",
+      "ema_exit_state": "INIT_RETRY",
       "ema_exit_last_open_ms": 0,
       "ema_exit_last_fast": null,
       "ema_exit_last_slow": null,
@@ -1729,7 +1729,7 @@
       "ema_exit_order_id": null,
       "ema_exit_order_status": "NOT_SUBMITTED",
       "ema_exit_attempts": 0,
-      "ema_exit_last_error": "Belum ada proxy ProxyScrape yang lolos tes Binance; PAPER menolak memakai IP Render.",
+      "ema_exit_last_error": "/fapi/v1/klines: Transport error Binance REST /fapi/v1/klines: HTTPSConnectionPool(host='fapi.binance.com', port=443): Max retries exceeded with url: /fapi/v1/klines?symbol=RLCUSDT&interval=1h&endTime=1798147951231&limit=100 (Caused by ProxyError('Unable to connect to proxy', ConnectTimeoutError(<HTTPSConnection(host='103.120.175.243', port=9191) at 0x70b445166e90>, 'Connection to 103.120.175.243 timed out. (connect timeout=20)')))",
       "expires_at": "2026-12-24T21:45:00+00:00",
       "status": "FILLED",
       "created_at": "2026-12-24T21:13:27.532331+00:00",
