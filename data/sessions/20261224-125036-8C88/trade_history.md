@@ -12,3 +12,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T07:15:00.141579+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LUMIAUSDT LONG — CANCELED
+- Trade ID: `LUMIAUSDT-20261224-143051-0CACA1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T07:30:53.038991+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
