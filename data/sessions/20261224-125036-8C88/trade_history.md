@@ -396,3 +396,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T15:00:00.195758+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## LUNA2USDT LONG — CANCELED
+- Trade ID: `LUNA2USDT-20261224-220322-291485`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:03:26.062259+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
