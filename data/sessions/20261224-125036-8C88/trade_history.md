@@ -198,3 +198,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:02:45.148669+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ETHWUSDT LONG — CANCELED
+- Trade ID: `ETHWUSDT-20261224-190338-30002D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:03:41.141689+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
