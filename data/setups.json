@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-24T21:59:46.958257+00:00",
+  "updated_at": "2026-12-24T22:00:13.847937+00:00",
   "active_trades": [
     {
       "trade_id": "REDUSDT-20261224-154649-00BBA6",
@@ -564,7 +564,7 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "ACTIVE",
+      "ema_exit_state": "BACKFILL_PENDING",
       "ema_exit_last_open_ms": 1798135200000,
       "ema_exit_last_fast": "0.007223911375895492",
       "ema_exit_last_slow": "0.0071307609751828285",
@@ -577,7 +577,7 @@
       "ema_exit_order_id": null,
       "ema_exit_order_status": "NOT_SUBMITTED",
       "ema_exit_attempts": 0,
-      "ema_exit_last_error": null,
+      "ema_exit_last_error": "H1 event gap: last=1798135200000, current=1798146000000; reconstructing closed candles.",
       "expires_at": "2026-12-24T17:00:00+00:00",
       "status": "FILLED",
       "created_at": "2026-12-24T16:28:57.127839+00:00",
