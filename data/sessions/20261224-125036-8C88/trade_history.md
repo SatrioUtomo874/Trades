@@ -342,3 +342,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T13:45:03.230293+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XMRUSDT LONG — EXPIRED
+- Trade ID: `XMRUSDT-20261224-201839-08CC8F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T14:00:00.343405+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ALGOUSDT LONG — EXPIRED
+- Trade ID: `ALGOUSDT-20261224-201537-BCD915`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T14:00:01.730028+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## UMAUSDT LONG — EXPIRED
+- Trade ID: `UMAUSDT-20261224-201827-E3D4DB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T14:00:03.355778+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ENSOUSDT LONG — EXPIRED
+- Trade ID: `ENSOUSDT-20261224-201637-2AAB4E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T14:00:04.459030+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## NEWTUSDT LONG — EXPIRED
+- Trade ID: `NEWTUSDT-20261224-201720-A0B427`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T14:00:05.562674+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
