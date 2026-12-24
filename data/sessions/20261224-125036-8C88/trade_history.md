@@ -240,3 +240,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:31:35.005652+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TAIKOUSDT LONG — CANCELED
+- Trade ID: `TAIKOUSDT-20261224-193351-F2DA64`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:33:58.760143+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
