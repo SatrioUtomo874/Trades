@@ -564,3 +564,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T20:51:51.860913+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## GOATUSDT LONG — CANCELED
+- Trade ID: `GOATUSDT-20261225-040334-943C09`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T21:03:38.241933+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
