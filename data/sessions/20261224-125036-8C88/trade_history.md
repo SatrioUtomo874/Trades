@@ -204,3 +204,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:03:41.141689+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HEMIUSDT LONG — CANCELED
+- Trade ID: `HEMIUSDT-20261224-190600-AD522D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:06:06.445475+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
