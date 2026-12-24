@@ -390,3 +390,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T14:45:03.152234+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ALPINEUSDT LONG — EXPIRED
+- Trade ID: `ALPINEUSDT-20261224-212826-C64334`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T15:00:00.195758+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
