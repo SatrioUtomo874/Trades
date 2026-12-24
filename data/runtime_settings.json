@@ -421,10 +421,10 @@
     "M15:SIRENUSDT": 1798099200000,
     "M15:SKLUSDT": 1798099200000,
     "M15:SKRUSDT": 1798099200000,
-    "M15:SKYAIUSDT": 1798098300000,
-    "M15:SKYUSDT": 1798098300000,
-    "M15:SLPUSDT": 1798098300000,
-    "M15:SLXUSDT": 1798098300000,
+    "M15:SKYAIUSDT": 1798099200000,
+    "M15:SKYUSDT": 1798099200000,
+    "M15:SLPUSDT": 1798099200000,
+    "M15:SLXUSDT": 1798099200000,
     "M15:SNXUSDT": 1798098300000,
     "M15:SOLUSDT": 1798098300000,
     "M15:SOLVUSDT": 1798098300000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 396,
+  "scan_resume_cursor": 400,
   "scan_resume_boundary_ms": 1798099200000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-24T08:10:00.826316+00:00"
+  "updated_at": "2026-12-24T08:10:05.573976+00:00"
 }
