@@ -282,3 +282,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:45:57.063082+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TRUMPUSDT LONG — CANCELED
+- Trade ID: `TRUMPUSDT-20261224-194615-097AC2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:46:19.464031+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
