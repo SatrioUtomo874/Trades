@@ -18,3 +18,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T07:30:53.038991+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SUSHIUSDT LONG — CANCELED
+- Trade ID: `SUSHIUSDT-20261224-143106-3D1445`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T07:31:07.735676+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
