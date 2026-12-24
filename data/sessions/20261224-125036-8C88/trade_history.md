@@ -30,3 +30,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T07:45:54.932448+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## YFIUSDT LONG — CANCELED
+- Trade ID: `YFIUSDT-20261224-144649-2C9DD1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T07:46:51.656113+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
