@@ -13,7 +13,7 @@
   "h1_exit_enabled": false,
   "mirror_enabled": false,
   "mtm_peak": "100.0528870720490546755237609",
-  "mtm_max_dd": "0.53065228259501065155454083",
+  "mtm_max_dd": "0.56959329034008735907587983",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
   "supertrend_factor": 3.0,
@@ -424,12 +424,23 @@
     "M15:SKYAIUSDT": 1798092900000,
     "M15:SKYUSDT": 1798092900000,
     "M15:SLPUSDT": 1798092900000,
-    "M15:SLXUSDT": 1798092900000
+    "M15:SLXUSDT": 1798092900000,
+    "M15:SNXUSDT": 1798092900000,
+    "M15:SOLUSDT": 1798092900000,
+    "M15:SOLVUSDT": 1798092900000,
+    "M15:SOMIUSDT": 1798092900000,
+    "M15:SONICUSDT": 1798092900000,
+    "M15:SOONUSDT": 1798092900000,
+    "M15:SOPHUSDT": 1798092900000,
+    "M15:SPACEUSDT": 1798092900000,
+    "M15:SPELLUSDT": 1798092900000,
+    "M15:SPKUSDT": 1798092900000,
+    "M15:SPORTFUNUSDT": 1798092900000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 400,
+  "scan_resume_cursor": 411,
   "scan_resume_boundary_ms": 1798092000000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-24T06:19:46.983344+00:00"
+  "updated_at": "2026-12-24T06:20:19.727153+00:00"
 }
