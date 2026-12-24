@@ -42,3 +42,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T08:03:01.480647+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## THEUSDT LONG — EXPIRED
+- Trade ID: `THEUSDT-20261224-143109-88E04B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T08:15:00.327487+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
