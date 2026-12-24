@@ -144,3 +144,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T09:46:24.338080+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BEATUSDT LONG — CANCELED
+- Trade ID: `BEATUSDT-20261224-170019-F1409C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T10:00:22.238115+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
