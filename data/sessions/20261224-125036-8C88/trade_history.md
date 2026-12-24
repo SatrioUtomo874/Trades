@@ -756,3 +756,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T23:26:48.256504+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1000RATSUSDT LONG — CANCELED
+- Trade ID: `1000RATSUSDT-20261225-064615-12CBCA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T23:46:24.464558+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
