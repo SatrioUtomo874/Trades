@@ -24,3 +24,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T07:31:07.735676+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DRIFTUSDT LONG — CANCELED
+- Trade ID: `DRIFTUSDT-20261224-144553-7998D7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T07:45:54.932448+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
