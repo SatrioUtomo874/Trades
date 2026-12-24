@@ -114,3 +114,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T09:00:00.430454+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## JASMYUSDT LONG — CANCELED
+- Trade ID: `JASMYUSDT-20261224-160041-536102`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T09:00:44.361089+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
