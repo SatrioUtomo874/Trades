@@ -306,3 +306,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T12:52:56.528358+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MERLUSDT LONG — CANCELED
+- Trade ID: `MERLUSDT-20261224-195353-736FA2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T12:54:02.205794+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
