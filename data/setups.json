@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-24T21:37:55.959098+00:00",
+  "updated_at": "2026-12-24T21:40:38.324583+00:00",
   "active_trades": [
     {
       "trade_id": "REDUSDT-20261224-154649-00BBA6",
@@ -1384,8 +1384,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-24T21:31:14.022478+00:00",
-      "entry_trigger_price": "0.01313",
+      "entry_triggered_at": "2026-12-24T21:40:35.352611+00:00",
+      "entry_trigger_price": "0.01309571",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
@@ -1896,8 +1896,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-24T21:30:56.747132+00:00",
-      "entry_trigger_price": "0.27091792",
+      "entry_triggered_at": "2026-12-24T21:40:34.144626+00:00",
+      "entry_trigger_price": "0.2708974",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
