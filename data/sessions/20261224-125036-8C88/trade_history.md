@@ -696,3 +696,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T22:42:23.063546+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## API3USDT LONG — EXPIRED
+- Trade ID: `API3USDT-20261225-051934-4F81B7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T23:00:07.667250+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CARVUSDT LONG — EXPIRED
+- Trade ID: `CARVUSDT-20261225-052122-1F6D62`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T23:00:09.267422+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MEMEUSDT LONG — EXPIRED
+- Trade ID: `MEMEUSDT-20261225-052513-86DFA0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T23:00:19.752609+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CETUSUSDT LONG — EXPIRED
+- Trade ID: `CETUSUSDT-20261225-052134-872276`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T23:00:24.258292+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
