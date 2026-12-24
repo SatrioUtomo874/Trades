@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 from __future__ import annotations
 
-"""Volumatic v2.4.0 mirrored live engine.
+"""Volumatic Trend M15 + H4 EMA + M15 Supertrend + H1 inverse EMA exit engine.
 
-Analysis: confirmed M15 Volumatic LEN40 bubble; final-side ALT H4 EMA9/21,
-BTC H4 EMA9/21 and H1 EMA9/21 entry filters; M15 Supertrend ATR10 Factor3.
-Original target is 3R, optionally extended to an unmitigated Volume Liquidity
-pool up to 4R. The final trade mirrors the signal direction and swaps the
-absolute original SL/TP levels. Those prices remain fixed after the fill.
-Filled trades exit by fixed SL/TP or a confirmed inverse H1 EMA9/21 cross;
-there is no Supertrend trailing or M15 opposite-bubble force close. An opposite
-M15 source bubble cancels only an unfilled pending trace.
+The lifecycle functions on_start(), handle_update(), and on_stop() remain
+available to an external launcher. Running this file directly also starts a
+local Telegram Bot API long-polling adapter, so no separate try.py is needed.
 
-The main process owns Binance REST/private execution, WebSocket streams,
-Telegram, PAPER/REAL ledger, scanner, logging, safety controls and persistence.
+The strategy combines confirmed M15 Volumatic bubble flips, the latest
+closed H4 EMA direction filter, and M15 Supertrend SL. TP starts at the configurable RR_MIN, then extends to the furthest unmitigated
+Volume Liquidity Trend pool across M5/M15/H1/H4, capped by configurable RR_MAX.
+Entries are MARKET-on-touch: a signal stores its entry level locally, the
+market WebSocket watches it, and one MARKET order is sent when price touches
+the level; closePosition TP/SL are installed right after the fill.
+The main process owns Binance REST/private execution, WebSocket prices,
+Telegram, PAPER/REAL ledger, scanner schedule, logging and GitHub history.
 """
 
 import asyncio
@@ -67,6 +68,11 @@ except ImportError:
 
 import strategy as volumatic
 
+try:  # batasi arena malloc agar banyak thread tidak menggandakan heap
+    ctypes.CDLL("libc.so.6").mallopt(-8, 2)
+except Exception:
+    pass
+
 # Fail fast on an incompatible/stale strategy module. try.py installs the exact
 # STRATEGY_FILE as sys.modules["strategy"] before executing this engine.
 if not isinstance(getattr(volumatic, "TIMEFRAME_MS", None), dict) or not {"M15", "H4"}.issubset(volumatic.TIMEFRAME_MS):
@@ -75,17 +81,22 @@ if not isinstance(getattr(volumatic, "TIMEFRAME_INTERVALS", None), dict) or not 
     raise RuntimeError("strategy module mismatch: TIMEFRAME_INTERVALS M15/H4 tidak tersedia.")
 if str(getattr(volumatic, "STRATEGY_VERSION", "")) != "2.4.0":
     raise RuntimeError(
-        "strategy module mismatch: dibutuhkan STRATEGY_VERSION 2.4.0 (M15 LEN40, H4 EMA9/21, ST10x3). "
-        "Sinkronkan main.py dan strategy.py."
+        "strategy module mismatch: dibutuhkan STRATEGY_VERSION 2.4.0 "
+        "dengan RR_MIN/RR_MAX configurable dan Volume Liquidity TP. Sinkronkan main.py dan strategy.py."
     )
 if (
-    not callable(getattr(volumatic, "detect_backtest_signal", None))
-    or not callable(getattr(volumatic, "h1_ema_filter_state", None))
-    or not callable(getattr(volumatic, "ema_sma_seeded", None))
-    or int(getattr(volumatic, "DEFAULT_TREND_LENGTH", 0)) != 40
-    or tuple(getattr(volumatic, "DEFAULT_EMA_FILTER_LENGTH", ())) != (9, 21)
+    not callable(getattr(volumatic, "normalize_trend_length", None))
+    or not hasattr(volumatic, "DEFAULT_TREND_LENGTH")
+    or int(getattr(volumatic, "DEFAULT_TREND_LENGTH", 0)) != 100
+    or not callable(getattr(volumatic, "normalize_supertrend_atr_length", None))
+    or not callable(getattr(volumatic, "normalize_supertrend_factor", None))
+    or not callable(getattr(volumatic, "normalize_rr_value", None))
+    or not callable(getattr(volumatic, "normalize_rr_range", None))
 ):
-    raise RuntimeError("strategy module mismatch: API v2.4.0 / EMA9-21 mirror tidak lengkap.")
+    raise RuntimeError(
+        "strategy module mismatch: API /length, SuperTrend ATR/Factor, atau RR_MIN/RR_MAX tidak tersedia. "
+        "Sinkronkan main.py dan strategy.py dengan versi Volumatic configurable SuperTrend."
+    )
 
 # ---------------------------------------------------------------------------
 # Environment and runtime configuration
@@ -152,7 +163,6 @@ HISTORY_MARKDOWN_PATH = "data/trade_history.md"
 NOTES_PATH = "data/notes.json"
 SETUPS_PATH = "data/setups.json"
 RUNTIME_SETTINGS_PATH = "data/runtime_settings.json"
-BANNED_SYMBOLS_PATH = "data/banned_symbols.json"
 REAL_GUARD_PATH = "data/real_equity_guard.json"
 DEFERRED_COMMANDS_PATH = "data/deferred_commands.json"
 BINANCE_COOLDOWN_PATH = "data/binance_cooldown_state.json"
@@ -185,14 +195,7 @@ H1_MS = 3_600_000
 EMA_EXIT_INIT_RETRY_SECONDS = 30.0
 EMA_EXIT_RECONCILE_SECONDS = 20.0
 EMA_EXIT_UNKNOWN_RECHECK_SECONDS = 120.0
-SIGNAL_TF = volumatic.SIGNAL_TIMEFRAME
-SIGNAL_MS = int(volumatic.TIMEFRAME_MS[SIGNAL_TF])
-SIGNAL_API = volumatic.TIMEFRAME_INTERVALS[SIGNAL_TF]
-SIGNAL_STREAM = f"kline_{SIGNAL_API}"
-TREND_API = volumatic.TIMEFRAME_INTERVALS[volumatic.TREND_TIMEFRAME]
-TREND_MS = int(volumatic.TIMEFRAME_MS[volumatic.TREND_TIMEFRAME])
-NO_SLTP = "NO_SLTP"
-ENTRY_ORDER_TTL_SECONDS = 60 * 60  # legacy GTC uses order creation; v5 signal trace expiry comes from the signal
+ENTRY_ORDER_TTL_SECONDS = 60 * 60  # local M15 signal trace expires 1h after bubble; legacy GTC uses order creation
 REAL_POSITION_SETTLE_SECONDS = 15.0  # grace window after a WebSocket fill before REST position reconciliation
 POSITION_CACHE_MAX_AGE_SECONDS = 30.0
 BALANCE_STALE_SECONDS = 60.0
@@ -203,7 +206,8 @@ HISTORY_REFRESH_SECONDS = 30
 AUTOSTOP_CHECK_SECONDS = 5.0
 AUTOSTOP_BALANCE_REFRESH_SECONDS = 60.0
 AUTOSTOP_PERSIST_SECONDS = 60.0
-STATS_REFRESH_SECONDS = 15.0  # Telegram dashboard refresh; uses local caches only
+HISTORY_EVENTS_MAX = 1000
+HISTORY_EVENTS_FLUSH_SECONDS = 60.0
 MEMORY_SOFT_LIMIT_MB = float(os.getenv("MEMORY_SOFT_LIMIT_MB", "360") or "360")
 
 DEFAULT_MARGIN_USDT = Decimal(os.getenv("DEFAULT_MARGIN_USDT", "0.5") or "0.5")
@@ -243,59 +247,13 @@ MAINTENANCE_POLL_SECONDS = 2.0
 # Base request remains 499 candles. _kline_history_limit() expands history only
 # when /length is raised, capped below Binance USD-M per-request maximum.
 KLINE_HISTORY = max(400, min(499, int(os.getenv("VOLUMATIC_KLINE_HISTORY", "499") or "499")))
-# BTC is excluded from the ALT-coin scan universe, but is still fetched as the
-# mandatory H4 EMA market-regime reference for every scan cycle.
-BTC_EMA_FILTER_SYMBOL = "BTCUSDT"
-# BTC and ETH are always excluded from the ALT-coin strategy universe; optional
-# environment exclusions are additive and cannot re-enable either benchmark.
-EXCLUDED_SYMBOLS = {"BTCUSDT", "ETHUSDT"} | {
-    x.strip().upper() for x in (os.getenv("EXCLUDED_SYMBOLS", "") or "").split(",") if x.strip()
+EXCLUDED_SYMBOLS = {
+    x.strip().upper() for x in (os.getenv("EXCLUDED_SYMBOLS", "BTCUSDT,ETHUSDT") or "").split(",") if x.strip()
 }
-STRATEGY_PROFILE = "H4_CONFLUENCE_V1"
+BTC_EMA_FILTER_SYMBOL = "BTCUSDT"  # TradingView BTCUSDT.P USD-M perpetual reference
 
 REAL_PRIORITY: contextvars.ContextVar[bool] = contextvars.ContextVar("real_priority", default=False)
 REAL_EARLY: contextvars.ContextVar[bool] = contextvars.ContextVar("real_early", default=False)
-FORCED_CLOSE_PRIORITY: contextvars.ContextVar[bool] = contextvars.ContextVar("forced_close_priority", default=False)
-FC_ATR_PERIOD = 14
-FC_ATR_MULTIPLIER = 2.5        # ATR(14) M1 live >= 2.5x rata-rata ATR(14) M1 koin itu -> mode waspada
-FC_ATR_BASE_CANDLES = 60       # rata-rata ATR(14) dari 60 candle M1 closed terakhir
-FC_ADVERSE_MOVE_PCT = 0.8      # close M5 bergerak >= 0.8% berlawanan arah posisi -> forced close
-FC_ALERT_M5_CHECKS = 3         # waspada dicek pada 3 close M5 berturut-turut, lalu padam
-FC_IDLE_KEEP_SECONDS = 600.0   # state koin dipertahankan 10 menit setelah tidak ada trade
-FC_CONCURRENCY = 8
-LOSS_CUT_ENABLED = True
-LOSS_CUT_PCT = Decimal("10")   # floating <= -10% (gerak harga vs entry, sama seperti % di /stats) -> cut market
-LOSS_CUT_REASON = "FORCED_CLOSE_LOSS_CUT"
-MIRROR_ENTRY_AT_LEVEL = True   # trade mirror: entry hanya saat harga menyentuh level entry (konfirmasi), dari sisi mana pun
-FC_MAX_PASSES = 3
-
-
-class _NullAsyncLock:
-    async def __aenter__(self) -> None:
-        return None
-
-    async def __aexit__(self, *exc: Any) -> bool:
-        return False
-
-
-class _FcPair:
-    def __init__(self) -> None:
-        self.m1: deque = deque(maxlen=200)  # closed M1: (t, o, h, l, c)
-        self.atr_hist: deque = deque(maxlen=FC_ATR_BASE_CANDLES + 1)
-        self.atr_closed: float | None = None
-        self.m5_open: tuple[int, float] | None = None
-        self.alert = False
-        self.ref = 0.0
-        self.m5_t = 0
-        self.checks = 0
-        self.peak_ratio = 0.0
-        self.last_ratio: float | None = None
-        self.need_calm = False
-        self.idle_since: float | None = None
-
-
-_FC_NULL_LOCK = _NullAsyncLock()
-FC_SEMAPHORE = asyncio.Semaphore(FC_CONCURRENCY)
 
 if not ALLOWED_USER_ID:
     raise RuntimeError("ALLOWED_USER_ID belum diset.")
@@ -463,7 +421,7 @@ def directional_reward_r(
 def is_valid_liquidity_reward_r(
     value: Decimal | None,
     rr_min: Decimal = Decimal("3"),
-    rr_max: Decimal = Decimal("5"),
+    rr_max: Decimal = Decimal("4"),
 ) -> bool:
     """A liquidity TP must remain inside the trade's configured RR band."""
     if value is None:
@@ -624,11 +582,11 @@ def compute_quantity(entry: Decimal, margin: Decimal, leverage: int, filters: di
     return qty, "OK"
 
 
-def rss_mb() -> float:
+def rss_mb(field: str = "VmRSS:") -> float:
     try:
         with open("/proc/self/status", encoding="utf-8") as handle:
             for line in handle:
-                if line.startswith("VmRSS:"):
+                if line.startswith(field):
                     return int(line.split()[1]) / 1024.0
     except Exception:
         pass
@@ -711,14 +669,14 @@ class Trade:
     bubble_price: Decimal
     signal_atr: Decimal | None
     reference_sl: Decimal | None      # M15 Supertrend line from confirmed signal candle
-    entry: Decimal                    # v4: visual bubble-candle close retest target; legacy rows retain their saved entry
-    expires_at: datetime              # v4: four-candle visual-marker trace expiry; legacy rows retain old deadline
+    entry: Decimal                    # LIMIT price
+    expires_at: datetime              # bubble formation time + one-hour trace TTL
     bubble_time: datetime | None = None  # M15 candle open on which the bubble formed
     stop_loss: Decimal | None = None
     take_profit: Decimal | None = None
     rr_target: Decimal = Decimal("3")  # legacy alias; always equals this trade's RR_MIN
     rr_min: Decimal = Decimal("3")
-    rr_max: Decimal = Decimal("5")
+    rr_max: Decimal = Decimal("4")
     take_profit_source: str = "RR_MIN_BASE"
     take_profit_rr: Decimal = Decimal("3")
     liquidity_pool_price: Decimal | None = None
@@ -727,8 +685,6 @@ class Trade:
     supertrend_factor: float = volumatic.SUPERTREND_FACTOR
     sl_algo_id: int | None = None
     tp_algo_id: int | None = None
-    # Older wider trailing stops are retained here until Binance confirms cancel.
-    retired_sl_algo_orders: list[dict[str, Any]] = field(default_factory=list)
     sl_client_algo_id: str | None = None
     tp_client_algo_id: str | None = None
     sl_algo_status: str = "NOT_PLACED"
@@ -739,26 +695,17 @@ class Trade:
     protection_exit_reason: str | None = None
     sl_submit_ambiguous: bool = False
     tp_submit_ambiguous: bool = False
-    signal_close_price: Decimal | None = None  # v4: close of the visual bubble candle; legacy field semantics are preserved
-    ema_filter_length: int | tuple[int, int] | None = (9, 21)
+    signal_close_price: Decimal | None = None  # close of the M15 signal candle
+    ema_filter_length: int | tuple[int, int] | None = 100
     ema_filter_value: Decimal | None = None
     ema_filter_slow_value: Decimal | None = None
     ema_filter_passed: bool | None = None
-    # Legacy EMA/H1 fields are retained only to deserialize and safely manage
-    # pre-v4 filled positions; new v4 trades do not use these fields.
-    ema_exit_fast_length: int | None = None
-    ema_exit_slow_length: int | None = None
-    ema_exit_config_source: str = "NOT_SET"
-    # Legacy exit fields carry pre-v4 M15 forced-exit state so old filled
-    # positions can finish under their original management after migration.
-    ema_exit_state: str = "DISABLED"
+    # H1 inverse-EMA exit state. EMA levels are seeded from closed H1 candles
+    # using the same SMA-seeded recurrence as backtest(10).py.
+    ema_exit_state: str = "UNINITIALIZED"
     ema_exit_last_open_ms: int = 0
     ema_exit_last_fast: Decimal | None = None
     ema_exit_last_slow: Decimal | None = None
-    ema_exit_last_close: Decimal | None = None
-    # On an OFF->ON transition, closed candles at/before this boundary are
-    # baseline only; they must not cause a delayed forced close.
-    ema_exit_ignore_cross_until_ms: int = 0
     ema_exit_trigger_close_ms: int | None = None
     ema_exit_trigger_price: Decimal | None = None
     ema_exit_reason: str | None = None
@@ -769,8 +716,8 @@ class Trade:
     ema_exit_last_error: str | None = None
     status: str = "PENDING"
     created_at: datetime = field(default_factory=now_utc)
-    entry_order_created_at: datetime | None = None  # actual local/Binance MARKET dispatch timestamp
-    entry_window_closes_at: datetime | None = None  # next M15 candle close; entry-window deadline
+    entry_order_created_at: datetime | None = None  # actual local/Binance LIMIT creation timestamp
+    entry_window_closes_at: datetime | None = None  # next M15 candle close; deadline to CREATE the LIMIT
     filled_at: datetime | None = None
     closed_at: datetime | None = None
     fill_price: Decimal | None = None
@@ -805,49 +752,21 @@ class Trade:
     pending_cancel_reason: str | None = None
     last_ws_event_key: str | None = None
     late_fill_during_api_cooldown: bool = False
-    # Legacy field retained for safely reconciling pre-v3 GTC orders only.
+    # Preserve an already-submitted exchange GTC LIMIT if its candle deadline
+    # passed while Binance REST was IP-banned. It remains until fill, reversal,
+    # or explicit manual cancellation.
     preserve_gtc_after_cooldown: bool = False
     # Live exchange snapshot adoption is not a local-history restore. It lets a
     # fresh /try session display/manage existing bot-created Binance exposure.
     exchange_adopted: bool = False
     exchange_adoption_source: str | None = None
-    # In v4, real_intent means a future retest-touch MARKET request. Legacy
-    # pending GTC orders are still deserialized/reconciled by their saved version.
+    # MARKET-on-touch: while waiting, `entry` is only a local watch level and no
+    # exchange order exists (real_enabled stays False). real_intent marks a setup
+    # that must be executed as a REAL MARKET order when price touches the level.
     real_intent: bool = False
     entry_inflight: bool = False  # runtime-only single-flight guard; never persisted
     entry_triggered_at: datetime | None = None
     entry_trigger_price: Decimal | None = None
-    strategy_version: str = volumatic.STRATEGY_VERSION
-    entry_touch_armed: bool = False
-    entry_cross_from: str = ""
-    entry_touch_missed: bool = False
-    trailing_last_close_ms: int = 0
-    trailing_last_st: Decimal | None = None
-    trailing_last_reason: str | None = None
-    # A trailing STOP_MARKET POST may succeed even if the response is lost.
-    # Persist its clientAlgoId/trigger so restart/retry performs lookup only and
-    # never submits a duplicate stop with a new client ID.
-    trailing_pending_algo_client_id: str | None = None
-    trailing_pending_algo_trigger: Decimal | None = None
-    # Durable cancel-confirm-replace state for Binance closePosition Algo SLs.
-    # Binance rejects overlapping closePosition conditional orders (-4130), so
-    # the previous stop must be confirmed terminal before a tighter one is sent.
-    trailing_replace_phase: str | None = None
-    trailing_replace_old_algo_id: int | None = None
-    trailing_replace_old_client_id: str | None = None
-    trailing_replace_old_trigger: Decimal | None = None
-    trailing_replace_submit_ambiguous: bool = False
-    trailing_conflict_warning_sent: bool = False
-    # Exchange-adopted positions must have their live Algo orders inventoried
-    # before the engine is allowed to install/replace a protective stop.
-    exchange_algo_sync_complete: bool = False
-    # TP shifts with every SL trail (same price delta); the target is persisted
-    # until Binance confirms the new SL, then the TP Algo order is repriced.
-    tp_follow_st: bool = False
-    trailing_tp_target: Decimal | None = None
-    mirror_trade: bool = False
-    signal_direction: str | None = None
-    mirror_stop_source: str | None = None
 
     @property
     def entry_side(self) -> str:
@@ -875,7 +794,6 @@ class Trade:
             "supertrend_atr_length": self.supertrend_atr_length,
             "supertrend_factor": self.supertrend_factor,
             "sl_algo_id": self.sl_algo_id, "tp_algo_id": self.tp_algo_id,
-            "retired_sl_algo_orders": list(self.retired_sl_algo_orders),
             "sl_client_algo_id": self.sl_client_algo_id, "tp_client_algo_id": self.tp_client_algo_id,
             "sl_algo_status": self.sl_algo_status, "tp_algo_status": self.tp_algo_status,
             "protection_state": self.protection_state, "protection_error": self.protection_error,
@@ -887,15 +805,10 @@ class Trade:
             "ema_filter_value": decimal_to_str(self.ema_filter_value),
             "ema_filter_slow_value": decimal_to_str(self.ema_filter_slow_value),
             "ema_filter_passed": self.ema_filter_passed,
-            "ema_exit_fast_length": self.ema_exit_fast_length,
-            "ema_exit_slow_length": self.ema_exit_slow_length,
-            "ema_exit_config_source": self.ema_exit_config_source,
             "ema_exit_state": self.ema_exit_state,
             "ema_exit_last_open_ms": int(self.ema_exit_last_open_ms or 0),
             "ema_exit_last_fast": decimal_to_str(self.ema_exit_last_fast),
             "ema_exit_last_slow": decimal_to_str(self.ema_exit_last_slow),
-            "ema_exit_last_close": decimal_to_str(self.ema_exit_last_close),
-            "ema_exit_ignore_cross_until_ms": int(self.ema_exit_ignore_cross_until_ms or 0),
             "ema_exit_trigger_close_ms": self.ema_exit_trigger_close_ms,
             "ema_exit_trigger_price": decimal_to_str(self.ema_exit_trigger_price),
             "ema_exit_reason": self.ema_exit_reason,
@@ -934,28 +847,8 @@ class Trade:
             "real_intent": self.real_intent,
             "entry_triggered_at": iso_utc(self.entry_triggered_at) if self.entry_triggered_at else None,
             "entry_trigger_price": decimal_to_str(self.entry_trigger_price),
-            "strategy_name": volumatic.STRATEGY_NAME, "strategy_version": self.strategy_version,
-            "entry_touch_armed": bool(self.entry_touch_armed),
-            "entry_cross_from": str(self.entry_cross_from or ""),
-            "entry_touch_missed": bool(self.entry_touch_missed),
-            "trailing_last_close_ms": int(self.trailing_last_close_ms or 0),
-            "trailing_last_st": decimal_to_str(self.trailing_last_st),
-            "trailing_last_reason": self.trailing_last_reason,
-            "trailing_pending_algo_client_id": self.trailing_pending_algo_client_id,
-            "trailing_pending_algo_trigger": decimal_to_str(self.trailing_pending_algo_trigger),
-            "trailing_replace_phase": self.trailing_replace_phase,
-            "trailing_replace_old_algo_id": self.trailing_replace_old_algo_id,
-            "trailing_replace_old_client_id": self.trailing_replace_old_client_id,
-            "trailing_replace_old_trigger": decimal_to_str(self.trailing_replace_old_trigger),
-            "trailing_replace_submit_ambiguous": bool(self.trailing_replace_submit_ambiguous),
-            "trailing_conflict_warning_sent": bool(self.trailing_conflict_warning_sent),
-            "tp_follow_st": bool(self.tp_follow_st),
-            "trailing_tp_target": decimal_to_str(self.trailing_tp_target),
-            "mirror_trade": bool(self.mirror_trade),
-            "signal_direction": self.signal_direction,
-            "mirror_stop_source": self.mirror_stop_source,
-            "exchange_algo_sync_complete": bool(self.exchange_algo_sync_complete),
-            "entry_reason": "M15 Volumatic LEN40 confirmed bubble, final-side ALT/BTC H4 and H1 EMA9/21 filters; mirrored direction with absolute SL/TP swapped; fixed exits plus inverse H1 EMA9/21 cross",
+            "strategy_name": volumatic.STRATEGY_NAME, "strategy_version": volumatic.STRATEGY_VERSION,
+            "entry_reason": f"Confirmed M15 Volumatic bubble + H4 EMA; entry level = next M15 OPEN; TP baseline {self.rr_min}R with farthest unmitigated Volume Liquidity Trend pool across M5/M15/H1/H4 up to {self.rr_max}R",
             "price_exp_reason": (
                 "Unfilled local entry watch expires 1 hour after the M15 bubble candle formed; an opposite bubble cancels the trace."
             ),
@@ -1000,45 +893,6 @@ class Trade:
             saved_entry_window_closes_at = signal_time + timedelta(milliseconds=volumatic.TIMEFRAME_MS["M15"])
         saved_real_enabled = bool(row.get("real_enabled"))
         saved_real_state = str(row.get("real_state") or ("REAL_PENDING" if saved_real_enabled else "SIMULATION")).upper()
-        saved_retired_sl_orders: list[dict[str, Any]] = []
-        raw_retired_sl_orders = row.get("retired_sl_algo_orders")
-        if isinstance(raw_retired_sl_orders, list):
-            for item in raw_retired_sl_orders[:100]:
-                if not isinstance(item, dict):
-                    continue
-                raw_algo_id = item.get("algo_id")
-                try:
-                    parsed_algo_id = int(raw_algo_id) if raw_algo_id not in (None, "") else None
-                except (TypeError, ValueError, OverflowError):
-                    parsed_algo_id = None
-                parsed_client_id = str(item.get("client_id") or "").strip()
-                if parsed_algo_id is not None or parsed_client_id:
-                    saved_retired_sl_orders.append({
-                        "algo_id": parsed_algo_id, "client_id": parsed_client_id,
-                    })
-        try:
-            saved_ema_filter_length = volumatic.normalize_ema_filter_length(row.get("ema_filter_length"))
-        except (TypeError, ValueError):
-            saved_ema_filter_length = None
-
-        def saved_positive_period(key: str) -> int | None:
-            raw = row.get(key)
-            if raw in (None, ""):
-                return None
-            try:
-                value = int(raw)
-            except (TypeError, ValueError, OverflowError):
-                return None
-            return value if value > 0 and str(raw).strip() in {str(value), f"+{value}"} else None
-
-        saved_h1_fast = saved_positive_period("ema_exit_fast_length")
-        saved_h1_slow = saved_positive_period("ema_exit_slow_length")
-        if saved_h1_fast is None or saved_h1_slow is None:
-            if isinstance(saved_ema_filter_length, tuple):
-                saved_h1_fast, saved_h1_slow = saved_ema_filter_length
-        saved_h1_source = str(row.get("ema_exit_config_source") or "").strip()
-        if not saved_h1_source:
-            saved_h1_source = "LEGACY_TRADE_EMA_PAIR" if saved_h1_fast and saved_h1_slow else "NO_DUAL_EMA_SNAPSHOT"
         saved_entry_order_created_at = parse_iso(row.get("entry_order_created_at"))
         # Backward compatibility for records written before entry_order_created_at existed.
         # Local M15 traces use bubble_time as their expiry anchor; exchange-side
@@ -1078,7 +932,6 @@ class Trade:
             supertrend_factor=saved_supertrend_factor,
             sl_algo_id=int(row["sl_algo_id"]) if row.get("sl_algo_id") not in (None, "") else None,
             tp_algo_id=int(row["tp_algo_id"]) if row.get("tp_algo_id") not in (None, "") else None,
-            retired_sl_algo_orders=saved_retired_sl_orders,
             sl_client_algo_id=row.get("sl_client_algo_id"), tp_client_algo_id=row.get("tp_client_algo_id"),
             sl_algo_status=str(row.get("sl_algo_status") or "NOT_PLACED"),
             tp_algo_status=str(row.get("tp_algo_status") or "NOT_PLACED"),
@@ -1110,19 +963,14 @@ class Trade:
             entry_client_order_id=row.get("entry_client_order_id"), real_error=row.get("real_error"),
             real_submit_ambiguous=bool(row.get("real_submit_ambiguous", False)),
             signal_close_price=dec("signal_close_price", dec("entry", Decimal("0"))),
-            ema_filter_length=saved_ema_filter_length,
+            ema_filter_length=volumatic.normalize_ema_filter_length(row.get("ema_filter_length")),
             ema_filter_value=dec("ema_filter_value"),
             ema_filter_slow_value=dec("ema_filter_slow_value"),
             ema_filter_passed=(bool(row.get("ema_filter_passed")) if row.get("ema_filter_passed") is not None else None),
-            ema_exit_fast_length=saved_h1_fast,
-            ema_exit_slow_length=saved_h1_slow,
-            ema_exit_config_source=saved_h1_source,
             ema_exit_state=str(row.get("ema_exit_state") or "UNINITIALIZED").upper(),
             ema_exit_last_open_ms=max(0, int(row.get("ema_exit_last_open_ms") or 0)),
             ema_exit_last_fast=dec("ema_exit_last_fast"),
             ema_exit_last_slow=dec("ema_exit_last_slow"),
-            ema_exit_last_close=dec("ema_exit_last_close"),
-            ema_exit_ignore_cross_until_ms=max(0, int(row.get("ema_exit_ignore_cross_until_ms") or 0)),
             ema_exit_trigger_close_ms=(int(row["ema_exit_trigger_close_ms"]) if row.get("ema_exit_trigger_close_ms") not in (None, "") else None),
             ema_exit_trigger_price=dec("ema_exit_trigger_price"),
             ema_exit_reason=row.get("ema_exit_reason"),
@@ -1143,27 +991,6 @@ class Trade:
             real_intent=bool(row.get("real_intent", False)),
             entry_triggered_at=parse_iso(row.get("entry_triggered_at")),
             entry_trigger_price=dec("entry_trigger_price"),
-            strategy_version=str(row.get("strategy_version") or "3.0.0"),
-            entry_touch_armed=bool(row.get("entry_touch_armed", False)),
-            entry_cross_from=str(row.get("entry_cross_from") or ""),
-            entry_touch_missed=bool(row.get("entry_touch_missed", False)),
-            trailing_last_close_ms=max(0, int(row.get("trailing_last_close_ms") or 0)),
-            trailing_last_st=dec("trailing_last_st"),
-            trailing_last_reason=(str(row.get("trailing_last_reason"))[:160] if row.get("trailing_last_reason") else None),
-            trailing_pending_algo_client_id=(str(row.get("trailing_pending_algo_client_id") or "").strip() or None),
-            trailing_pending_algo_trigger=dec("trailing_pending_algo_trigger"),
-            trailing_replace_phase=(str(row.get("trailing_replace_phase") or "").strip().upper() or None),
-            trailing_replace_old_algo_id=(int(row["trailing_replace_old_algo_id"]) if row.get("trailing_replace_old_algo_id") not in (None, "") else None),
-            trailing_replace_old_client_id=(str(row.get("trailing_replace_old_client_id") or "").strip() or None),
-            trailing_replace_old_trigger=dec("trailing_replace_old_trigger"),
-            trailing_replace_submit_ambiguous=bool(row.get("trailing_replace_submit_ambiguous", False)),
-            trailing_conflict_warning_sent=bool(row.get("trailing_conflict_warning_sent", False)),
-            exchange_algo_sync_complete=bool(row.get("exchange_algo_sync_complete", False)),
-            tp_follow_st=bool(row.get("tp_follow_st", False)),
-            mirror_trade=bool(row.get("mirror_trade", False)),
-            signal_direction=(str(row.get("signal_direction") or "").upper() or None),
-            mirror_stop_source=(str(row.get("mirror_stop_source") or "").strip() or None),
-            trailing_tp_target=dec("trailing_tp_target"),
         )
 
 
@@ -1179,7 +1006,6 @@ ENDPOINT_WEIGHTS = {
     "/fapi/v3/balance": 5,
     "/fapi/v2/account": 5,
     "/fapi/v1/accountConfig": 5,
-    "/fapi/v1/openAlgoOrders": 1,
     "/fapi/v1/klines": 2,  # fallback; estimator below accounts for the requested limit
     "/fapi/v1/exchangeInfo": 1,
     "/fapi/v1/time": 1,
@@ -1352,17 +1178,14 @@ class ProxyFailoverManager:
         "402 payment required", "407 proxy",
     )
 
-    def __init__(self, *, paper_only: bool = False) -> None:
-        self.paper_only = bool(paper_only)
+    def __init__(self) -> None:
         self.enabled = PROXY_AUTO_FAILOVER
         self._lock = threading.RLock()
-        # PAPER is deliberately isolated: it never falls back to the Render IP
-        # and never consumes BINANCE_PROXY_URL. Its only egress is ProxyScrape.
-        self.static_url = "" if self.paper_only else (BINANCE_PROXY_URL or "")
-        self._direct_egress = "paper:uninitialized" if self.paper_only else ("direct" if self.static_url else BINANCE_EGRESS_ID)
-        self._static_egress = "" if self.paper_only else (BINANCE_EGRESS_ID if self.static_url else "")
-        self.mode = self.AUTO if self.paper_only else (self.STATIC if self.static_url else self.DIRECT)
-        self.active_url: str = "" if self.paper_only else self.static_url
+        self.static_url = BINANCE_PROXY_URL or ""
+        self._direct_egress = "direct" if self.static_url else BINANCE_EGRESS_ID
+        self._static_egress = BINANCE_EGRESS_ID if self.static_url else ""
+        self.mode = self.STATIC if self.static_url else self.DIRECT
+        self.active_url: str = self.static_url
         self.egress_id: str = self._static_egress if self.static_url else self._direct_egress
         self.generation = 0
         self.fail_count = 0
@@ -1397,40 +1220,12 @@ class ProxyFailoverManager:
         url = self.active_url
         return {"proxy": url} if url else {}
 
-    async def wait_until_ready(self, timeout: float = 90.0) -> None:
-        """Wait for a validated ProxyScrape route; PAPER must never go DIRECT."""
-        deadline = time.monotonic() + max(1.0, float(timeout))
-        while True:
-            with self._lock:
-                ready = bool(self.active_url) and not self._needs_failover
-                enabled = self.enabled
-            if ready:
-                return
-            if not enabled:
-                raise RuntimeError("ProxyScrape failover PAPER dinonaktifkan; tidak ada route PAPER yang aman.")
-            if time.monotonic() >= deadline:
-                raise TimeoutError("Belum ada proxy ProxyScrape yang lolos tes Binance; PAPER menolak memakai IP Render.")
-            await asyncio.sleep(0.25)
-
-    def start_initial_discovery(self) -> None:
-        """Start ProxyScrape discovery in a daemon worker without blocking the bot."""
-        if self.paper_only and self.enabled:
-            self._schedule("PAPER startup: mencari proxy ProxyScrape")
-
     @property
     def home_mode(self) -> str:
-        if self.paper_only:
-            return "PROXYSCRAPE_ONLY"
         return self.STATIC if self.static_url else self.DIRECT
 
     def describe(self) -> str:
-        # An empty PAPER route means discovery is in progress, not DIRECT.
-        route = (
-            "PROXYSCRAPE-WAITING"
-            if self.paper_only and not self.active_url
-            else mask_proxy_url(self.active_url)
-        )
-        return f"{self.mode}:{route} egress={self.egress_id}"
+        return f"{self.mode}:{mask_proxy_url(self.active_url)} egress={self.egress_id}"
 
     def bind(self, loop: asyncio.AbstractEventLoop | None, listener: Any) -> None:
         self._loop = loop
@@ -1445,12 +1240,9 @@ class ProxyFailoverManager:
         # `cooldown_seconds` is the exchange-reported duration, not the bot's
         # longer local cooldown (which includes our safety margin).
         if status in (418, 451) or (
-            status == 429 and (
-                self.paper_only
-                or float(cooldown_seconds or 0.0) > PROXY_SWITCH_MIN_COOLDOWN_SECONDS
-            )
-        ) or (self.paper_only and status >= 500):
-            self._on_blocked(status, cooldown_seconds or 60.0)
+            status == 429 and float(cooldown_seconds or 0.0) > PROXY_SWITCH_MIN_COOLDOWN_SECONDS
+        ):
+            self._on_blocked(status, cooldown_seconds)
         elif status < 500 and status != 429:
             self.fail_count = 0
 
@@ -1472,7 +1264,7 @@ class ProxyFailoverManager:
             self.fail_count += 1
             count = self.fail_count
             url, mode = self.active_url, self.mode
-        if not (proxy_side or self.paper_only or count >= PROXY_FAIL_THRESHOLD):
+        if not (proxy_side or count >= PROXY_FAIL_THRESHOLD):
             log.info(
                 "[PROXY] transport error #%d/%d via %s: %s",
                 count, PROXY_FAIL_THRESHOLD, mask_proxy_url(url), low[:160],
@@ -1513,12 +1305,7 @@ class ProxyFailoverManager:
                 self.pool = [item for item in self.pool if item[0] != url]
             if self._needs_failover and self._worker_running:
                 return
-        label = (
-            {418: "IP BANNED (HTTP 418)", 451: "LOKASI DIBLOKIR (HTTP 451)"}.get(
-                status, f"SERVER/ROUTE UNAVAILABLE (HTTP {status})" if status >= 500
-                else f"RATE LIMIT PANJANG (HTTP {status})"
-            )
-        )
+        label = {418: "IP BANNED (HTTP 418)", 451: "LOKASI DIBLOKIR (HTTP 451)"}.get(status, f"RATE LIMIT PANJANG (HTTP {status})")
         log.info("[PROXY] Binance menolak egress %s: %s, ban/cooldown %.0fs", self.describe(), label, ttl)
         self._schedule(f"egress {mode} {mask_proxy_url(url)} -> {label}")
 
@@ -1563,8 +1350,6 @@ class ProxyFailoverManager:
 
     def _home_check_useful(self, now: float) -> bool:
         """A return-home probe only makes sense if it could land on a *different* route."""
-        if self.paper_only:
-            return False
         if self.mode == self.AUTO:
             return True
         if self.mode == self.DIRECT and self.static_url and now >= self.static_dead_until:
@@ -1717,8 +1502,6 @@ class ProxyFailoverManager:
         return self.blacklist.get(url, 0.0) <= time.monotonic() and url != self.static_url
 
     def _home_candidates(self, exclude_current: bool) -> list[tuple[str, str | None]]:
-        if self.paper_only:
-            return []
         now = time.monotonic()
         rows: list[tuple[str, str | None]] = []
         if self.static_url and now >= self.static_dead_until and not (exclude_current and self.mode == self.STATIC):
@@ -1760,11 +1543,7 @@ class ProxyFailoverManager:
         for _ in range(4):
             candidate = self._next_pool_entry()
             if candidate is None:
-                if refreshed or (
-                    not self.paper_only
-                    and time.monotonic() - self._last_fetch < PROXY_REFETCH_MIN_SECONDS
-                    and self._last_fetch
-                ):
+                if refreshed or time.monotonic() - self._last_fetch < PROXY_REFETCH_MIN_SECONDS and self._last_fetch:
                     break
                 refreshed = True
                 self._refresh_pool()
@@ -1772,9 +1551,6 @@ class ProxyFailoverManager:
                 if candidate is None:
                     break
             url, latency = candidate
-            if self.paper_only:
-                self._switch(self.AUTO, url, reason, latency)
-                return
             ok, detail, latency_now = self._probe(url)
             if ok:
                 self._switch(self.AUTO, url, reason, latency_now or latency)
@@ -1784,9 +1560,9 @@ class ProxyFailoverManager:
                 self.blacklist[url] = time.monotonic() + PROXY_BLACKLIST_SECONDS
                 self.pool = [item for item in self.pool if item[0] != url]
         with self._lock:
-            wait = 2.0 if self.paper_only else self._retry_backoff
-            self._retry_at = time.monotonic() + wait
-            self._retry_backoff = 2.0 if self.paper_only else min(300.0, self._retry_backoff * 2)
+            self._retry_at = time.monotonic() + self._retry_backoff
+            wait = self._retry_backoff
+            self._retry_backoff = min(300.0, self._retry_backoff * 2)
         log.info(
             "[PROXY] ===== FAILOVER GAGAL setelah %.1fs: tidak ada rute Binance yang sehat. Coba lagi %.0fs lagi "
             "(route tetap %s) =====", time.monotonic() - started, wait, self.describe(),
@@ -1846,8 +1622,6 @@ class ProxyFailoverManager:
         log.info("[PROXY] validasi selesai | diuji=%d | gagal=%d | sehat=%d", tested, failed, len(healthy))
 
     def _return_home(self) -> None:
-        if self.paper_only:
-            return
         with self._lock:
             self._home_check_at = time.monotonic() + PROXY_HOME_CHECK_SECONDS
         if not self._home_candidates(exclude_current=True):
@@ -1885,38 +1659,20 @@ class ProxyFailoverManager:
                 self.static_dead_until = 0.0
             if kind == self.DIRECT:
                 self.direct_ban_until = 0.0
-        cooldown_name = "PAPER_BINANCE_COOLDOWN" if self.paper_only else "BINANCE_COOLDOWN"
-        cooldown_gate = globals().get(cooldown_name)
-        if cooldown_gate is not None:
-            cooldown_gate.rebind(old_egress, new_egress)
+        BINANCE_COOLDOWN.rebind(old_egress, new_egress)
         old_ip = self.exit_ip
         self.exit_ip = ""
-        if self.paper_only:
-            # PAPER does not require an API-key whitelist. Never delay the route
-            # swap or scanner recovery on third-party IP-echo requests.
-            new_ip = ""
-            self._notify({
-                "kind": "switched", "reason": reason, "old": old_desc, "new": new_desc,
-                "mode": kind, "latency_ms": latency_ms, "generation": self.generation,
-                "exit_ip": "", "old_ip": old_ip,
-            })
-            threading.Thread(
-                target=self.refresh_exit_ip,
-                args=(f"background setelah switch ({reason})",),
-                name="paper-proxy-exit-ip", daemon=True,
-            ).start()
-        else:
-            new_ip = self.refresh_exit_ip(f"setelah switch ({reason})")
-            self._notify({
-                "kind": "switched", "reason": reason, "old": old_desc, "new": new_desc,
-                "mode": kind, "latency_ms": latency_ms, "generation": self.generation,
-                "exit_ip": new_ip, "old_ip": old_ip,
-            })
+        new_ip = self.refresh_exit_ip(f"setelah switch ({reason})")
         log.info(
             "[PROXY] ===== SWITCH EGRESS: %s  ->  %s | IP KELUAR BARU=%s (sebelumnya %s) | latency=%.0fms | alasan=%s "
-            "| REST + WebSocket diarahkan ke egress baru =====",
-            old_desc, new_desc, new_ip or "sedang dideteksi / tidak tersedia", old_ip or "?", latency_ms, reason,
+            "| pasang ke REST + WebSocket =====",
+            old_desc, new_desc, new_ip or "tidak terdeteksi", old_ip or "?", latency_ms, reason,
         )
+        self._notify({
+            "kind": "switched", "reason": reason, "old": old_desc, "new": new_desc,
+            "mode": kind, "latency_ms": latency_ms, "generation": self.generation,
+            "exit_ip": new_ip, "old_ip": old_ip,
+        })
 
     def _notify(self, info: dict[str, Any]) -> None:
         loop, listener = self._loop, self._listener
@@ -1940,8 +1696,7 @@ class ProxyFailoverManager:
             }
 
 
-PROXY_MANAGER = ProxyFailoverManager()  # ORIGINAL REAL egress manager: DIRECT -> static -> ProxyScrape
-PAPER_PROXY_MANAGER = ProxyFailoverManager(paper_only=True)  # PAPER: ProxyScrape ONLY
+PROXY_MANAGER = ProxyFailoverManager()
 
 
 class BinanceCooldownGate:
@@ -1950,8 +1705,7 @@ class BinanceCooldownGate:
     Keep the last ban interval on disk so an order that expired while the bot
     was offline can still be recognized after the IP cooldown has elapsed.
     """
-    def __init__(self, *, persist_state: bool = True) -> None:
-        self._persist_state = bool(persist_state)
+    def __init__(self) -> None:
         self._lock = threading.Lock()
         self._until = 0.0
         self._last_request = 0.0
@@ -2064,8 +1818,6 @@ class BinanceCooldownGate:
                 self._persist_locked()
 
     def _persist_locked(self) -> None:
-        if not self._persist_state:
-            return
         try:
             self._state_path.parent.mkdir(parents=True, exist_ok=True)
             now_epoch = time.time()
@@ -2169,15 +1921,10 @@ class BinanceCooldownGate:
 
 BINANCE_COOLDOWN = BinanceCooldownGate()
 BINANCE_HTTP_LOCK = asyncio.Lock()
-PAPER_BINANCE_COOLDOWN = BinanceCooldownGate(persist_state=False)
-PAPER_BINANCE_HTTP_LOCK = asyncio.Lock()
 
 
-def _local_rate_limit_error(
-    endpoint: str, gate: "BinanceCooldownGate" | None = None,
-) -> "BinanceRateLimitError":
-    active_gate = gate or BINANCE_COOLDOWN
-    remaining = max(1.0, active_gate.remaining())
+def _local_rate_limit_error(endpoint: str) -> "BinanceRateLimitError":
+    remaining = max(1.0, BINANCE_COOLDOWN.remaining())
     exc = BinanceRateLimitError(
         f"Binance REST sedang cooldown global ({remaining:.0f}s); request ditahan tanpa dikirim.",
         status_code=429, code=-1003, endpoint=endpoint,
@@ -2324,9 +2071,8 @@ class BinanceREST:
     Tidak ada API order.
     """
 
-    def __init__(self, proxy_manager_getter: Any | None = None) -> None:
+    def __init__(self) -> None:
         self.base_url = BINANCE_REST_BASE
-        self._proxy_manager_getter = proxy_manager_getter or (lambda: PROXY_MANAGER)
         self._exchange_info_cache: dict[str, SymbolMeta] | None = None
         self._exchange_info_cached_at = 0.0
         self._exchange_info_cache_ttl_seconds = float(UNIVERSE_REFRESH_SECONDS)
@@ -2475,34 +2221,23 @@ class BinanceREST:
         path: str,
         params: dict[str, Any] | None = None,
     ) -> Any:
-        """Public market REST routed through PAPER or REAL egress by current mode."""
+        """Public REST with a shared IP cooldown; never fires during a 418/429 ban."""
         params = params or {}
-        manager = self._proxy_manager_getter()
-        if getattr(manager, "paper_only", False):
-            await manager.wait_until_ready()
-        # Re-read after waiting in case /real on changed the active lane.
-        manager = self._proxy_manager_getter()
-        is_paper = bool(getattr(manager, "paper_only", False))
-        if is_paper:
-            await manager.wait_until_ready()
-        gate = PAPER_BINANCE_COOLDOWN if is_paper else BINANCE_COOLDOWN
-        http_lock = PAPER_BINANCE_HTTP_LOCK if is_paper else BINANCE_HTTP_LOCK
-
         async with self._request_lock:
-            async with http_lock:
-                cooldown = gate.remaining()
+            async with BINANCE_HTTP_LOCK:
+                cooldown = BINANCE_COOLDOWN.remaining()
                 if cooldown > 0:
-                    raise _local_rate_limit_error(path, gate)
-                spacing = gate.wait_for_request_slot(BINANCE_PUBLIC_REQUEST_SPACING_SECONDS)
+                    raise _local_rate_limit_error(path)
+                spacing = BINANCE_COOLDOWN.wait_for_request_slot(BINANCE_PUBLIC_REQUEST_SPACING_SECONDS)
                 if spacing > 0:
                     await asyncio.sleep(spacing)
-                if gate.remaining() > 0:
-                    raise _local_rate_limit_error(path, gate)
+                if BINANCE_COOLDOWN.remaining() > 0:
+                    raise _local_rate_limit_error(path)
 
                 def request() -> tuple[int, Any, dict[str, str], str]:
                     response = self._session.get(
                         f"{self.base_url}{path}", params=params,
-                        proxies=manager.request_proxies(),
+                        proxies=PROXY_MANAGER.request_proxies(),
                         timeout=HTTP_REQUEST_SECONDS,
                     )
                     try:
@@ -2514,14 +2249,17 @@ class BinanceREST:
                 try:
                     status, payload, headers, body_text = await asyncio.to_thread(request)
                 except requests.RequestException as exc:
-                    manager.observe_transport_error(str(exc))
+                    PROXY_MANAGER.observe_transport_error(str(exc))
                     raise BinanceAPIError(
                         f"Transport error Binance REST {path}: {exc}",
                         status_code=None, code=None, endpoint=path,
                     ) from exc
                 self._last_request_monotonic = time.monotonic()
-                gate.record_request()
+                BINANCE_COOLDOWN.record_request()
 
+                # IMPORTANT: publish the IP cooldown BEFORE releasing the shared
+                # HTTP lock. Otherwise a scanner/maintenance waiter can slip one
+                # more request between the 429/418 response and gate activation.
                 used = headers.get("X-MBX-USED-WEIGHT-1M") or headers.get("x-mbx-used-weight-1m")
                 API_STATS.record(path, status, used, estimate_request_weight(path, params))
                 code = payload.get("code") if isinstance(payload, dict) else None
@@ -2537,11 +2275,10 @@ class BinanceREST:
                         "headers": headers, "status_code": status, "text": body_text,
                     })())
                     cooldown = max(1.0, server_seconds + rate_limit_safety(status))
-                    if not is_paper:
-                        self._rest_cooldown_until = max(self._rest_cooldown_until, time.monotonic() + cooldown)
-                    gate.extend(cooldown, f"HTTP {status} {path}: {message}")
+                    self._rest_cooldown_until = max(self._rest_cooldown_until, time.monotonic() + cooldown)
+                    BINANCE_COOLDOWN.extend(cooldown, f"HTTP {status} {path}: {message}")
                     proxy_status = status if status in {418, 429, 451} else (429 if str(code) in {"-1003", "-1015"} else status)
-                    manager.observe_http(proxy_status, server_seconds)
+                    PROXY_MANAGER.observe_http(proxy_status, server_seconds)
                     raise BinanceRateLimitError(
                         f"Binance REST {path}: HTTP {status}, code={code}, {message}",
                         status_code=status or 429,
@@ -2552,7 +2289,8 @@ class BinanceREST:
                         retry_after_known=known,
                     )
 
-        manager.observe_http(status)
+        # `code` and `message` are set for every HTTP response above.
+        PROXY_MANAGER.observe_http(status)
         if status >= 400:
             raise BinanceAPIError(
                 f"Binance REST {path}: HTTP {status}: {message}",
@@ -2644,25 +2382,13 @@ class BinanceREST:
             self._kline_cache_candles = max(0, self._kline_cache_candles - int(old_rows.shape[0]))
 
     def _kline_disk_path(self, key: tuple[str, str, int]) -> Path:
-        """Return a collision-resistant cache path for the exact normalized pair.
-
-        Do not derive identity from an ASCII-only sanitized symbol: non-ASCII
-        Binance symbols would all collapse to the same filename and could load
-        another contract's H1/M15 history. The digest includes symbol, interval,
-        and requested count while the readable prefix remains filesystem-safe.
-        """
         symbol, interval, count = key
-        symbol = normalize_symbol(str(symbol))
-        interval = self._binance_interval(str(interval))
-        count = int(count)
-        identity = f"{symbol}\0{interval}\0{count}".encode("utf-8")
-        digest = hashlib.sha256(identity).hexdigest()[:24]
-        safe_symbol = re.sub(r"[^A-Z0-9]", "", symbol.upper())[-20:] or "SYMBOL"
-        safe_interval = re.sub(r"[^a-z0-9]", "", interval.lower()) or "interval"
-        return self._kline_disk_cache_dir / f"{safe_symbol}_{safe_interval}_{count}_{digest}.npy"
+        safe_symbol = re.sub(r"[^A-Z0-9]", "", str(symbol).upper())
+        safe_interval = re.sub(r"[^a-z0-9]", "", str(interval).lower())
+        return self._kline_disk_cache_dir / f"{safe_symbol}_{safe_interval}_{int(count)}.npy"
 
     def _load_kline_disk_cache(
-        self, key: tuple[str, str, int], count: int, min_rows: int | None = None
+        self, key: tuple[str, str, int], count: int
     ) -> tuple[float, np.ndarray] | None:
         """Load a validated read-only .npy memmap; disk is only a rebuildable cache."""
         path = self._kline_disk_path(key)
@@ -2680,7 +2406,7 @@ class BinanceREST:
                 not isinstance(rows, np.ndarray)
                 or rows.ndim != 1
                 or rows.dtype != KLINE_CACHE_DTYPE
-                or rows.shape[0] < int(min_rows or count)
+                or rows.shape[0] < int(count)
             ):
                 try:
                     rows._mmap.close()
@@ -2775,7 +2501,7 @@ class BinanceREST:
 
     async def get_klines(
         self, symbol: str, interval: str, count: int, interval_ms: int | None = None,
-        *, force_refresh: bool = False, min_count: int | None = None,
+        *, force_refresh: bool = False,
     ) -> np.ndarray:
         """Single-flight wrapper; returns a read-only-by-convention compact kline array."""
         symbol = normalize_symbol(symbol)
@@ -2784,8 +2510,7 @@ class BinanceREST:
         lock = self._kline_locks.setdefault(lock_key, asyncio.Lock())
         async with lock:
             result = await self._get_klines_locked(
-                symbol, api_interval, count, interval_ms,
-                force_refresh=force_refresh, min_count=min_count,
+                symbol, api_interval, count, interval_ms, force_refresh=force_refresh
             )
         if len(self._kline_locks) > 512:
             for old_key, old_lock in list(self._kline_locks.items()):
@@ -2949,7 +2674,7 @@ class BinanceREST:
 
     async def _get_klines_locked(
         self, symbol: str, interval: str, count: int, interval_ms: int | None = None,
-        *, force_refresh: bool = False, min_count: int | None = None,
+        *, force_refresh: bool = False,
     ) -> np.ndarray:
         """Return closed USD-M klines in compact arrays; refresh only bars after the cached close."""
         symbol = normalize_symbol(symbol)
@@ -2957,13 +2682,9 @@ class BinanceREST:
         api_interval = self._binance_interval(interval)
         span_ms = int(interval_ms or self._interval_ms(api_interval))
         key = (symbol, api_interval, count)
-        # `floor` = minimum rows the caller can actually work with. Recently
-        # listed symbols may have fewer than `count` candles on the exchange.
-        floor = min(int(min_count), count) if min_count else count
-        floor = max(1, floor)
         cached_exact = self._kline_cache.get(key)
         if cached_exact is None:
-            disk_cached = self._load_kline_disk_cache(key, count, floor)
+            disk_cached = self._load_kline_disk_cache(key, count)
             if disk_cached is not None:
                 self._adopt_disk_kline_cache(key, disk_cached)
                 cached_exact = self._kline_cache.get(key)
@@ -2973,14 +2694,14 @@ class BinanceREST:
                 (cache_key, cache_value)
                 for cache_key, cache_value in self._kline_cache.items()
                 if cache_key[0] == symbol and cache_key[1] == api_interval
-                and cache_value[1].shape[0] >= floor
+                and cache_value[1].shape[0] >= count
             ]
             if reusable:
                 _cache_key, cached = min(reusable, key=lambda item: item[1][1].shape[0])
                 self._store_kline_cache(key, cached[1][-count:])
                 cached_exact = self._kline_cache.get(key)
 
-        if cached_exact and cached_exact[1].shape[0] >= floor:
+        if cached_exact and cached_exact[1].shape[0] >= count:
             cached_rows, ws_gap, ws_changed = self._merge_ws_closed_klines(
                 symbol, api_interval, cached_exact[1][-count:], count
             )
@@ -3034,7 +2755,7 @@ class BinanceREST:
             rows, _ws_gap_after_rest, _ws_changed_after_rest = self._merge_ws_closed_klines(
                 symbol, api_interval, rows, count
             )
-            if rows.shape[0] < floor:
+            if rows.shape[0] < count:
                 raise RuntimeError(
                     f"Riwayat incremental Binance {symbol} {api_interval} tidak lengkap: "
                     f"{rows.shape[0]}/{count}."
@@ -3050,7 +2771,6 @@ class BinanceREST:
         chunks: list[np.ndarray] = []
         collected_count = 0
         attempts = 0
-        exchange_exhausted = False
         while collected_count < count and attempts < 24:
             attempts += 1
             remaining = count - collected_count
@@ -3059,10 +2779,7 @@ class BinanceREST:
                 "symbol": symbol, "interval": api_interval,
                 "endTime": end_ms, "limit": page_limit,
             })
-            if not isinstance(payload, list):
-                break
-            if not payload:
-                exchange_exhausted = True
+            if not isinstance(payload, list) or not payload:
                 break
             oldest: int | None = None
             for row in payload:
@@ -3077,15 +2794,11 @@ class BinanceREST:
                 chunks.append(packed)
                 collected_count += int(packed.shape[0])
             if oldest is None or len(payload) < page_limit:
-                exchange_exhausted = True
                 break
             end_ms = oldest - 1
 
         rows = self._merge_packed_klines(chunks, count)
-        # A short result is acceptable only when Binance has no older candles
-        # (new listing); a transient partial fetch must still fail.
-        need = floor if exchange_exhausted else count
-        if rows.shape[0] < need:
+        if rows.shape[0] < count:
             error = RuntimeError(
                 f"Riwayat closed candle Binance {symbol} {api_interval}: {rows.shape[0]}/{count}; "
                 "History OHLCV H4/D1 belum mencukupi warm-up indikator."
@@ -3537,13 +3250,12 @@ class BinanceRealClient:
                     _timing["finished_monotonic"] = time.monotonic()
             return response
 
-        fc_lane = FORCED_CLOSE_PRIORITY.get()
-        async with (_FC_NULL_LOCK if fc_lane else self._request_lock):
-            async with (FC_SEMAPHORE if fc_lane else BINANCE_HTTP_LOCK):
+        async with self._request_lock:
+            async with BINANCE_HTTP_LOCK:
                 cooldown = BINANCE_COOLDOWN.remaining()
                 if cooldown > 0:
                     raise _local_rate_limit_error(path)
-                spacing = 0.0 if fc_lane else BINANCE_COOLDOWN.wait_for_request_slot(BINANCE_PUBLIC_REQUEST_SPACING_SECONDS)
+                spacing = BINANCE_COOLDOWN.wait_for_request_slot(BINANCE_PUBLIC_REQUEST_SPACING_SECONDS)
                 if spacing > 0:
                     await asyncio.sleep(spacing)
                 if BINANCE_COOLDOWN.remaining() > 0:
@@ -3985,25 +3697,6 @@ class BinanceRealClient:
             raise BinanceAPIError("Respons query Algo Order Binance tidak valid.", endpoint="/fapi/v1/algoOrder")
         return payload
 
-    async def get_open_algo_orders(self, symbol: str) -> list[dict[str, Any]]:
-        """List live USD-M conditional Algo Orders for one symbol (weight 1)."""
-        pair = normalize_symbol(symbol)
-        if not pair:
-            raise ValueError("Symbol wajib diisi untuk openAlgoOrders.")
-        # The USD-M endpoint takes only the symbol filter (plus the signed
-        # request metadata injected by _request); algoType is not a documented
-        # request parameter for GET /openAlgoOrders.
-        payload = await self._request(
-            "GET", "/fapi/v1/openAlgoOrders",
-            {"symbol": pair},
-        )
-        if not isinstance(payload, list):
-            raise BinanceAPIError(
-                "Respons openAlgoOrders Binance tidak berbentuk list.",
-                endpoint="/fapi/v1/openAlgoOrders",
-            )
-        return [item for item in payload if isinstance(item, dict)]
-
     async def cancel_algo_order(
         self, *, symbol: str, algo_id: int | None = None,
         client_algo_id: str | None = None,
@@ -4156,9 +3849,7 @@ class BinanceWebSocket:
 
     Streams:
         <symbol>@aggTrade       untuk harga / entry trade aktif
-        <symbol>@kline_15m     untuk sinyal/pending trace M15
-        <symbol>@kline_5m      untuk proteksi posisi aktif
-        <symbol>@kline_1h      untuk forced exit EMA H1
+        <symbol>@kline_15m     untuk candle scanner
         !markPrice@arr@1s      satu stream global
 
     Symbol dikirim lowercase sesuai format Binance.
@@ -4168,11 +3859,9 @@ class BinanceWebSocket:
         self,
         on_price,
         on_kline=None,
-        proxy_manager_getter: Any | None = None,
     ) -> None:
         self.on_price = on_price
         self.on_kline = on_kline
-        self._proxy_manager_getter = proxy_manager_getter or (lambda: PROXY_MANAGER)
 
         self._stop = asyncio.Event()
         self._task: asyncio.Task | None = None
@@ -4182,12 +3871,10 @@ class BinanceWebSocket:
         self._desired_symbols: set[str] = set()  # union; retained for status/backward compatibility
         self._desired_trade_symbols: set[str] = set()
         self._desired_kline_symbols: set[str] = set()
-        self._desired_protection_symbols: set[str] = set()  # FILLED positions: M5 SL/TP
-        self._desired_h1_symbols: set[str] = set()  # FILLED positions: H1 EMA inverse-cross exit
+        self._desired_exit_symbols: set[str] = set()  # only filled strategy positions
         self._subscribed_symbols: set[str] = set()  # aggTrade
-        self._subscribed_kline_symbols: set[str] = set()  # M15 scanner/pending trace
-        self._subscribed_protection_symbols: set[str] = set()  # active-position M5 protection candles
-        self._subscribed_h1_symbols: set[str] = set()  # active-position H1 EMA exit candles
+        self._subscribed_kline_symbols: set[str] = set()  # scanner M15
+        self._subscribed_exit_symbols: set[str] = set()  # position H1 exit
 
         self._command_lock = asyncio.Lock()
 
@@ -4271,13 +3958,11 @@ class BinanceWebSocket:
         self.connected = False
         self._subscribed_symbols.clear()
         self._subscribed_kline_symbols.clear()
-        self._subscribed_protection_symbols.clear()
-        self._subscribed_h1_symbols.clear()
+        self._subscribed_exit_symbols.clear()
         self._desired_symbols.clear()
         self._desired_trade_symbols.clear()
         self._desired_kline_symbols.clear()
-        self._desired_protection_symbols.clear()
-        self._desired_h1_symbols.clear()
+        self._desired_exit_symbols.clear()
         self._last_market_event_key.clear()
 
     async def set_symbols(
@@ -4285,32 +3970,27 @@ class BinanceWebSocket:
         symbols: set[str] | list[str] | tuple[str, ...],
         *,
         scanner_symbols: set[str] | list[str] | tuple[str, ...] | None = None,
-        protection_symbols: set[str] | list[str] | tuple[str, ...] | None = None,
-        h1_symbols: set[str] | list[str] | tuple[str, ...] | None = None,
+        exit_symbols: set[str] | list[str] | tuple[str, ...] | None = None,
     ) -> None:
-        """Reconcile aggTrade, M15 pending, M5 protection and H1 EMA-exit streams."""
+        """Reconcile trade ticks, scanner M15 candles, and active-position H1 candles."""
         trade = {normalize_symbol(value) for value in symbols if str(value).strip()}
         scanner = {normalize_symbol(value) for value in (scanner_symbols or ()) if str(value).strip()}
-        protection = {normalize_symbol(value) for value in (protection_symbols or ()) if str(value).strip()}
-        h1 = {normalize_symbol(value) for value in (h1_symbols or ()) if str(value).strip()}
+        exits = {normalize_symbol(value) for value in (exit_symbols or ()) if str(value).strip()}
         old_trade = set(self._desired_trade_symbols)
         old_scanner = set(self._desired_kline_symbols)
-        old_protection = set(self._desired_protection_symbols)
-        old_h1 = set(self._desired_h1_symbols)
+        old_exits = set(self._desired_exit_symbols)
         self._desired_trade_symbols = trade
         self._desired_kline_symbols = scanner
-        self._desired_protection_symbols = protection
-        self._desired_h1_symbols = h1
-        self._desired_symbols = trade | scanner | protection | h1
+        self._desired_exit_symbols = exits
+        self._desired_symbols = trade | scanner | exits
         if not self.connected or self._ws is None:
             return
 
-        batch_size = 100  # Binance control-message rate remains below the exchange limit.
+        batch_size = 100  # 4 control messages/sec at 250ms spacing, below Binance's limit.
         plans = (
             (self._subscribed_symbols, trade, "aggTrade"),
-            (self._subscribed_kline_symbols, scanner, SIGNAL_STREAM),
-            (self._subscribed_protection_symbols, protection, "kline_5m"),
-            (self._subscribed_h1_symbols, h1, "kline_1h"),
+            (self._subscribed_kline_symbols, scanner, "kline_15m"),
+            (self._subscribed_exit_symbols, exits, "kline_1h"),
         )
         for subscribed, desired, stream_type in plans:
             remove = sorted(subscribed - desired)
@@ -4322,10 +4002,10 @@ class BinanceWebSocket:
                 await self._send_subscribe(add[start:start + batch_size], stream_type)
                 await asyncio.sleep(0.25)
 
-        if old_trade != trade or old_scanner != scanner or old_protection != protection or old_h1 != h1:
+        if old_trade != trade or old_scanner != scanner or old_exits != exits:
             log.info(
-                "[WS] subscriptions reconciled | aggTrade=%s M15=%s M5-position=%s H1-exit=%s total=%s",
-                len(trade), len(scanner), len(protection), len(h1), len(self._desired_symbols),
+                "[WS] subscriptions reconciled | aggTrade=%s M15=%s H1-exit=%s total=%s",
+                len(trade), len(scanner), len(exits), len(self._desired_symbols),
             )
 
     async def add_symbol(self, symbol: str) -> None:
@@ -4345,18 +4025,13 @@ class BinanceWebSocket:
         symbol = normalize_symbol(symbol)
         self._desired_trade_symbols.discard(symbol)
         self._desired_kline_symbols.discard(symbol)
-        self._desired_protection_symbols.discard(symbol)
-        self._desired_h1_symbols.discard(symbol)
-        self._desired_symbols = (self._desired_trade_symbols | self._desired_kline_symbols
-                                 | self._desired_protection_symbols | self._desired_h1_symbols)
+        self._desired_symbols = self._desired_trade_symbols | self._desired_kline_symbols
         if self.connected and self._ws is not None:
             if symbol in self._subscribed_symbols:
                 await self._send_unsubscribe([symbol])
             if symbol in self._subscribed_kline_symbols:
-                await self._send_unsubscribe([symbol], SIGNAL_STREAM)
-            if symbol in self._subscribed_protection_symbols:
-                await self._send_unsubscribe([symbol], "kline_5m")
-            if symbol in self._subscribed_h1_symbols:
+                await self._send_unsubscribe([symbol], "kline_15m")
+            if symbol in self._subscribed_exit_symbols:
                 await self._send_unsubscribe([symbol], "kline_1h")
 
     async def _send_request(
@@ -4437,9 +4112,8 @@ class BinanceWebSocket:
         sent = await self._send_request("SUBSCRIBE", symbols, stream_type)
         if sent:
             target = (
-                self._subscribed_kline_symbols if stream_type == SIGNAL_STREAM else
-                self._subscribed_protection_symbols if stream_type == "kline_5m" else
-                self._subscribed_h1_symbols if stream_type == "kline_1h" else
+                self._subscribed_kline_symbols if stream_type == "kline_15m" else
+                self._subscribed_exit_symbols if stream_type == "kline_1h" else
                 self._subscribed_symbols
             )
             target.update(normalize_symbol(symbol) for symbol in symbols)
@@ -4453,9 +4127,8 @@ class BinanceWebSocket:
         sent = await self._send_request("UNSUBSCRIBE", symbols, stream_type)
         if sent:
             target = (
-                self._subscribed_kline_symbols if stream_type == SIGNAL_STREAM else
-                self._subscribed_protection_symbols if stream_type == "kline_5m" else
-                self._subscribed_h1_symbols if stream_type == "kline_1h" else
+                self._subscribed_kline_symbols if stream_type == "kline_15m" else
+                self._subscribed_exit_symbols if stream_type == "kline_1h" else
                 self._subscribed_symbols
             )
             target.difference_update(normalize_symbol(symbol) for symbol in symbols)
@@ -4479,12 +4152,10 @@ class BinanceWebSocket:
     async def _resubscribe_all(self) -> None:
         self._subscribed_symbols.clear()
         self._subscribed_kline_symbols.clear()
-        self._subscribed_protection_symbols.clear()
-        self._subscribed_h1_symbols.clear()
+        self._subscribed_exit_symbols.clear()
         trade_symbols = sorted(self._desired_trade_symbols)
         scanner_symbols = sorted(self._desired_kline_symbols)
-        protection_symbols = sorted(self._desired_protection_symbols)
-        h1_symbols = sorted(self._desired_h1_symbols)
+        exit_symbols = sorted(self._desired_exit_symbols)
         # One global mark-price stream plus small batches of active trades and
         # scanner kline streams. This remains comfortably below 1,024 streams
         # for the configured 522-symbol universe + normal active-trade count.
@@ -4492,9 +4163,8 @@ class BinanceWebSocket:
         batch_size = 100
         for symbols, stream_type in (
             (trade_symbols, "aggTrade"),
-            (scanner_symbols, SIGNAL_STREAM),
-            (protection_symbols, "kline_5m"),
-            (h1_symbols, "kline_1h"),
+            (scanner_symbols, "kline_15m"),
+            (exit_symbols, "kline_1h"),
         ):
             for start in range(0, len(symbols), batch_size):
                 if self._stop.is_set():
@@ -4542,21 +4212,15 @@ class BinanceWebSocket:
         backoff = WS_RECONNECT_MIN
 
         while not self._stop.is_set():
-            proxy_manager = self._proxy_manager_getter()
-            proxy_generation = int(proxy_manager.generation)
             try:
-                if getattr(proxy_manager, "paper_only", False):
-                    await proxy_manager.wait_until_ready()
                 log.info(
-                    "Menghubungkan Binance WebSocket: %s | lane=%s | route=%s",
+                    "Menghubungkan Binance WebSocket: %s",
                     BINANCE_WS_BASE,
-                    "PAPER" if getattr(proxy_manager, "paper_only", False) else "REAL",
-                    proxy_manager.describe(),
                 )
 
                 async with ws_connect(
                     BINANCE_WS_BASE,
-                    **proxy_manager.ws_kwargs(),
+                    **PROXY_MANAGER.ws_kwargs(),
                     # Binance sends server ping frames; websockets automatically replies.
                     # Disable client keepalive to avoid client/server ping races that can
                     # produce a misleading 1011 keepalive timeout during command sends.
@@ -4567,12 +4231,6 @@ class BinanceWebSocket:
                 ) as ws:
                     self._ws = ws
                     self._expected_route_disconnect = False
-                    if (
-                        self._proxy_manager_getter() is not proxy_manager
-                        or int(proxy_manager.generation) != proxy_generation
-                    ):
-                        self._expected_route_disconnect = True
-                        raise ConnectionError("Egress berubah saat market WebSocket sedang connect; reconnect pada route terbaru.")
                     self.connected = True
                     self.last_message_at = now_utc()
                     self.reconnect_count += 1
@@ -4590,12 +4248,6 @@ class BinanceWebSocket:
                     backoff = WS_RECONNECT_MIN
 
                     while not self._stop.is_set():
-                        if (
-                            self._proxy_manager_getter() is not proxy_manager
-                            or int(proxy_manager.generation) != proxy_generation
-                        ):
-                            self._expected_route_disconnect = True
-                            raise ConnectionError("Proxy route berubah; market WebSocket reconnect pada lane terbaru.")
                         try:
                             raw = await asyncio.wait_for(
                                 ws.recv(),
@@ -4663,14 +4315,12 @@ class BinanceWebSocket:
                     log.info("[WS MARKET] koneksi lama ditutup normal karena route berganti; reconnect melalui egress baru")
                 elif not self._outage_notice_active:
                     self._outage_notice_active = True
-                    if getattr(proxy_manager, "paper_only", False):
-                        proxy_manager.observe_transport_error(f"WS market: {exc}")
                     log.warning("Binance WebSocket terputus; reconnect otomatis berjalan: %s", exc)
 
             except Exception as exc:
                 if self._stop.is_set():
                     break
-                proxy_manager.observe_transport_error(f"WS market: {exc}")
+                PROXY_MANAGER.observe_transport_error(f"WS market: {exc}")
 
                 log.exception(
                     "Error Binance WebSocket: %s",
@@ -4682,7 +4332,7 @@ class BinanceWebSocket:
                 self._ws = None
                 self._subscribed_symbols.clear()
                 self._subscribed_kline_symbols.clear()
-                self._subscribed_protection_symbols.clear()
+                self._subscribed_exit_symbols.clear()
 
             if self._stop.is_set():
                 break
@@ -5072,22 +4722,28 @@ class BinanceUserDataWebSocket:
 
 
 class GitHubStore:
-    """Serialized, rate-aware GitHub Contents API client.
-
-    All mutating requests are serialized and paced. Transient 5xx/network errors,
-    GitHub rate limits, and repository-rule timeout responses receive bounded
-    retries. Durable queuing is owned by TradingEngine, so this client never
-    silently treats a failed remote write as success.
-    """
-
     def __init__(self) -> None:
         self.token = GITHUB_TOKEN
         self.repo_name = REPO_NAME
         self.branch = GITHUB_BRANCH
+
         self._write_lock = asyncio.Lock()
-        self._last_mutation_at = 0.0
-        self._minimum_mutation_spacing = 1.0
-        self._request_attempts = 5
+        self._shas: dict[str, str] = {}
+
+    async def get_sha(self, path: str) -> str | None:
+        """SHA lewat listing folder, tanpa mengunduh isi file."""
+        folder, _, name = path.strip("/").rpartition("/")
+
+        def request() -> str | None:
+            response = requests.get(self._url(folder), headers=self._headers(),
+                                    params={"ref": self.branch}, timeout=GITHUB_REQUEST_SECONDS)
+            if response.status_code == 404:
+                return None
+            if response.status_code >= 400:
+                raise RuntimeError(f"GitHub LIST {folder}: HTTP {response.status_code}: {response.text[:300]}")
+            return next((str(x.get("sha")) for x in response.json() if x.get("name") == name), None)
+
+        return await asyncio.to_thread(request)
 
     def _headers(self) -> dict[str, str]:
         return {
@@ -5097,224 +4753,283 @@ class GitHubStore:
         }
 
     def _url(self, path: str) -> str:
-        encoded = "/".join(quote(part, safe="") for part in path.strip("/").split("/"))
-        return f"{GITHUB_API}/repos/{self.repo_name}/contents/{encoded}"
+        encoded = "/".join(
+            quote(part, safe="")
+            for part in path.strip("/").split("/")
+        )
 
-    @staticmethod
-    def _retry_delay(response: requests.Response | None, attempt: int, *, rate_limit: bool = False) -> float:
-        headers = response.headers if response is not None else {}
-        retry_after = headers.get("Retry-After")
-        if retry_after:
-            try:
-                return max(1.0, min(900.0, float(retry_after)))
-            except (TypeError, ValueError):
-                pass
-        remaining = str(headers.get("X-RateLimit-Remaining") or "").strip()
-        if remaining == "0":
-            try:
-                reset_at = float(headers.get("X-RateLimit-Reset") or 0)
-                if reset_at > 0:
-                    return max(1.0, min(3600.0, reset_at - time.time()))
-            except (TypeError, ValueError):
-                pass
-        if rate_limit:
-            # GitHub recommends at least one minute for secondary rate limits
-            # when Retry-After / primary reset headers are absent.
-            return min(900.0, 60.0 * (2 ** max(0, attempt - 1)))
-        return min(60.0, 1.5 * (2 ** max(0, attempt - 1)))
+        return (
+            f"{GITHUB_API}/repos/"
+            f"{self.repo_name}/contents/{encoded}"
+        )
 
-    def _request_with_retry(self, method: str, url: str, **kwargs: Any) -> requests.Response:
-        last_error: Exception | None = None
-        for attempt in range(1, self._request_attempts + 1):
-            response: requests.Response | None = None
-            try:
-                response = requests.request(method, url, **kwargs)
-            except requests.RequestException as exc:
-                last_error = exc
-                if attempt >= self._request_attempts:
-                    break
-                delay = self._retry_delay(None, attempt)
-                log.info("[GITHUB] %s transport error (%d/%d); retry %.1fs: %s", method, attempt, self._request_attempts, delay, exc)
-                time.sleep(delay)
-                continue
-
-            status = int(response.status_code)
-            if status == 409:
-                # Contents API conflicts require a fresh SHA, handled by caller.
-                return response
-
-            body_lower = str(response.text or "").lower()
-            retryable_5xx = status in {500, 502, 503, 504}
-            rate_limited = status == 429 or (
-                status == 403 and (
-                    response.headers.get("Retry-After") is not None
-                    or str(response.headers.get("X-RateLimit-Remaining") or "") == "0"
-                    or "rate limit" in body_lower
-                    or "secondary rate limit" in body_lower
-                    or "abuse detection" in body_lower
-                )
-            )
-            rules_timeout = status == 403 and (
-                "rule did not run because of a timeout" in body_lower
-                or ("rule" in body_lower and "timeout" in body_lower)
-            )
-            if (retryable_5xx or rate_limited or rules_timeout) and attempt < self._request_attempts:
-                delay = self._retry_delay(response, attempt, rate_limit=rate_limited)
-                if rules_timeout and not rate_limited:
-                    delay = min(60.0, 5.0 * (2 ** (attempt - 1)))
-                log.info(
-                    "[GITHUB] %s HTTP %s (%d/%d); retry in %.1fs",
-                    method, status, attempt, self._request_attempts, delay,
-                )
-                time.sleep(delay)
-                continue
-            return response
-
-        detail = str(last_error) if last_error else "request retry limit reached"
-        raise RuntimeError(f"GitHub {method} transport gagal setelah retry: {detail}")
-
-    async def _pace_mutation(self) -> None:
-        delay = self._minimum_mutation_spacing - (time.monotonic() - self._last_mutation_at)
-        if delay > 0:
-            await asyncio.sleep(delay)
-        self._last_mutation_at = time.monotonic()
-
-    async def get_file(self, path: str) -> tuple[bytes | None, str | None]:
+    async def get_file(
+        self,
+        path: str,
+    ) -> tuple[bytes | None, str | None]:
         def request() -> tuple[bytes | None, str | None]:
-            response = self._request_with_retry(
-                "GET", self._url(path), headers=self._headers(),
-                params={"ref": self.branch}, timeout=GITHUB_REQUEST_SECONDS,
+            response = requests.get(
+                self._url(path),
+                headers=self._headers(),
+                params={"ref": self.branch},
+                timeout=GITHUB_REQUEST_SECONDS,
             )
+
             if response.status_code == 404:
                 return None, None
+
             if response.status_code >= 400:
-                raise RuntimeError(f"GitHub GET {path}: HTTP {response.status_code}: {response.text[:700]}")
+                raise RuntimeError(
+                    f"GitHub GET {path}: HTTP "
+                    f"{response.status_code}: "
+                    f"{response.text[:500]}"
+                )
+
             body = response.json()
+
             if body.get("type") != "file":
-                raise RuntimeError(f"GitHub path bukan file: {path}")
-            content = str(body.get("content") or "").replace("\n", "")
-            sha = str(body.get("sha") or "")
+                raise RuntimeError(
+                    f"GitHub path bukan file: {path}"
+                )
+
+            content = str(
+                body.get("content") or ""
+            ).replace("\n", "")
+
             if not content and int(body.get("size") or 0) > 0:
+                # File >1 MB: kolom content kosong, ambil isi lewat media type raw.
                 raw_headers = dict(self._headers())
                 raw_headers["Accept"] = "application/vnd.github.raw+json"
-                raw_response = self._request_with_retry(
-                    "GET", self._url(path), headers=raw_headers,
-                    params={"ref": self.branch}, timeout=GITHUB_REQUEST_SECONDS,
+                raw_response = requests.get(
+                    self._url(path),
+                    headers=raw_headers,
+                    params={"ref": self.branch},
+                    timeout=GITHUB_REQUEST_SECONDS,
                 )
                 if raw_response.status_code >= 400:
-                    raise RuntimeError(f"GitHub GET raw {path}: HTTP {raw_response.status_code}: {raw_response.text[:700]}")
-                return raw_response.content, sha
+                    raise RuntimeError(
+                        f"GitHub GET raw {path}: HTTP "
+                        f"{raw_response.status_code}: {raw_response.text[:500]}"
+                    )
+                return raw_response.content, str(body.get("sha") or "")
+
             try:
-                decoded = base64.b64decode(content)
+                decoded = base64.b64decode(
+                    content
+                )
             except Exception as exc:
-                raise RuntimeError(f"GitHub file {path} gagal di-decode.") from exc
-            return decoded, sha
+                raise RuntimeError(
+                    f"GitHub file {path} gagal di-decode."
+                ) from exc
+
+            return (
+                decoded,
+                str(body.get("sha") or ""),
+            )
+
         return await asyncio.to_thread(request)
 
     async def list_dir(self, path: str) -> list[str]:
         def request() -> list[str]:
-            response = self._request_with_retry(
-                "GET", self._url(path), headers=self._headers(),
-                params={"ref": self.branch}, timeout=GITHUB_REQUEST_SECONDS,
+            response = requests.get(
+                self._url(path),
+                headers=self._headers(),
+                params={"ref": self.branch},
+                timeout=GITHUB_REQUEST_SECONDS,
             )
             if response.status_code == 404:
                 return []
             if response.status_code >= 400:
-                raise RuntimeError(f"GitHub LIST {path}: HTTP {response.status_code}: {response.text[:500]}")
+                raise RuntimeError(f"GitHub LIST {path}: HTTP {response.status_code}: {response.text[:300]}")
             body = response.json()
             if not isinstance(body, list):
                 return []
             return [str(item.get("name")) for item in body if item.get("type") == "file"]
+
         return await asyncio.to_thread(request)
 
-    async def delete_file(self, path: str, commit_message: str) -> bool:
+    async def delete_file(
+        self,
+        path: str,
+        commit_message: str,
+    ) -> bool:
+        """Hapus satu file GitHub. Return False jika file memang tidak ada."""
         async with self._write_lock:
-            for _attempt in range(5):
+            for _attempt in range(3):
                 _current, sha = await self.get_file(path)
+
                 if not sha:
                     return False
-                payload = {"message": commit_message, "sha": sha, "branch": self.branch}
-                await self._pace_mutation()
-                def request() -> requests.Response:
-                    return self._request_with_retry(
-                        "DELETE", self._url(path), headers=self._headers(), json=payload,
-                        timeout=GITHUB_REQUEST_SECONDS,
-                    )
-                response = await asyncio.to_thread(request)
-                if response.status_code == 404:
-                    return False
-                if response.status_code == 409:
-                    await asyncio.sleep(min(0.5 * (2 ** _attempt), 4.0))
-                    continue
-                if response.status_code >= 400:
-                    raise RuntimeError(f"GitHub DELETE {path}: HTTP {response.status_code}: {response.text[:700]}")
-                return True
-            raise RuntimeError(f"GitHub gagal menghapus {path}: SHA conflict berulang.")
 
-    async def replace_file(self, path: str, content: bytes, commit_message: str) -> str:
-        """Create/update one Contents API file, serially and with fresh-SHA retries."""
-        async with self._write_lock:
-            for attempt in range(5):
-                _current, sha = await self.get_file(path)
                 payload = {
                     "message": commit_message,
-                    "content": base64.b64encode(content).decode("ascii"),
+                    "sha": sha,
                     "branch": self.branch,
                 }
-                if sha:
-                    payload["sha"] = sha
-                await self._pace_mutation()
-                def request() -> requests.Response:
-                    return self._request_with_retry(
-                        "PUT", self._url(path), headers=self._headers(), json=payload,
+
+                def request() -> bool:
+                    response = requests.delete(
+                        self._url(path),
+                        headers=self._headers(),
+                        json=payload,
                         timeout=GITHUB_REQUEST_SECONDS,
                     )
-                response = await asyncio.to_thread(request)
-                if response.status_code == 409:
-                    delay = min(0.75 * (2 ** attempt), 8.0)
-                    log.info("[GITHUB] SHA conflict %s; refetching latest SHA in %.2fs", path, delay)
-                    await asyncio.sleep(delay)
-                    continue
-                if response.status_code >= 400:
-                    raise RuntimeError(f"GitHub PUT {path}: HTTP {response.status_code}: {response.text[:900]}")
-                body = response.json()
-                return str((body.get("commit") or {}).get("sha") or "")
-            raise RuntimeError(f"GitHub PUT {path}: SHA conflict tetap terjadi setelah 5 percobaan.")
 
-    async def append_text_file(self, path: str, addition: str, commit_message: str) -> str:
-        """Atomic read/append/write for callers that still use a remote-only journal."""
+                    if response.status_code == 404:
+                        return False
+
+                    if response.status_code == 409:
+                        raise RuntimeError("GITHUB_CONFLICT")
+
+                    if response.status_code >= 400:
+                        raise RuntimeError(
+                            f"GitHub DELETE {path}: HTTP "
+                            f"{response.status_code}: "
+                            f"{response.text[:700]}"
+                        )
+
+                    return True
+
+                try:
+                    return await asyncio.to_thread(request)
+                except RuntimeError as exc:
+                    if str(exc) != "GITHUB_CONFLICT":
+                        raise
+                    await asyncio.sleep(0.5)
+
+            raise RuntimeError(
+                f"GitHub gagal menghapus {path}: conflict berulang."
+            )
+
+    async def replace_file(
+        self,
+        path: str,
+        content: bytes,
+        commit_message: str,
+    ) -> str:
+        """Create/update satu file GitHub secara serial; SHA di-cache."""
         async with self._write_lock:
-            for attempt in range(5):
+            for _attempt in range(3):
+                sha = self._shas.get(path) or await self.get_sha(path)
+
+                def request() -> str:
+                    payload = {
+                        "message": commit_message,
+                        "content": base64.b64encode(content).decode("ascii"),
+                        "branch": self.branch,
+                    }
+                    if sha:
+                        payload["sha"] = sha
+                    body = json.dumps(payload).encode("ascii")
+                    payload.clear()
+                    response = requests.put(
+                        self._url(path),
+                        headers={**self._headers(), "Content-Type": "application/json"},
+                        data=body,
+                        timeout=GITHUB_REQUEST_SECONDS,
+                    )
+                    if response.status_code in (409, 422):
+                        raise RuntimeError("GITHUB_CONFLICT")
+                    if response.status_code >= 400:
+                        raise RuntimeError(f"GitHub PUT {path}: HTTP {response.status_code}: {response.text[:700]}")
+                    result = response.json()
+                    self._shas[path] = str((result.get("content") or {}).get("sha") or "")
+                    return str((result.get("commit") or {}).get("sha") or "")
+
+                try:
+                    return await asyncio.to_thread(request)
+                except RuntimeError as exc:
+                    self._shas.pop(path, None)
+                    if str(exc) != "GITHUB_CONFLICT":
+                        raise
+                    await asyncio.sleep(0.5)
+
+            raise RuntimeError(f"GitHub gagal meng-update {path}.")
+
+    async def append_text_file(
+        self,
+        path: str,
+        addition: str,
+        commit_message: str,
+    ) -> str:
+        async with self._write_lock:
+            last_error: Exception | None = None
+
+            for _attempt in range(3):
                 current, sha = await self.get_file(path)
+
                 if current is None:
                     content = "# Trading Journal\n\n" + addition.lstrip("\n")
                 else:
-                    old_text = current.decode("utf-8", errors="replace")
+                    old_text = current.decode(
+                        "utf-8",
+                        errors="replace",
+                    )
+
                     if old_text and not old_text.endswith("\n"):
                         old_text += "\n"
+
                     content = old_text + addition
+
                 payload = {
                     "message": commit_message,
-                    "content": base64.b64encode(content.encode("utf-8")).decode("ascii"),
+                    "content": base64.b64encode(
+                        content.encode("utf-8")
+                    ).decode("ascii"),
                     "branch": self.branch,
                 }
+
                 if sha:
                     payload["sha"] = sha
-                await self._pace_mutation()
-                def request() -> requests.Response:
-                    return self._request_with_retry(
-                        "PUT", self._url(path), headers=self._headers(), json=payload,
+
+                def request() -> str:
+                    response = requests.put(
+                        self._url(path),
+                        headers=self._headers(),
+                        json=payload,
                         timeout=GITHUB_REQUEST_SECONDS,
                     )
-                response = await asyncio.to_thread(request)
-                if response.status_code == 409:
-                    await asyncio.sleep(min(0.75 * (2 ** attempt), 8.0))
-                    continue
-                if response.status_code >= 400:
-                    raise RuntimeError(f"GitHub PUT {path}: HTTP {response.status_code}: {response.text[:900]}")
-                body = response.json()
-                return str((body.get("commit") or {}).get("sha") or "")
-            raise RuntimeError(f"GitHub append {path}: SHA conflict tetap terjadi setelah 5 percobaan.")
+
+                    if response.status_code == 409:
+                        raise RuntimeError(
+                            "GITHUB_CONFLICT"
+                        )
+
+                    if response.status_code >= 400:
+                        raise RuntimeError(
+                            f"GitHub PUT {path}: HTTP "
+                            f"{response.status_code}: "
+                            f"{response.text[:700]}"
+                        )
+
+                    body = response.json()
+
+                    return str(
+                        (body.get("commit") or {}).get("sha")
+                        or ""
+                    )
+
+                try:
+                    return await asyncio.to_thread(
+                        request
+                    )
+                except RuntimeError as exc:
+                    last_error = exc
+
+                    if str(exc) != "GITHUB_CONFLICT":
+                        raise
+
+                    await asyncio.sleep(0.5)
+
+            if last_error:
+                raise last_error
+
+            raise RuntimeError(
+                f"GitHub gagal meng-append {path}."
+            )
+
+
+
 
 
 
@@ -5328,29 +5043,9 @@ class TradingEngine:
         # Signal-dedupe DB is configured later in __init__, so this must exist first.
         self._local_data_dir = BASE_DIR / "data"
         self._local_data_dir.mkdir(parents=True, exist_ok=True)
-        # Durable GitHub write-ahead outbox. It is stored beside the local
-        # fallback data so failed remote writes survive /try and process restarts.
-        self._github_outbox_dir = self._local_data_dir / ".github_outbox"
-        self._github_outbox_dir.mkdir(parents=True, exist_ok=True)
-        self._github_outbox_lock = asyncio.Lock()
-        self._github_outbox_drain_lock = asyncio.Lock()
-        self._github_sync_wakeup = asyncio.Event()
-        self._github_sync_task: asyncio.Task | None = None
-        self._github_sync_last_error: str | None = None
-        self._github_sync_last_success_at: datetime | None = None
-        self._github_sync_last_success_path: str | None = None
-        self._github_sync_last_attempt_at: datetime | None = None
-        self._github_sync_notice_at = 0.0
-        self._github_sync_failed_writes = 0
         self.chat_id = int(context.get("chat_id") or ALLOWED_USER_ID)
         self.user_id = int(context.get("user_id") or ALLOWED_USER_ID)
         self.send_message = context["send_message"]
-        self.edit_message_text = context.get("edit_message_text")
-        self._stats_live_task: asyncio.Task | None = None
-        self._stats_live_message_id: int | None = None
-        self._stats_live_chat_id = self.chat_id
-        self._stats_last_update_monotonic = 0.0
-        self._started_monotonic: float | None = None
         self.session_id = generate_session_id()
         self.session_data_dir = f"data/sessions/{self.session_id}"
         self.session_history_trades_path = f"{self.session_data_dir}/trades.json"
@@ -5359,13 +5054,10 @@ class TradingEngine:
         self.session_notes_path = f"{self.session_data_dir}/notes.json"
         self.session_deferred_commands_path = f"{self.session_data_dir}/deferred_commands.json"
 
-        self.rest = BinanceREST(proxy_manager_getter=self._market_data_proxy_manager)
-        self.real = BinanceRealClient()  # signed/private traffic is permanently bound to REAL manager
+        self.rest = BinanceREST()
+        self.real = BinanceRealClient()
         self.github = GitHubStore()
-        self.ws = BinanceWebSocket(
-            self._on_price, self._on_kline,
-            proxy_manager_getter=self._market_data_proxy_manager,
-        )
+        self.ws = BinanceWebSocket(self._on_price, self._on_kline)
         self.user_ws = BinanceUserDataWebSocket(self.real, self._on_user_data_event)
 
         self.real_mode = False  # New REAL entries always require explicit /real on.
@@ -5373,19 +5065,15 @@ class TradingEngine:
         self.leverage = DEFAULT_LEVERAGE
         self.min_margin_enabled = False
         self.max_active_trades = MAX_ACTIVE_TRADES
-        self.timeframe = SIGNAL_TF
-        self._len_override: int | None = None
-        self.trend_length = 40
-        self.ema_filter_length: int | tuple[int, int] | None = (9, 21)
-        self.h1_enabled = True
-        self.h1_exit_enabled = False
-        self.mirror_enabled = False
+        self.timeframe = "M15"
+        self.trend_length = volumatic.DEFAULT_TREND_LENGTH
+        self.ema_filter_length: int | tuple[int, int] | None = volumatic.DEFAULT_EMA_FILTER_LENGTH
+        self.h1_enabled = True  # one master switch for H1 entry filter + H1 inverse-cross forced exit
         self._h1_toggle_generation = 0
-        self.supertrend_atr_length = 10
-        self.supertrend_factor = 3.0
-        self.rr_target = Decimal("3")
-        self.rr_min = Decimal("3")
-        self.rr_max = Decimal("4")
+        self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
+        self.supertrend_factor = volumatic.SUPERTREND_FACTOR
+        self.rr_min = Decimal(str(volumatic.RR_MIN))
+        self.rr_max = Decimal(str(volumatic.RR_MAX))
         self.scan_enabled = False
         # Session-only delayed scanner activation. It is deliberately not
         # persisted: every fresh /try starts with scanner OFF and no schedule.
@@ -5408,12 +5096,6 @@ class TradingEngine:
             except (InvalidOperation, ValueError):
                 log.warning("AUTOSTOP_PERCENT tidak valid; konfigurasi env diabaikan.")
         self._equity_peak: Decimal | None = None
-        self._mtm_peak: Decimal | None = None
-        self._mtm_max_dd = Decimal("0")
-        self._mtm_source: str | None = None
-        self._mtm_last_check = 0.0
-        self._mtm_last_persist = 0.0
-        self._mtm_dirty = False
         self._equity_last: Decimal | None = None
         self._autostop_triggered = False
         self._autostop_last_check = 0.0
@@ -5428,7 +5110,6 @@ class TradingEngine:
         self._autostop_source: str | None = None
 
         self.symbols: dict[str, SymbolMeta] = {}
-        self.banned_symbols: set[str] = set()
         self._scanner_symbols: set[str] = set()
         self.prices: dict[str, PriceSnapshot] = {}
         self.active_trades: dict[str, Trade] = {}
@@ -5437,13 +5118,13 @@ class TradingEngine:
         # ORDER_TRADE_UPDATE. /trade reads this cache only; it never REST-polls.
         self.exchange_positions: dict[tuple[str, str], dict[str, Any]] = {}
         self.exchange_open_orders: dict[str, dict[str, Any]] = {}
-        self._exchange_algo_sync_at: dict[str, float] = {}
-        self._exchange_algo_orders_by_symbol: dict[str, list[dict[str, Any]]] = {}
         self.exchange_snapshot_at: datetime | None = None
         self._last_user_ws_reconnect_count = 0
         self.legacy_active_snapshot_count = 0
         self.history_records: list[dict[str, Any]] = []
         self.history_events: list[dict[str, Any]] = []
+        self._history_trades_digest: tuple[str, bytes] | None = None
+        self._history_events_saved_at = 0.0
         self.notes: list[dict[str, Any]] = []
         self.last_processed_candles: dict[str, int] = {}
         self.last_position_candles: dict[str, int] = {}
@@ -5454,11 +5135,6 @@ class TradingEngine:
         self._live_signal_seen: dict[str, set[str]] = {}
         self._signal_retries: dict[str, dict[str, Any]] = {}
         self._bubble_trace_states: dict[str, dict[str, Any]] = {}
-        self._h1_checked: dict[str, int] = {}
-        self._m15_distance_states: dict[str, dict[str, Any]] = {}
-        self._m5_last_closed_end_ms: dict[str, int] = {}
-        self._m5_last_closed_open_ms: dict[str, int] = {}
-        self._m5_gap_warning_at: dict[str, float] = {}
         self._position_sync_warning_at: dict[str, float] = {}
         self._position_sync_warning_suppressed: dict[str, int] = {}
         self.deferred_commands: list[dict[str, Any]] = []
@@ -5488,12 +5164,7 @@ class TradingEngine:
         self._last_scan_boundary_ms = 0
         self._scan_cycle_lock = asyncio.Lock()
         self._trade_lock = asyncio.Lock()
-        self._fc_task: asyncio.Task | None = None
-        self._fc_ws = None
-        self._fc_expected_route_disconnect = False
-        self.fc_enabled = True
-        self._fc_reset_state()
-        # Next-M15-open execution: one entry at a time so every margin check
+        # MARKET-on-touch execution: one entry at a time so every margin check
         # sees the balance left by the previous fill; tasks are kept referenced.
         self._entry_exec_lock = asyncio.Lock()
         self._entry_tasks: set[asyncio.Task] = set()
@@ -5510,7 +5181,6 @@ class TradingEngine:
         self._signal_dedupe_loaded = False
         self._signal_dedupe_db_path = self._local_data_dir / SIGNAL_DEDUPE_DB_NAME
         self._history_lock = asyncio.Lock()
-        self._journal_lock = asyncio.Lock()
         self._settings_lock = asyncio.Lock()
         self._telegram_error_handler = TelegramErrorHandler(self)
         self._telegram_error_handler_added = False
@@ -5555,283 +5225,7 @@ class TradingEngine:
         path.parent.mkdir(parents=True, exist_ok=True)
         return path
 
-    def _github_outbox_record_path(self, remote_path: str) -> Path:
-        key = hashlib.sha256(str(remote_path).encode("utf-8")).hexdigest()
-        return self._github_outbox_dir / f"{key}.json"
-
-    @staticmethod
-    def _atomic_local_write(path: Path, content: bytes) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        temp = path.with_name(f".{path.name}.{uuid4().hex}.tmp")
-        try:
-            with temp.open("wb") as handle:
-                handle.write(content)
-                handle.flush()
-                os.fsync(handle.fileno())
-            os.replace(temp, path)
-        finally:
-            try:
-                temp.unlink(missing_ok=True)
-            except OSError:
-                pass
-
-    def _read_github_outbox_record(self, path: Path) -> dict[str, Any] | None:
-        try:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(payload, dict) or not payload.get("remote_path") or "content_b64" not in payload:
-                return None
-            return payload
-        except (OSError, ValueError, TypeError):
-            return None
-
-    def _github_outbox_records(self) -> list[tuple[Path, dict[str, Any]]]:
-        output: list[tuple[Path, dict[str, Any]]] = []
-        for path in self._github_outbox_dir.glob("*.json"):
-            record = self._read_github_outbox_record(path)
-            if record is not None:
-                output.append((path, record))
-        output.sort(key=lambda item: float(item[1].get("queued_epoch") or 0.0))
-        return output
-
-    async def _queue_github_write(self, remote_path: str, content: bytes, message: str) -> None:
-        """Durably enqueue the newest complete snapshot for one GitHub path.
-
-        Writes to the same path are coalesced: the latest snapshot replaces an
-        older pending snapshot, while append-only journals are converted to a
-        complete local snapshot before arriving here.
-        """
-        path = self._github_outbox_record_path(remote_path)
-        content_b64 = base64.b64encode(content).decode("ascii")
-        content_hash = hashlib.sha256(content).hexdigest()
-        async with self._github_outbox_lock:
-            old = self._read_github_outbox_record(path)
-            if old and old.get("content_sha256") == content_hash:
-                self._github_sync_wakeup.set()
-                return
-            record = {
-                "record_id": uuid4().hex,
-                "remote_path": str(remote_path),
-                "content_b64": content_b64,
-                "content_sha256": content_hash,
-                "message": str(message or "volumatic: persist state"),
-                "queued_at": iso_utc(),
-                "queued_epoch": time.time(),
-                "attempts": 0,
-                "next_retry_epoch": 0.0,
-                "blocked": False,
-                "last_error": None,
-            }
-            encoded = json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
-            self._atomic_local_write(path, encoded)
-            self._history_dirty = True
-        self._github_sync_wakeup.set()
-
-    def _github_outbox_summary(self) -> dict[str, Any]:
-        records = self._github_outbox_records()
-        now_epoch = time.time()
-        pending_bytes = 0
-        blocked = 0
-        due = 0
-        oldest_epoch = None
-        next_retry = None
-        for path, record in records:
-            try:
-                pending_bytes += path.stat().st_size
-            except OSError:
-                pass
-            queued = float(record.get("queued_epoch") or 0.0)
-            oldest_epoch = queued if oldest_epoch is None else min(oldest_epoch, queued)
-            if bool(record.get("blocked")):
-                blocked += 1
-                continue
-            retry_at = float(record.get("next_retry_epoch") or 0.0)
-            if retry_at <= now_epoch:
-                due += 1
-            else:
-                next_retry = retry_at if next_retry is None else min(next_retry, retry_at)
-        return {
-            "pending": len(records), "pending_bytes": pending_bytes,
-            "blocked": blocked, "due": due, "oldest_epoch": oldest_epoch,
-            "next_retry_epoch": next_retry,
-        }
-
-    def _is_permanent_github_error(self, error: str) -> bool:
-        message = str(error or "").lower()
-        if any(token in message for token in ("http 401", "http 404", "http 422", "bad credentials", "resource not accessible")):
-            return True
-        if "http 403" in message and not any(token in message for token in (
-            "timeout", "rate limit", "secondary rate limit", "retry-after", "rule did not run",
-        )):
-            return True
-        return False
-
-    async def _flush_github_outbox_once(self, *, limit: int = 1, force: bool = False) -> int:
-        """Upload due outbox items serially. Successful items are removed only
-        when the on-disk record is still the exact revision that was uploaded.
-        """
-        uploaded = 0
-        async with self._github_outbox_drain_lock:
-            records = self._github_outbox_records()
-            for record_path, record in records:
-                if uploaded >= max(1, int(limit)):
-                    break
-                if bool(record.get("blocked")) and not force:
-                    continue
-                retry_epoch = float(record.get("next_retry_epoch") or 0.0)
-                if not force and retry_epoch > time.time():
-                    continue
-                remote_path = str(record.get("remote_path") or "")
-                record_id = str(record.get("record_id") or "")
-                self._github_sync_last_attempt_at = now_utc()
-                try:
-                    content = base64.b64decode(str(record.get("content_b64") or ""), validate=True)
-                    if not remote_path or not content and record.get("content_sha256") != hashlib.sha256(b"").hexdigest():
-                        raise ValueError("Outbox item path/content invalid.")
-                    await self.github.replace_file(
-                        remote_path, content,
-                        str(record.get("message") or "volumatic: sync local outbox"),
-                    )
-                except Exception as exc:
-                    error_text = f"{type(exc).__name__}: {exc}"[:1200]
-                    attempts = int(record.get("attempts") or 0) + 1
-                    permanent = self._is_permanent_github_error(error_text)
-                    # Backoff is durable across restarts. It grows to 15 minutes
-                    # and never spins on a persistent GitHub outage.
-                    delay = min(900.0, 15.0 * (2 ** min(max(0, attempts - 1), 6)))
-                    async with self._github_outbox_lock:
-                        latest = self._read_github_outbox_record(record_path)
-                        if latest and str(latest.get("record_id") or "") == record_id:
-                            latest["attempts"] = attempts
-                            latest["last_error"] = error_text
-                            latest["blocked"] = bool(permanent)
-                            latest["next_retry_epoch"] = 0.0 if permanent else time.time() + delay
-                            latest["last_attempt_at"] = iso_utc()
-                            self._atomic_local_write(
-                                record_path,
-                                json.dumps(latest, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
-                            )
-                    self._github_sync_last_error = error_text
-                    self._github_sync_failed_writes += 1
-                    now_mono = time.monotonic()
-                    if now_mono - self._github_sync_notice_at >= 300.0:
-                        self._github_sync_notice_at = now_mono
-                        log.warning(
-                            "[GITHUB OUTBOX] upload ditunda | path=%s | attempt=%s | retry=%s | blocked=%s | %s",
-                            remote_path, attempts, ("manual /sync" if permanent else f"{delay:.0f}s"), permanent, error_text,
-                        )
-                    # Stop after first failure. Repeated requests during a GitHub
-                    # outage/rate limit only worsen secondary throttling.
-                    break
-                else:
-                    removed = False
-                    async with self._github_outbox_lock:
-                        latest = self._read_github_outbox_record(record_path)
-                        if latest and str(latest.get("record_id") or "") == record_id:
-                            try:
-                                record_path.unlink(missing_ok=True)
-                                removed = True
-                            except OSError:
-                                log.exception("[GITHUB OUTBOX] gagal menghapus item yang sudah tersinkron: %s", record_path)
-                    self._github_sync_last_success_at = now_utc()
-                    self._github_sync_last_success_path = remote_path
-                    self._github_sync_last_error = None
-                    if removed:
-                        uploaded += 1
-                        log.info("[GITHUB OUTBOX] synced | path=%s | remaining=%s", remote_path, self._github_outbox_summary()["pending"])
-                    else:
-                        # A newer snapshot arrived while this revision was in
-                        # flight. Keep it queued and let the next pass upload it.
-                        log.info("[GITHUB OUTBOX] newer revision retained | path=%s", remote_path)
-                        break
-        summary = self._github_outbox_summary()
-        self._history_dirty = summary["pending"] > 0
-        return uploaded
-
-    async def _github_sync_loop(self) -> None:
-        """Background GitHub persistence worker; no trading REST is involved."""
-        while self._running:
-            self._github_sync_wakeup.clear()
-            try:
-                await self._flush_github_outbox_once(limit=1)
-            except asyncio.CancelledError:
-                raise
-            except Exception:
-                log.exception("[GITHUB OUTBOX] worker error; queued data retained")
-            if not self._running:
-                break
-            summary = self._github_outbox_summary()
-            if summary["pending"] == 0:
-                timeout = 60.0
-            elif summary["due"] > 0:
-                timeout = 1.0  # Contents API mutations are paced to >=1s each.
-            elif summary["next_retry_epoch"] is not None:
-                timeout = max(1.0, min(300.0, float(summary["next_retry_epoch"]) - time.time()))
-            else:
-                timeout = 300.0  # only permanently blocked items remain
-            if self._github_sync_wakeup.is_set():
-                continue
-            try:
-                await asyncio.wait_for(self._github_sync_wakeup.wait(), timeout=timeout)
-            except asyncio.TimeoutError:
-                pass
-
-    async def _handle_github_sync(self, text: str) -> None:
-        parts = str(text or "").split()
-        action = parts[1].lower() if len(parts) > 1 else "retry"
-        summary = self._github_outbox_summary()
-        if action in {"status", "info"}:
-            oldest = "-"
-            if summary["oldest_epoch"]:
-                oldest = datetime.fromtimestamp(float(summary["oldest_epoch"]), tz=timezone.utc).astimezone(TZ).strftime("%d-%m %H:%M:%S WIB")
-            last_ok = format_wib(self._github_sync_last_success_at) if self._github_sync_last_success_at else "-"
-            await self.reply(
-                "╔══ GITHUB PERSISTENCE ══╗\n"
-                f"STATE       : {'SYNCED' if summary['pending'] == 0 else 'PENDING'}\n"
-                f"OUTBOX      : {summary['pending']} file · {summary['pending_bytes']:,} bytes\n"
-                f"READY       : {summary['due']} · BLOCKED: {summary['blocked']}\n"
-                f"OLDEST      : {oldest}\n"
-                f"LAST SUCCESS: {last_ok}\n"
-                f"LAST PATH   : {self._github_sync_last_success_path or '-'}\n"
-                f"LAST ERROR  : {(self._github_sync_last_error or '-')[:500]}\n"
-                "────────────────────────\n"
-                "Gunakan /sync untuk mencoba ulang antrean."
-            )
-            return
-        if action not in {"retry", "now", "force"}:
-            await self.reply("Gunakan /sync, /sync status, atau /sync retry.")
-            return
-        blocked_released = 0
-        async with self._github_outbox_lock:
-            for record_path, record in self._github_outbox_records():
-                if bool(record.get("blocked")):
-                    blocked_released += 1
-                record["blocked"] = False
-                record["next_retry_epoch"] = 0.0
-                record["last_manual_retry_at"] = iso_utc()
-                self._atomic_local_write(
-                    record_path,
-                    json.dumps(record, ensure_ascii=False, separators=(",", ":")).encode("utf-8"),
-                )
-        self._github_sync_wakeup.set()
-        summary = self._github_outbox_summary()
-        await self.reply(
-            "⟳ GITHUB SYNC RETRY QUEUED\n"
-            f"Pending files: {summary['pending']}\n"
-            f"Blocked released: {blocked_released} (akan dicoba ulang)\n"
-            "Upload berjalan serial di background. Gunakan /sync status untuk memantau."
-        )
-
     async def _remote_or_local(self, remote_path: str) -> bytes | None:
-        # If a snapshot is still in the durable outbox, it is newer than GitHub
-        # by definition. Prefer it even for append-only/session files without an
-        # updated_at field, otherwise a restart could resurrect an older remote copy.
-        queued_path = self._github_outbox_record_path(remote_path)
-        queued = self._read_github_outbox_record(queued_path)
-        if queued and str(queued.get("remote_path") or "") == str(remote_path):
-            try:
-                return base64.b64decode(str(queued.get("content_b64") or ""), validate=True)
-            except Exception:
-                log.exception("[GITHUB OUTBOX] queued content invalid; fallback to local file: %s", remote_path)
         local = self._local_path(remote_path)
         local_data: bytes | None = None
         try:
@@ -5848,7 +5242,7 @@ class TradingEngine:
         # Critical JSON snapshots are written locally before GitHub. If a GitHub
         # PUT failed, blindly preferring a still-readable older remote version
         # would resurrect stale active trades/settings/commands on restart.
-        if local_data and remote_data and remote_path in {SETUPS_PATH, RUNTIME_SETTINGS_PATH, REAL_GUARD_PATH, DEFERRED_COMMANDS_PATH, BINANCE_COOLDOWN_PATH, BANNED_SYMBOLS_PATH}:
+        if local_data and remote_data and remote_path in {SETUPS_PATH, RUNTIME_SETTINGS_PATH, REAL_GUARD_PATH, DEFERRED_COMMANDS_PATH, BINANCE_COOLDOWN_PATH}:
             def updated_at(blob: bytes) -> float:
                 try:
                     obj = json.loads(blob.decode("utf-8"))
@@ -5865,52 +5259,21 @@ class TradingEngine:
             return remote_data
         return local_data
 
-    async def _persist_bytes(self, remote_path: str, content: bytes, message: str) -> None:
-        """Write a durable outbox record, then refresh the normal local snapshot.
-
-        The outbox is written first so a process crash between the two local
-        writes cannot leave a newer session journal without a retry record.
-        Trading callbacks never wait on GitHub; the background worker serializes
-        uploads and retries transient failures without losing snapshots.
-        """
-        await self._queue_github_write(remote_path, content, message)
+    async def _persist_bytes(self, remote_path: str, content: bytes, message: str) -> bool:
         local = self._local_path(remote_path)
+        temp = local.with_suffix(local.suffix + ".tmp")
         try:
-            self._atomic_local_write(local, content)
+            temp.write_bytes(content)
+            temp.replace(local)
         except OSError:
-            log.exception("Local fallback snapshot write gagal (outbox tetap tersimpan): %s", local)
-            raise
-
-    async def _load_banned_symbols(self) -> None:
-        """Load permanent symbol bans independently from fresh-session settings."""
-        self.banned_symbols.clear()
-        raw = await self._remote_or_local(BANNED_SYMBOLS_PATH)
-        if not raw:
-            return
+            log.exception("Local fallback write gagal: %s", local)
         try:
-            payload = json.loads(raw.decode("utf-8"))
-            rows = payload.get("symbols", []) if isinstance(payload, dict) else []
-            if isinstance(rows, list):
-                self.banned_symbols = {
-                    normalize_symbol(str(item)) for item in rows
-                    if normalize_symbol(str(item))
-                }
-            log.info("[BAN] permanent symbol list loaded | count=%s", len(self.banned_symbols))
+            await self.github.replace_file(remote_path, content, message)
+            return True
         except Exception as exc:
-            log.warning("[BAN] permanent symbol list invalid; empty list used: %s", exc)
-            self.banned_symbols.clear()
-
-    async def _save_banned_symbols(self) -> None:
-        """Persist the permanent blocklist locally and to the configured GitHub repo."""
-        payload = {
-            "symbols": sorted(self.banned_symbols),
-            "updated_at": iso_utc(),
-        }
-        await self._persist_bytes(
-            BANNED_SYMBOLS_PATH,
-            json.dumps(payload, ensure_ascii=False, indent=2).encode("utf-8"),
-            "volumatic: permanent banned symbols",
-        )
+            self._history_dirty = True
+            log.error("GitHub persistence gagal untuk %s; local fallback tersimpan: %s", remote_path, exc)
+            return False
 
     async def _load_runtime_settings(self) -> None:
         raw = await self._remote_or_local(RUNTIME_SETTINGS_PATH)
@@ -5918,29 +5281,46 @@ class TradingEngine:
             return
         try:
             payload = json.loads(raw.decode("utf-8"))
-            self.timeframe = SIGNAL_TF
-            # Strategy v2.4.0 analysis parameters are permanent code constants.
-            # Ignore legacy tuning values so an old runtime_settings.json can
-            # never silently change the M15/H4/H1/EMA/ST/RR baseline.
-            self._len_override = None
-            self.trend_length = 40
-            self.ema_filter_length = (9, 21)
-            self.fc_enabled = bool(payload.get("forced_close_enabled", True))
-            self.h1_enabled = True
-            self.h1_exit_enabled = bool(payload.get("h1_exit_enabled", False))
-            self.mirror_enabled = bool(payload.get("mirror_enabled", False))
+            self.timeframe = "M15"
+            raw_trend_length = payload.get("trend_length", volumatic.DEFAULT_TREND_LENGTH)
             try:
-                _mp = payload.get("mtm_peak"); _md = payload.get("mtm_max_dd")
-                self._mtm_peak = Decimal(str(_mp)) if _mp not in (None, "") else None
-                self._mtm_max_dd = Decimal(str(_md)) if _md not in (None, "") else Decimal("0")
-                self._mtm_source = payload.get("mtm_source") or None
-            except (InvalidOperation, ValueError, TypeError):
-                self._mtm_peak, self._mtm_max_dd, self._mtm_source = None, Decimal("0"), None
-            self.supertrend_atr_length = 10
-            self.supertrend_factor = 3.0
-            self.rr_target = Decimal("3")
-            self.rr_min = Decimal("3")
-            self.rr_max = Decimal("4")
+                self.trend_length = volumatic.normalize_trend_length(raw_trend_length)
+            except ValueError:
+                self.trend_length = volumatic.DEFAULT_TREND_LENGTH
+                log.warning("trend_length tidak valid; default %s dipakai.", self.trend_length)
+            raw_ema_filter = payload.get("ema_filter_length", volumatic.DEFAULT_EMA_FILTER_LENGTH)
+            try:
+                self.ema_filter_length = volumatic.normalize_ema_filter_length(raw_ema_filter)
+            except ValueError:
+                self.ema_filter_length = volumatic.DEFAULT_EMA_FILTER_LENGTH
+                log.warning("ema_filter_length tidak valid; default EMA %s dipakai.", self.ema_filter_length)
+            raw_h1_enabled = payload.get("h1_enabled", True)
+            self.h1_enabled = raw_h1_enabled if isinstance(raw_h1_enabled, bool) else True
+            try:
+                self.supertrend_atr_length = volumatic.normalize_supertrend_atr_length(
+                    payload.get("supertrend_atr_length", volumatic.SUPERTREND_ATR_LENGTH)
+                )
+            except (TypeError, ValueError):
+                self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
+                log.warning("supertrend_atr_length tidak valid; default %s dipakai.", self.supertrend_atr_length)
+            try:
+                self.supertrend_factor = volumatic.normalize_supertrend_factor(
+                    payload.get("supertrend_factor", volumatic.SUPERTREND_FACTOR)
+                )
+            except (TypeError, ValueError):
+                self.supertrend_factor = volumatic.SUPERTREND_FACTOR
+                log.warning("supertrend_factor tidak valid; default %s dipakai.", self.supertrend_factor)
+            try:
+                loaded_rr_min, loaded_rr_max = volumatic.normalize_rr_range(
+                    payload.get("rr_min", volumatic.RR_MIN),
+                    payload.get("rr_max", volumatic.RR_MAX),
+                )
+                self.rr_min = Decimal(str(loaded_rr_min))
+                self.rr_max = Decimal(str(loaded_rr_max))
+            except (TypeError, ValueError):
+                self.rr_min = Decimal(str(volumatic.RR_MIN))
+                self.rr_max = Decimal(str(volumatic.RR_MAX))
+                log.warning("RR_MIN/RR_MAX runtime tidak valid; default RR 1:%s–1:%s dipakai.", self.rr_min, self.rr_max)
             # Scanner arming is intentionally SESSION-ONLY. A fresh /try (or
             # Render restart) must never resume a previous scan automatically.
             # The only way to arm scanning is an explicit Telegram `/scan on`.
@@ -6082,21 +5462,12 @@ class TradingEngine:
                 "strategy": volumatic.STRATEGY_NAME,
                 "timeframe": self.timeframe,
                 "trend_length": self.trend_length,
-                "len_override": self._len_override,
                 "ema_filter_length": list(self.ema_filter_length) if isinstance(self.ema_filter_length, tuple) else self.ema_filter_length,
-                "strategy_profile": STRATEGY_PROFILE,
-                "forced_close_enabled": bool(self.fc_enabled),
                 "h1_enabled": bool(self.h1_enabled),
-                "h1_exit_enabled": bool(self.h1_exit_enabled),
-                "mirror_enabled": bool(self.mirror_enabled),
-                "mtm_peak": decimal_to_str(self._mtm_peak),
-                "mtm_max_dd": decimal_to_str(self._mtm_max_dd),
-                "mtm_source": self._mtm_source,
                 "supertrend_atr_length": self.supertrend_atr_length,
                 "supertrend_factor": self.supertrend_factor,
-                "rr_target": decimal_to_str(self.rr_target),
-                "rr_min": decimal_to_str(self.rr_target),
-                "rr_max": decimal_to_str(self.rr_target),
+                "rr_min": decimal_to_str(self.rr_min),
+                "rr_max": decimal_to_str(self.rr_max),
                 # Deliberately do not persist scan_enabled. Scanner requires an
                 # explicit `/scan on` in every fresh engine session.
                 "max_active_trades": self.max_active_trades,
@@ -6250,60 +5621,6 @@ class TradingEngine:
         await self._remove_deferred_command(str(item.get("command_id") or ""))
         await self.reply(f"✅ Perintah tertunda selesai diproses: {command_text}")
 
-    def _market_data_proxy_manager(self) -> ProxyFailoverManager:
-        """PAPER market data uses ProxyScrape only; REAL mode uses the original manager."""
-        return PROXY_MANAGER if self.real_mode else PAPER_PROXY_MANAGER
-
-    async def _reconnect_market_ws_for_mode(self, reason: str) -> None:
-        """Close only the public market socket so it reconnects on the selected lane."""
-        raw_ws = getattr(self.ws, "_ws", None)
-        if raw_ws is not None:
-            try:
-                self.ws._expected_route_disconnect = True
-                await raw_ws.close()
-                log.info("[PROXY] market WS ditutup untuk mengganti lane: %s", reason)
-            except Exception:
-                self.ws._expected_route_disconnect = False
-                log.debug("[PROXY] gagal mengganti lane market WS", exc_info=True)
-        raw_fc_ws = getattr(self, "_fc_ws", None)
-        if raw_fc_ws is not None:
-            try:
-                self._fc_expected_route_disconnect = True
-                await raw_fc_ws.close()
-                log.info("[PROXY] forced-close WS ditutup untuk mengganti lane: %s", reason)
-            except Exception:
-                self._fc_expected_route_disconnect = False
-                log.debug("[PROXY] gagal mengganti lane forced-close WS", exc_info=True)
-
-    async def _on_paper_egress_changed(self, info: dict[str, Any]) -> None:
-        """PAPER proxy rotation never pauses the scanner or touches REAL state."""
-        try:
-            if self._market_data_proxy_manager() is not PAPER_PROXY_MANAGER:
-                return
-            if info.get("kind") == "switched":
-                await self._reconnect_market_ws_for_mode("ProxyScrape PAPER berganti")
-                self.rest._rest_cooldown_until = 0.0
-                log.info(
-                    "[PAPER PROXY] route siap | %s | pool_sehat=%d | scanner tidak dihentikan",
-                    PAPER_PROXY_MANAGER.describe(), len(PAPER_PROXY_MANAGER.pool),
-                )
-                await self.reply(
-                    "🔁 PAPER PROXY BERGANTI\n"
-                    f"ROUTE : {PAPER_PROXY_MANAGER.describe()}\n"
-                    f"IP    : {PAPER_PROXY_MANAGER.exit_ip or 'tidak terdeteksi'}\n"
-                    f"POOL  : {len(PAPER_PROXY_MANAGER.pool)} proxy sehat\n"
-                    "STATUS: scanner PAPER tetap berjalan; market WebSocket menyambung ulang otomatis."
-                )
-            elif info.get("kind") == "exhausted":
-                await self.reply(
-                    "⚠️ PAPER PROXY POOL SEMENTARA HABIS\n"
-                    f"DETAIL: {str(info.get('reason') or '-')[:220]}\n"
-                    "Bot tetap hidup dan otomatis mengambil serta menguji daftar ProxyScrape lagi. "
-                    "PAPER tidak akan fallback ke IP Render atau proxy REAL."
-                )
-        except Exception:
-            log.exception("[PAPER PROXY] gagal memproses perubahan route")
-
     async def _on_egress_changed(self, info: dict[str, Any]) -> None:
         """Apply a pre-tested public route switch and send one consolidated notice."""
         try:
@@ -6311,16 +5628,12 @@ class TradingEngine:
                 self._real_route_waiting_user = True
                 self.user_ws.require_manual_retry()
                 if BINANCE_COOLDOWN.remaining() <= 0:
-                    # The new REAL egress is clean: clear only REAL-lane cooldown copies.
-                    if self.real_mode:
-                        self.rest._rest_cooldown_until = 0.0
+                    # The new egress is clean: drop per-client copies of the old IP's cooldown.
+                    self.rest._rest_cooldown_until = 0.0
                     self.real._cooldown_until = 0.0
                     self.real._server_cooldown_until = 0.0
                     self.real._early_cooldown_until = 0.0
-                sockets_to_reconnect = [("user", self.user_ws)]
-                if self.real_mode:
-                    await self._reconnect_market_ws_for_mode("REAL egress berganti")
-                for label, sock in sockets_to_reconnect:
+                for label, sock in (("market", self.ws), ("user", self.user_ws)):
                     raw_ws = getattr(sock, "_ws", None)
                     if raw_ws is not None:
                         try:
@@ -6333,22 +5646,19 @@ class TradingEngine:
                             setattr(sock, "_expected_route_disconnect", False)
                             log.debug("[PROXY] gagal menutup WS %s", label, exc_info=True)
 
-                # REAL egress changes only hold the REAL entry scanner. PAPER
-                # scanning is on its own ProxyScrape manager and must continue.
+                # Every IP change pauses the scanner until the user sends /scan on again.
                 scan_was_on = bool(self.scan_enabled or self.scan_schedule_waiting)
-                if self.real_mode:
-                    self.scan_enabled = False
-                    self._scan_trigger_now = False
-                    self._scanner_symbols.clear()
-                    self.scan_schedule_waiting = False
-                    self.scan_schedule_slots = ()
-                    self.scan_schedule_armed_at = None
-                    self.scan_schedule_activated_at = None
-                    self._scan_schedule_last_fired_minute = None
+                self.scan_enabled = False
+                self._scan_trigger_now = False
+                self._scanner_symbols.clear()
+                self.scan_schedule_waiting = False
+                self.scan_schedule_slots = ()
+                self.scan_schedule_armed_at = None
+                self.scan_schedule_activated_at = None
+                self._scan_schedule_last_fired_minute = None
                 log.info(
-                    "[REAL PROXY] egress berganti | scanner=%s",
-                    "ditahan sampai /scan on" if self.real_mode and scan_was_on else
-                    ("tetap berjalan pada ProxyScrape" if not self.real_mode else "OFF"),
+                    "[PROXY] scanner dihentikan karena IP berganti (sebelumnya %s); menunggu /scan on",
+                    "ON/terjadwal" if scan_was_on else "sudah OFF",
                 )
 
                 # ProxyManager only switches to a route after its repeated public
@@ -6392,7 +5702,7 @@ class TradingEngine:
                     "API KEY    : BELUM DITES (tidak ada request private)\n"
                     "ACTION     : masukkan IP BARU ke Binance API Management. Setelah selesai, kirim /real on.\n"
                     "STATUS     : route ditahan; REST REAL menunggu whitelist dan /real on.\n"
-                    f"SCANNER    : {'OFF — kirim /scan on setelah whitelist/route siap' if self.real_mode else 'PAPER tetap berjalan melalui ProxyScrape'}"
+                    f"SCANNER    : OFF — kirim /scan on setelah whitelist/route siap"
                     f"{risk}"
                 )
             elif info.get("kind") == "exhausted":
@@ -6407,13 +5717,11 @@ class TradingEngine:
             log.exception("[PROXY] gagal memproses perubahan egress")
 
     def _binance_cooldown_remaining(self) -> float:
-        if self.real_mode:
-            return max(
-                BINANCE_COOLDOWN.remaining(),
-                self.rest._rest_cooldown_until - time.monotonic(),
-                self.real.cooldown_remaining,
-            )
-        return max(0.0, PAPER_BINANCE_COOLDOWN.remaining())
+        return max(
+            BINANCE_COOLDOWN.remaining(),
+            self.rest._rest_cooldown_until - time.monotonic(),
+            self.real.cooldown_remaining,
+        )
 
     def _real_permission_route_identity(self) -> tuple[str, str, str]:
         """Return stable identity, current exit IP, and display route."""
@@ -6541,7 +5849,7 @@ class TradingEngine:
             if status == "PUBLIC_TESTING" and not force:
                 return False
 
-            cooldown = max(BINANCE_COOLDOWN.remaining(), self.real.cooldown_remaining)
+            cooldown = self._binance_cooldown_remaining()
             if cooldown > 0:
                 self._real_egress_preflight_status[identity] = "RATE_LIMITED"
                 log.info(
@@ -6773,11 +6081,11 @@ class TradingEngine:
             updated = float(payload.get("updated_epoch") or 0.0)
             if updated <= self._last_cooldown_github_update:
                 return
-            await self._queue_github_write(
+            await self.github.replace_file(
                 BINANCE_COOLDOWN_PATH, raw, "volumatic: persist Binance IP cooldown"
             )
             self._last_cooldown_github_update = updated
-            log.info("[BINANCE] cooldown marker masuk GitHub outbox untuk recovery lintas-restart.")
+            log.info("[BINANCE] cooldown marker tersinkron ke GitHub untuk recovery lintas-restart.")
         except FileNotFoundError:
             return
         except Exception as exc:
@@ -6831,11 +6139,19 @@ class TradingEngine:
         lines = [f"{x.get('note_id')} • {x.get('created_at_wib', '-')}\n{x.get('text', '')}" for x in self.notes[-30:]]
         await self.reply("CATATAN\n\n" + "\n\n".join(lines))
 
-    async def _persist_history(self) -> None:
+    async def _persist_history(self, events_now: bool = True) -> None:
         async with self._history_lock:
-            trades = json.dumps(self.history_records, ensure_ascii=False, indent=2).encode("utf-8")
-            events = ("\n".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) for x in self.history_events[-20000:]) + ("\n" if self.history_events else "")).encode("utf-8")
-            await self._persist_bytes(self.session_history_trades_path, trades, "volumatic: update session trade history")
+            del self.history_events[:-HISTORY_EVENTS_MAX]
+            trades = json.dumps(self.history_records, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+            digest = (self.session_history_trades_path, hashlib.sha1(trades).digest())
+            if digest != self._history_trades_digest:
+                if await self._persist_bytes(self.session_history_trades_path, trades, "volumatic: update session trade history"):
+                    self._history_trades_digest = digest
+            del trades
+            if not events_now and time.monotonic() - self._history_events_saved_at < HISTORY_EVENTS_FLUSH_SECONDS:
+                return
+            events = "".join(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n" for x in self.history_events).encode("utf-8")
+            self._history_events_saved_at = time.monotonic()
             await self._persist_bytes(self.session_history_events_path, events, "volumatic: update session event log")
 
     async def _record_event(self, event: str, trade: Trade | None = None, **extra: Any) -> None:
@@ -6852,7 +6168,7 @@ class TradingEngine:
             **extra,
         }
         self.history_events.append(item)
-        await self._persist_history()
+        await self._persist_history(events_now=trade is not None)
         log.info("[EVENT] %s %s %s", event, item.get("pair") or "-", item.get("trade_id") or "-")
 
     async def _save_active_state(self) -> None:
@@ -6885,16 +6201,6 @@ class TradingEngine:
                     trade = Trade.from_record(row)
                     if trade.direction not in {"LONG", "SHORT"} or trade.timeframe not in volumatic.TIMEFRAME_MS:
                         raise ValueError("Arah/timeframe snapshot tidak valid.")
-                    if (
-                        trade.status == "PENDING"
-                        and trade.strategy_version != volumatic.STRATEGY_VERSION
-                        and not trade.real_enabled
-                    ):
-                        log.info(
-                            "[MIGRATION] legacy local pending trace discarded | %s %s v%s",
-                            trade.pair, trade.direction, trade.strategy_version,
-                        )
-                        continue
                 except Exception:
                     log.exception("Trade Volumatic gagal dipulihkan.")
                     continue
@@ -6911,11 +6217,7 @@ class TradingEngine:
 
     async def save_setups(self) -> None:
         await self._save_active_state()
-        summary = self._github_outbox_summary()
-        await self.reply(
-            f"✅ {sum(t.status in {'PENDING','FILLED'} for t in self.active_trades.values())} trade aktif tersimpan lokal dan masuk antrean GitHub.\n"
-            f"Outbox pending: {summary['pending']} file. Gunakan /sync status untuk melihat konfirmasi upload."
-        )
+        await self.reply(f"✅ {sum(t.status in {'PENDING','FILLED'} for t in self.active_trades.values())} trade aktif disimpan ke GitHub.")
 
     async def open_setups(self) -> None:
         if self.active_trades:
@@ -6952,29 +6254,26 @@ class TradingEngine:
         active-trade snapshots, deferred commands, cooldown markers, saved
         listenKeys, scanner cursors, or previous Autostop state are imported.
         Exchange market data is fetched only after an explicit /scan on. A
-        PAPER starts its ProxyScrape-only egress discovery in the background.
-        REAL egress preflight is deferred until the user explicitly sends /real on;
-        no Binance request is sent directly through Render during PAPER startup.
+        lightweight public-only Binance egress preflight checks the exit IP and
+        repeated /fapi/v1/time responses. No authenticated/private endpoint is
+        called until the user explicitly sends /real on.
         """
         if self._running:
             return
         self._running = True
-        self._started_monotonic = time.monotonic()
         self._real_egress_preflight_status.clear()
         log.info(
             "[BINANCE] outbound route configured | egress_id=%s | proxy=%s (REST + WebSocket)",
             PROXY_MANAGER.egress_id, "ON" if PROXY_MANAGER.active_url else "OFF",
         )
         log.info(
-            "[PROXY] REAL auto-failover=%s | route=%s | home=%s | PAPER=ProxyScrape-only | pool=%d | uji<=%d kandidat, timeout=%.0fs | "
-            "REAL order/private tetap di manager asli; PAPER market data tidak memakai DIRECT Render",
+            "[PROXY] auto-failover=%s | route=%s | home=%s | sumber=ProxyScrape | pool=%d | uji<=%d kandidat, timeout=%.0fs | "
+            "urutan: DIRECT/Render -> BINANCE_PROXY_URL -> pool ProxyScrape (divalidasi ke Binance sebelum dipakai)",
             "ON" if PROXY_MANAGER.enabled else "OFF", PROXY_MANAGER.describe(), PROXY_MANAGER.home_mode,
             PROXY_POOL_SIZE, PROXY_MAX_CANDIDATES, PROXY_TEST_TIMEOUT_SECONDS,
         )
         PROXY_MANAGER.bind(asyncio.get_running_loop(), self._on_egress_changed)
-        PAPER_PROXY_MANAGER.enabled = True  # PAPER always requires ProxyScrape; no DIRECT fallback switch exists.
-        PAPER_PROXY_MANAGER.bind(asyncio.get_running_loop(), self._on_paper_egress_changed)
-        PAPER_PROXY_MANAGER.start_initial_discovery()
+        PROXY_MANAGER.refresh_exit_ip_async("startup")
         self.real_mode = False
         self.scan_enabled = False
         self._scan_trigger_now = False
@@ -6983,19 +6282,13 @@ class TradingEngine:
         self.scan_schedule_armed_at = None
         self.scan_schedule_activated_at = None
         self._scan_schedule_last_fired_minute = None
-        self.timeframe = SIGNAL_TF
-        self._len_override = None
-        self.trend_length = 40
-        self.ema_filter_length = (9, 21)
+        self.timeframe = "M15"
+        self.trend_length = volumatic.DEFAULT_TREND_LENGTH
+        self.ema_filter_length = volumatic.DEFAULT_EMA_FILTER_LENGTH
         self.h1_enabled = True
-        self.h1_exit_enabled = False
-        self.mirror_enabled = False
         self._h1_toggle_generation = 0
-        self.supertrend_atr_length = 10
-        self.supertrend_factor = 3.0
-        self.rr_target = Decimal("3")
-        self.rr_min = Decimal("3")
-        self.rr_max = Decimal("4")
+        self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
+        self.supertrend_factor = volumatic.SUPERTREND_FACTOR
         self.margin_usdt = DEFAULT_MARGIN_USDT
         self.leverage = DEFAULT_LEVERAGE
         self.min_margin_enabled = False
@@ -7006,8 +6299,6 @@ class TradingEngine:
         self._ema_exit_close_last_check.clear()
         self.exchange_positions.clear()
         self.exchange_open_orders.clear()
-        self._exchange_algo_sync_at.clear()
-        self._exchange_algo_orders_by_symbol.clear()
         self.exchange_snapshot_at = None
         self._last_user_ws_reconnect_count = 0
         self.history_records.clear()
@@ -7023,7 +6314,7 @@ class TradingEngine:
         self._signal_retries.clear()
         self._scan_resume_cursor = 0
         self._scan_resume_boundary_ms = 0
-        self._scan_resume_timeframe = SIGNAL_TF
+        self._scan_resume_timeframe = "M15"
         self._scan_resume_trend_length = self.trend_length
         self._scan_interrupted_by_cooldown = False
         self._scan_protection_paused = False
@@ -7043,11 +6334,6 @@ class TradingEngine:
         self.symbols.clear()
         self._scanner_symbols.clear()
         self.prices.clear()
-        self.banned_symbols.clear()
-        try:
-            await self._load_banned_symbols()
-        except Exception as exc:
-            log.warning("[BAN] permanent symbol list could not be loaded; local fallback/empty list used: %s", exc)
 
         if not self._telegram_error_handler_added:
             for handler in list(log.handlers):
@@ -7077,38 +6363,34 @@ class TradingEngine:
             self._autostop_data_hold = False
             self._autostop_source = None
 
-        self._github_sync_wakeup.set()
-        self._github_sync_task = asyncio.create_task(self._github_sync_loop(), name="volumatic-github-outbox")
         self._maintenance_task = asyncio.create_task(self._maintenance_loop(), name="volumatic-maintenance")
         self._scan_task = asyncio.create_task(self._scan_loop(), name="volumatic-scanner")
-        self._fc_reset_state()
-        self._fc_task = asyncio.create_task(self._fc_guard_loop(), name="volumatic-fc-guard")
-        await self._save_active_state()  # overwrite stale bot-local active/pending snapshot with an empty ledger
         log.info(
-            "[START] FRESH Volumatic v2.4.0 session | scanner=OFF | M15 LEN40 | ALT/BTC H4 EMA9/21 | H1 EMA9/21 | ST10x3 | mirror | fixed SL/TP | permanent bans=%s",
-            len(self.banned_symbols),
+            "[START] FRESH Volumatic session | scanner=OFF | timeframe=M15 | length=%s | "
+            "EMA=%s | no persisted engine state imported",
+            self.trend_length,
+            ema_filter_label(self.ema_filter_length),
         )
         await self.reply(
-            "🟢 VOLUMATIC v2.4.0 / FRESH SESSION\n\n"
-            "Runtime state : CLEAN — seluruh record posisi aktif dan pending lokal dikosongkan\n"
-            f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
-            "Analisa       : M15 Volumatic LEN40 · ALT H4 EMA9/21 · BTC H4 EMA9/21 · H1 EMA9/21\n"
-            "Protection    : M15 Supertrend ATR10 Factor3 · TP base 3R, liquidity extension 3R–4R\n"
-            "Execution     : arah mirror · SL/TP ditukar dan tetap absolut setelah fill\n"
-            "Exit          : fixed SL/TP atau inverse H1 EMA9/21 cross · tanpa ST trailing\n"
+            "🟢 VOLUMATIC TREND / FRESH SESSION\n\n"
+            "Runtime state : CLEAN (tidak memuat data sesi sebelumnya)\n"
+            "Signal TF     : M15\nEMA Trend TF  : H4\n"
+            f"Trend length  : {self.trend_length} (default {volumatic.DEFAULT_TREND_LENGTH})\n"
+            f"EMA filter    : {ema_filter_label(self.ema_filter_length)}\n"
+            f"H1 logic      : {'ON' if self.h1_enabled else 'OFF'} (entry filter + inverse-cross exit)\n"
+            f"SuperTrend    : ATR {self.supertrend_atr_length} • Factor {self.supertrend_factor:g}\n"
             f"Max positions : {self.max_active_trades}\n"
             "Scanner       : OFF — menunggu /scan on atau /scan schedule\n"
             "REAL          : OFF — menunggu /real on\n"
-            f"GitHub outbox : {self._github_outbox_summary()['pending']} pending file (auto-retry background)\n"
             "Active        : 0\n"
             "Market WS     : OFF — aktif saat scanner dimulai\n"
             "Private WS    : OFF — aktif setelah /real on\n"
             "Startup I/O   : hanya tes IP keluar + Binance public API; tidak memanggil endpoint private atau mengadopsi posisi/order.\n\n"
-            "PERHATIAN: yang dikosongkan hanya ledger lokal bot. Posisi, order entry, dan Algo TP/SL yang sudah ada di Binance TIDAK ditutup/dibatalkan oleh startup; bot sesi baru tidak mengadopsinya otomatis. Periksa akun Binance secara terpisah sebelum REAL digunakan.\n"
+            "PERHATIAN: posisi dan order LIVE yang masih ada di Binance tidak diadopsi oleh sesi baru. "
+            "Periksa akun Binance sebelum mengaktifkan /real on.\n"
             "PUBLIC EGRESS TEST: bot menguji IP keluar, kestabilan koneksi, dan Binance public API. Tes API key/IP hanya dilakukan setelah /real on."
         )
-        # REAL preflight is intentionally deferred until explicit /real on.
-        # PAPER startup must not send Binance requests directly from Render.
+        self._schedule_real_egress_preflight("startup")
 
     async def stop(self) -> None:
         """Immediately stop this in-memory engine session without touching exchange or saved data.
@@ -7121,7 +6403,6 @@ class TradingEngine:
             return
         self._running = False
         PROXY_MANAGER.bind(None, None)
-        PAPER_PROXY_MANAGER.bind(None, None)
         preflight_task = self._real_egress_preflight_task
         if preflight_task is not None and not preflight_task.done():
             preflight_task.cancel()
@@ -7132,13 +6413,13 @@ class TradingEngine:
         self.scan_schedule_armed_at = None
         self.scan_schedule_activated_at = None
         self._scan_schedule_last_fired_minute = None
-        stopping_real_mode = self.real_mode
+        self.real_mode = False
 
-        # Signal every loop/socket worker and any legacy EMA-init worker
-        # to stop. EMA initialization tasks remain tracked for older restored states so they cannot
+        # Signal every loop/socket worker and every per-trade H1 warm-up task
+        # to stop. EMA initialization tasks are explicitly tracked so they cannot
         # outlive /end or a Render redeploy and mutate a fresh engine instance.
         ema_workers = list(self._ema_exit_init_tasks.values())
-        workers = [self._scan_task, self._maintenance_task, self._github_sync_task, self._fc_task, self.ws._task, self.user_ws._task, self._stats_live_task, *ema_workers]
+        workers = [self._scan_task, self._maintenance_task, self.ws._task, self.user_ws._task, *ema_workers]
         for component in (self.ws, self.user_ws):
             try:
                 component._stop.set()
@@ -7168,25 +6449,8 @@ class TradingEngine:
             for task in pending:
                 task.cancel()
 
-        stats_message_id = self._stats_live_message_id
-        self._stats_live_task = None
-        self._stats_live_message_id = None
-        self.real_mode = stopping_real_mode
-        if stats_message_id is not None and callable(self.edit_message_text):
-            try:
-                frozen_dashboard = self._build_stats_dashboard(auto_refresh=False)
-                await asyncio.to_thread(
-                    self.edit_message_text, self._stats_live_chat_id,
-                    stats_message_id, frozen_dashboard,
-                )
-            except Exception as exc:
-                log.debug("[STATS] final dashboard freeze skipped during shutdown: %s", exc)
-        self.real_mode = False
-
         self._scan_task = None
         self._maintenance_task = None
-        self._github_sync_task = None
-        self._fc_task = None
         self._ema_exit_init_tasks.clear()
         self._ema_exit_close_locks.clear()
         self._ema_exit_close_last_check.clear()
@@ -7211,10 +6475,6 @@ class TradingEngine:
         self._live_signal_last_eval.clear()
         self._live_signal_seen.clear()
         self._bubble_trace_states.clear()
-        self._m15_distance_states.clear()
-        self._m5_last_closed_end_ms.clear()
-        self._m5_last_closed_open_ms.clear()
-        self._m5_gap_warning_at.clear()
         self._scanner_symbols.clear()
         self._signal_retries.clear()
         if self._telegram_error_handler_added:
@@ -7262,7 +6522,6 @@ class TradingEngine:
             symbol for symbol, meta in self.symbols.items()
             if meta.status == "TRADING" and meta.contract_type == "PERPETUAL"
             and meta.quote_asset == "USDT" and symbol not in EXCLUDED_SYMBOLS
-            and symbol not in self.banned_symbols
         ]
         return sorted(result)
 
@@ -7275,6 +6534,7 @@ class TradingEngine:
         configuration_changed: bool = False, pass_start: int | None = None,
     ) -> None:
         """Telegram telemetry for every completed or interrupted logical batch."""
+        ema = ema_filter_label(ema_length)
         cooldown = self._binance_cooldown_remaining()
         used_slots, pending_only_slots, filled_slots, live_limits = self._active_slot_counts()
         capacity_full = used_slots >= self.max_active_trades
@@ -7303,9 +6563,9 @@ class TradingEngine:
         unknown = int(stats.get("unknown", 0))
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
-            f"ENGINE    : M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} + ALT/BTC H4 EMA9/21 + H1 EMA9/21",
-            "ENTRY     : confirmed M15 bubble → " + ("mirror side; switched absolute SL/TP" if self.mirror_enabled else "sinyal searah; SL ST, TP RR/liquidity") + "; market-on-touch",
-            "EXIT      : fixed SL/TP" + (" atau inverse H1 EMA9/21 cross" if self.h1_exit_enabled else " (H1 exit OFF)") + "; opposite bubble cancels pending only",
+            f"ENGINE    : M15 VOLUMATIC · H4 EMA ALT+BTC · M15 SUPERTREND · LEN{trend_length} · {ema} · ATR{supertrend_atr_length} · FACTOR{supertrend_factor:g}",
+            f"H1 LOGIC  : {'ON' if self.h1_enabled else 'OFF'} · ENTRY FILTER + INVERSE-CROSS EXIT",
+            f"TP RULE   : BASE RR 1:{fmt_num(rr_min, 3)} · LIQUIDITY RANGE 1:{fmt_num(rr_min, 3)}–1:{fmt_num(rr_max, 3)}",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
             f"UNIVERSE  : {universe_total} symbols",
             f"STATE     : {state}",
@@ -7316,16 +6576,12 @@ class TradingEngine:
             f"BUBBLES   : BLUE {blue}  ·  RED {red}  ·  NONE {no_signal}",
             f"REJECTED  : {rejected}",
             f"EXECUTION : NEW {created}  ·  FILLED {filled}  ·  DEFERRED {deferred}  ·  UNKNOWN {unknown}",
-            f"ENTRY GUARD: MAX BLOCK {int(stats.get('max_blocked', 0))}",
+            f"BTC FILTER: {stats.get('btc_filter_status', 'UNKNOWN')}",
+            f"FILTER    : ALT H4 BLOCK {int(stats.get('ema_blocked', 0))}  ·  ALT H1 BLOCK {int(stats.get('h1_ema_blocked', 0))}  ·  BTC EMA BLOCK {int(stats.get('btc_ema_blocked', 0))}  ·  MAX BLOCK {int(stats.get('max_blocked', 0))}",
             f"OTHER     : DUPLICATE {int(stats.get('duplicate', 0))}  ·  ERRORS {int(stats.get('errors', 0))}",
             f"DURATION  : {elapsed:.1f}s",
+            f"RAM       : {rss_mb():.0f} MB · PUNCAK {rss_mb('VmHWM:'):.0f} MB",
         ]
-        bubble_pairs = stats.get("bubble_pairs") or []
-        if bubble_pairs:
-            lines.extend(["──────────────────────────────", "BUBBLE PAIRS:"])
-            lines.extend(f"› {item}" for item in bubble_pairs[:16])
-            if len(bubble_pairs) > 16:
-                lines.append(f"› +{len(bubble_pairs) - 16} pair lain")
         if rejection_reasons:
             reason_text = " · ".join(
                 f"{name} {count}" for name, count in sorted(
@@ -7473,7 +6729,7 @@ class TradingEngine:
                     self._scan_protection_paused = False
                     self._scan_trigger_now = True
                     log.info("[SCAN] Binance TP/SL active; scanner resumed.")
-                interval_ms = SIGNAL_MS
+                interval_ms = volumatic.TIMEFRAME_MS["M15"]
                 boundary = (int(time.time() * 1000) // interval_ms) * interval_ms
                 due = self._scan_trigger_now or boundary > self._last_scan_boundary_ms
                 if due:
@@ -7505,7 +6761,6 @@ class TradingEngine:
             trend_length = self.trend_length
             ema_filter_length = self.ema_filter_length
             h1_enabled = self.h1_enabled
-            mirror_at_scan = self.mirror_enabled
             supertrend_atr_length = self.supertrend_atr_length
             supertrend_factor = self.supertrend_factor
             rr_min = self.rr_min
@@ -7532,9 +6787,9 @@ class TradingEngine:
                 return
 
             log.info(
-                "[SCAN] v2.4.0 M15 mirror cycle | LEN=%s | EMA=%s | ST_ATR=%s | ST_FACTOR=%s | pairs=%s | batch_size=%s | cursor=%s",
-                trend_length, ema_filter_label(ema_filter_length), supertrend_atr_length, supertrend_factor,
-                len(universe), SCAN_MAX_PAIRS_PER_CYCLE, self._scan_resume_cursor,
+                "[SCAN] MTF cycle start | signal_tf=M15 | ema_tf=H4 | length=%s | ema=%s | ST_ATR=%s | ST_FACTOR=%s | pairs=%s | batch_size=%s | cursor=%s",
+                trend_length, ema_filter_label(ema_filter_length), supertrend_atr_length, supertrend_factor, len(universe),
+                SCAN_MAX_PAIRS_PER_CYCLE, self._scan_resume_cursor,
             )
             # The BTC H4 reference is fetched once per scan cycle, not once per
             # altcoin. A dual /EMA pair is required because this market-regime
@@ -7703,7 +6958,6 @@ class TradingEngine:
                             rr_min=float(rr_min),
                             rr_max=float(rr_max),
                             diagnostics=signal_diagnostics,
-                            mirror=mirror_at_scan,
                         )
                         stats["analyzed"] += 1
                         if signal is not None:
@@ -7719,23 +6973,76 @@ class TradingEngine:
                             self.last_processed_candles[key] = entry_open_ms
                             self._scan_resume_cursor = absolute_index + 1
                             continue
-                        # H1 EMA entry gate: fetched only for a real signal that already
-                        # passed the H4 gate, to avoid extra REST weight on every coin.
+                        # Liquidity TP uses only M5 + M15 + H1 + H4. Fetch the
+                        # extra M5/H1 histories only after a genuine M15/H4/BTC
+                        # signal exists, so the added REST weight is not paid by
+                        # every symbol in the universe. H1 is reused for its EMA gate.
+                        m5_liquidity = None
+                        h1 = None
+                        try:
+                            m5_liquidity = await self.rest.get_klines(
+                                symbol, "5m", max(KLINE_HISTORY, 220), 300_000, force_refresh=False,
+                            )
+                        except BinanceRateLimitError:
+                            raise
+                        except Exception as m5_exc:
+                            log.warning("[LIQUIDITY] %s M5 data unavailable; TP will use available M15/H1/H4 pools: %s", symbol, str(m5_exc)[:180])
+                        try:
+                            h1_liquidity_count = max(KLINE_HISTORY, self._h4_ema_history_limit(ema_filter_length))
+                            h1 = await self.rest.get_klines(
+                                symbol, "1h", h1_liquidity_count, H1_MS, force_refresh=False,
+                            )
+                        except BinanceRateLimitError:
+                            raise
+                        except Exception as h1_exc:
+                            h1 = None
+                            log.warning("[LIQUIDITY] %s H1 data unavailable; TP will use available M5/M15/H4 pools: %s", symbol, str(h1_exc)[:180])
+
+                        # Re-evaluate the same confirmed M15 setup with all four
+                        # liquidity sources. Entry, EMA gates, Supertrend SL and RR
+                        # rules remain identical; only the TP pool search expands.
+                        liquidity_diagnostics: dict[str, Any] = {}
+                        multi_tf_signal = volumatic.detect_backtest_signal(
+                            m15, h4, symbol=symbol, trend_length=trend_length,
+                            ema_filter_length=ema_filter_length,
+                            btc_h4_closed=btc_h4_closed,
+                            liquidity_m5_closed=m5_liquidity,
+                            liquidity_h1_closed=h1,
+                            supertrend_atr_length=supertrend_atr_length,
+                            supertrend_factor=supertrend_factor,
+                            rr_min=float(rr_min),
+                            rr_max=float(rr_max),
+                            diagnostics=liquidity_diagnostics,
+                        )
+                        if multi_tf_signal is None:
+                            rejection_reason = str(liquidity_diagnostics.get("reason") or "LIQUIDITY_RECHECK_FAILED")
+                            if rejection_reason == "M15_ENTRY_WINDOW_EXPIRED":
+                                stats["stale"] += 1
+                            else:
+                                stats["rejected"] += 1
+                                reasons = stats["rejection_reasons"]
+                                reasons[rejection_reason] = int(reasons.get(rejection_reason, 0)) + 1
+                            self.last_processed_candles[key] = entry_open_ms
+                            self._scan_resume_cursor = absolute_index + 1
+                            continue
+                        signal = multi_tf_signal
+                        signal["h1_enabled_at_scan"] = h1_enabled
+
+                        # H1 EMA entry gate: the H1 history fetched for liquidity
+                        # above is reused, including its existing fail-closed rule.
                         if h1_enabled and ema_filter_length is not None and (
                             signal.get("ema_filter_passed") is True
                         ):
-                            try:
-                                h1 = await self.rest.get_klines(
-                                    symbol, "1h", self._h4_ema_history_limit(ema_filter_length),
-                                    H1_MS, force_refresh=False,
-                                )
-                            except BinanceRateLimitError:
-                                raise
-                            except Exception as h1_exc:
-                                h1 = None
-                                log.warning("[H1 EMA] %s data H1 gagal; entry diblokir fail-closed: %s", symbol, h1_exc)
+                            # Keep the original H1 EMA warm-up window exactly
+                            # as before; the longer H1 history is only for pools.
+                            h1_ema_history_count = self._h4_ema_history_limit(ema_filter_length)
+                            h1_ema_history = (
+                                h1[-h1_ema_history_count:]
+                                if h1 is not None and len(h1) >= h1_ema_history_count
+                                else h1
+                            )
                             signal.update(volumatic.h1_ema_filter_state(
-                                h1, ema_filter_length, str(signal.get("direction") or ""),
+                                h1_ema_history, ema_filter_length, str(signal.get("direction") or ""),
                                 int(signal.get("signal_close_time_ms") or 0),
                             ))
                         bubble = str(signal.get("signal") or "?").upper()
@@ -7770,7 +7077,7 @@ class TradingEngine:
                             f"BTC={signal.get('btc_ema_filter_reason', 'UNKNOWN')} "
                             f"ENTRY={signal.get('entry_price')} SL={signal.get('stop_loss')} "
                             f"TP={signal.get('take_profit')} RR={signal.get('take_profit_rr')} "
-                            f"SRC={signal.get('take_profit_source')} {outcome}"[:230]
+                            f"SRC={signal.get('take_profit_source')}@{signal.get('liquidity_pool_timeframe') or '-'} {outcome}"[:230]
                         )
                         self.last_processed_candles[key] = entry_open_ms
                         if outcome != "ERROR_RETRY":
@@ -7851,14 +7158,12 @@ class TradingEngine:
         self, signal: dict[str, Any], expiry_ms: int, *, source: str
     ) -> str:
         """Dispatch one closed M15 bubble; name kept for launcher/runtime compatibility."""
-        if not self.scan_enabled:
-            return "SCANNER_OFF"
         pair = normalize_symbol(signal.get("symbol") or "")
-        timeframe = SIGNAL_TF
+        timeframe = "M15"
         direction = str(signal.get("direction") or "").upper()
-        signal_close = int(signal.get("confirmation_close_time_ms") or signal.get("signal_close_time_ms") or 0)
-        bubble_open = int(signal.get("bubble_open_time_ms") or signal.get("signal_open_time_ms") or 0)
-        token = f"{bubble_open}:{str(signal.get('signal') or direction).upper()}"
+        signal_close = int(signal.get("signal_close_time_ms") or 0)
+        entry_open = int(signal.get("entry_candle_open_time_ms") or 0)
+        token = f"{entry_open}:{str(signal.get('signal') or direction).upper()}"
         key = f"M15:{pair}"
         seen = self._live_signal_seen.setdefault(key, set())
         if token in seen:
@@ -7877,12 +7182,12 @@ class TradingEngine:
             await self._record_event("M15_SIGNAL_DEFERRED_RATE_LIMIT", None,
                                      pair=pair, timeframe=timeframe, direction=direction,
                                      signal=signal.get("signal"), signal_close_ms=signal_close,
-                                     bubble_open_ms=bubble_open, expiry_ms=int(expiry_ms), source=source)
+                                     entry_open_ms=entry_open, expiry_ms=int(expiry_ms), source=source)
             return "ORDER_DEFERRED"
         await self._record_event("M15_CONFIRMED_SIGNAL_DISPATCHED", None,
                                  pair=pair, timeframe=timeframe, direction=direction,
                                  signal=signal.get("signal"), signal_close_ms=signal_close,
-                                 bubble_open_ms=bubble_open, entry_price=signal.get("entry_price"),
+                                 entry_open_ms=entry_open, entry_price=signal.get("entry_price"),
                                  sl=signal.get("stop_loss"), tp=signal.get("take_profit"),
                                  source=source, outcome=outcome)
         return outcome
@@ -7971,7 +7276,7 @@ class TradingEngine:
         """Hold new scans while a bot-managed LIVE position lacks confirmed TP+SL."""
         return any(
             trade.real_enabled and not trade.exchange_adopted and trade.status == "FILLED"
-            and trade.protection_state not in {"ACTIVE", NO_SLTP}
+            and trade.protection_state != "ACTIVE"
             for trade in self.active_trades.values()
         )
 
@@ -8334,54 +7639,38 @@ class TradingEngine:
                     rr_min=str(signal.get("rr_min")), rr_max=str(signal.get("rr_max")), reason=str(exc),
                 )
                 return "RR_CONFIG_INVALID"
-            is_mirrored = bool(signal.get("mirror"))
-            if is_mirrored:
-                # Strategy v2.4.0 has already swapped the absolute M15 ST/TP
-                # levels. Tick rounding is direction-aware; levels are not
-                # recalculated from the actual market fill.
-                target_raw = positive_decimal(signal.get("take_profit"))
-                if target_raw is None:
-                    raise ValueError("Target mirror (SL asal) tidak valid.")
-                target = (
-                    quantized_price_ceiling(target_raw, meta.tick_size)
-                    if direction == "LONG" else quantized_price(target_raw, meta.tick_size)
+            base_target_raw = entry + (
+                signal_rr_min * risk if direction == "LONG" else -signal_rr_min * risk
+            )
+            base_target = (
+                quantized_price_ceiling(base_target_raw, meta.tick_size)
+                if direction == "LONG" else quantized_price(base_target_raw, meta.tick_size)
+            )
+            target_source = str(signal.get("take_profit_source") or "RR_MIN_BASE").upper()
+            liquidity_pool_raw = positive_decimal(
+                signal.get("liquidity_pool_price") or signal.get("take_profit")
+            )
+            target = base_target
+            liquidity_pool_price = None
+            if target_source == "VOLUME_LIQUIDITY" and liquidity_pool_raw is not None:
+                # Round a pool toward entry so the target never overshoots
+                # the structural level or crosses this trade's configured RR_MAX.
+                candidate_target = (
+                    quantized_price(liquidity_pool_raw, meta.tick_size)
+                    if direction == "LONG" else quantized_price_ceiling(liquidity_pool_raw, meta.tick_size)
                 )
-                if (direction == "LONG" and not target > entry) or (direction == "SHORT" and not target < entry):
-                    raise ValueError("Target mirror sudah terlewati atau tidak berada di sisi reward.")
-                target_source = str(signal.get("take_profit_source") or "MIRROR_ORIGINAL_M15_SUPERTREND_SL").upper()
-                liquidity_pool_price = None
-                target_rr = directional_reward_r(direction, entry, target, risk) or Decimal("0")
-            else:
-                base_target_raw = entry + (
-                    signal_rr_min * risk if direction == "LONG" else -signal_rr_min * risk
-                )
-                base_target = (
-                    quantized_price_ceiling(base_target_raw, meta.tick_size)
-                    if direction == "LONG" else quantized_price(base_target_raw, meta.tick_size)
-                )
-                target_source = str(signal.get("take_profit_source") or "RR_MIN_BASE").upper()
-                liquidity_pool_raw = positive_decimal(
-                    signal.get("liquidity_pool_price") or signal.get("take_profit")
-                )
-                target = base_target
-                liquidity_pool_price = None
-                if target_source == "VOLUME_LIQUIDITY" and liquidity_pool_raw is not None:
-                    candidate_target = (
-                        quantized_price(liquidity_pool_raw, meta.tick_size)
-                        if direction == "LONG" else quantized_price_ceiling(liquidity_pool_raw, meta.tick_size)
-                    )
-                    candidate_rr = directional_reward_r(direction, entry, candidate_target, risk)
-                    if (
-                        is_valid_liquidity_reward_r(candidate_rr, signal_rr_min, signal_rr_max)
-                        and (candidate_target > entry if direction == "LONG" else candidate_target < entry)
-                    ):
-                        target = candidate_target
-                        liquidity_pool_price = candidate_target
-                    else:
-                        target_source = "RR_MIN_BASE"
+                candidate_rr = directional_reward_r(direction, entry, candidate_target, risk)
+                if (
+                    is_valid_liquidity_reward_r(candidate_rr, signal_rr_min, signal_rr_max)
+                    and (candidate_target > entry if direction == "LONG" else candidate_target < entry)
+                ):
+                    target = candidate_target
+                    liquidity_pool_price = candidate_target
                 else:
                     target_source = "RR_MIN_BASE"
-                target_rr = directional_reward_r(direction, entry, target, risk) or signal_rr_min
+            else:
+                target_source = "RR_MIN_BASE"
+            target_rr = directional_reward_r(direction, entry, target, risk) or signal_rr_min
             if target <= 0:
                 raise ValueError("Target TP tidak valid setelah tick-size rounding.")
             signal_close_price = positive_decimal(signal.get("signal_close_price") or signal.get("close_price")) or entry
@@ -8407,14 +7696,11 @@ class TradingEngine:
                 direction=direction, timeframe="M15", trend_length=volumatic.normalize_trend_length(signal.get("trend_length", self.trend_length)),
                 signal=str(signal.get("signal") or ("BLUE" if direction == "LONG" else "RED")),
                 signal_time=signal_close, bubble_time=bubble_time, bubble_price=bubble_price, signal_atr=atr_value,
-                reference_sl=stop, stop_loss=stop, take_profit=target,
-                rr_target=(target_rr if is_mirrored else signal_rr_min),
+                reference_sl=stop, stop_loss=stop, take_profit=target, rr_target=signal_rr_min,
                 rr_min=signal_rr_min, rr_max=signal_rr_max,
                 take_profit_source=target_source, take_profit_rr=target_rr,
                 liquidity_pool_price=liquidity_pool_price,
-                mirror_trade=is_mirrored,
-                signal_direction=str(signal.get("signal_direction") or ("SHORT" if direction == "LONG" else "LONG")).upper(),
-                mirror_stop_source=(str(signal.get("mirror_stop_source") or "") or None),
+                liquidity_pool_timeframe=(str(signal.get("liquidity_pool_timeframe") or "").upper() or None),
                 supertrend_atr_length=volumatic.normalize_supertrend_atr_length(
                     signal.get("supertrend_atr_length", self.supertrend_atr_length)
                 ),
@@ -8427,10 +7713,6 @@ class TradingEngine:
                 ema_filter_length=filter_length, ema_filter_value=filter_value,
                 ema_filter_slow_value=filter_slow_value,
                 ema_filter_passed=(filter_passed if filter_length is not None else None),
-                ema_exit_fast_length=9, ema_exit_slow_length=21,
-                ema_exit_config_source="V2_4_H1_EMA9_21",
-                ema_exit_state="UNINITIALIZED",
-                tp_follow_st=False,
                 margin_usdt=self.margin_usdt, leverage=self.leverage,
                 min_margin_mode=self.min_margin_enabled,
                 target_notional=self.margin_usdt * Decimal(self.leverage),
@@ -8503,6 +7785,7 @@ class TradingEngine:
                     rr_min=decimal_to_str(trade.rr_min), rr_max=decimal_to_str(trade.rr_max),
                     take_profit_source=trade.take_profit_source,
                     liquidity_pool_price=decimal_to_str(trade.liquidity_pool_price),
+                    liquidity_pool_timeframe=trade.liquidity_pool_timeframe,
                     signal_close_time_ms=signal_close_ms, entry_candle_open_time_ms=entry_open_ms,
                     expires_at=iso_utc(trade.expires_at), expiry_seconds=ENTRY_ORDER_TTL_SECONDS,
                     real=trade.real_intent, quantity=decimal_to_str(trade.quantity),
@@ -8519,10 +7802,9 @@ class TradingEngine:
                     f"H1 EMA: {ema_filter_values_label(trade.ema_filter_length, h1_fast_value, h1_slow_value)}\n"
                     f"Entry level (next M15 OPEN): {fmt_price(trade.entry)}\n"
                     f"Eksekusi: {'MARKET saat harga menyentuh level (dipantau WebSocket)' if trade.real_intent else 'PAPER saat harga menyentuh level'}\n"
-                    + (f"MIRROR: {trade.signal_direction} → {trade.direction}\n" if trade.mirror_trade else f"MODE: NORMAL • {trade.direction}\n") +
-                    f"SL fixed: {fmt_price(trade.stop_loss)} • TP fixed: {fmt_price(trade.take_profit)}\n"
-                    f"Effective RR from reference entry: 1:{fmt_num(trade.take_profit_rr, 3)}\n"
-                    f"Forced exit: {'inverse H1 EMA9/21 cross' if self.h1_exit_enabled else 'H1 EMA exit OFF'} · no ST trailing · no M15 opposite-bubble force close\n"
+                    f"Supertrend M15 SL: {fmt_price(trade.stop_loss)} • ATR {trade.supertrend_atr_length} / Factor {trade.supertrend_factor:g}\n"
+                    f"TP: {fmt_price(trade.take_profit)} • RR 1:{fmt_num(trade.take_profit_rr, 2)} "
+                    f"({'Volume Liquidity Trend' + (' · ' + trade.liquidity_pool_timeframe if trade.liquidity_pool_timeframe else '') if trade.take_profit_source == 'VOLUME_LIQUIDITY' else f'baseline {trade.rr_min}R'})\n"
                     f"Auto-expire: 1 jam sejak bubble M15 terbentuk ({format_wib(trade.expires_at)})\n"
                     f"Margin target: {trade.margin_usdt} USDT • Leverage: {trade.leverage}x\n"
                     + (
@@ -8537,43 +7819,39 @@ class TradingEngine:
                 trade.entry_inflight = False
             paper_entry_blocked = False
             observed = self._current_price(pair)
-            if observed is not None and trade.mirror_trade:
-                mirror_stop = trade.stop_loss or trade.reference_sl
-                mirror_target = trade.take_profit
-                already_invalid = (
-                    mirror_stop is None or mirror_target is None
-                    or (direction == "LONG" and (observed <= mirror_stop or observed >= mirror_target))
-                    or (direction == "SHORT" and (observed >= mirror_stop or observed <= mirror_target))
-                )
-                if already_invalid:
-                    await self._cancel_pending_trade(trade, "MIRROR_LEVEL_CROSSED_BEFORE_ENTRY")
-                    await self._record_event(
-                        "MIRROR_PENDING_CANCELED_LEVEL_CROSSED", None,
-                        pair=pair, direction=direction, live_price=decimal_to_str(observed),
-                        entry=decimal_to_str(trade.entry), stop_loss=decimal_to_str(mirror_stop),
-                        take_profit=decimal_to_str(mirror_target), source="SIGNAL_CREATION_CHECK",
-                    )
-                    return "MIRROR_INVALIDATED"
-            if observed is not None and trade.mirror_trade and MIRROR_ENTRY_AT_LEVEL:
-                if observed == trade.entry:
-                    marketable_now = True
-                else:
-                    marketable_now = False
-                    trade.entry_cross_from = "ABOVE" if observed > trade.entry else "BELOW"
-            else:
-                marketable_now = observed is not None and (observed <= trade.entry if direction == "LONG" else observed >= trade.entry)
-            if marketable_now:
+            if observed is not None and (observed <= trade.entry if direction == "LONG" else observed >= trade.entry):
                 if trade.real_intent:
                     self._schedule_market_entry(trade, observed, "SIGNAL_TIME_TOUCH")
                 else:
                     paper_entry_blocked = not await self._fill_paper_entry_if_capacity(
-                        trade, observed, "PAPER_MARKETABLE_AT_SUBMIT"
+                        trade, trade.entry, "PAPER_MARKETABLE_AT_SUBMIT"
                     )
             if paper_entry_blocked:
                 return "MAX_BLOCKED"
             return "ORDER_CREATED" if trade.status == "PENDING" else "ORDER_FILLED"
 
-    # --------------- NEXT-M15-OPEN MARKET/PAPER ENTRY ----------------------------
+    async def _fill_paper_entry_if_capacity(
+        self, trade: Trade, price: Decimal, source: str,
+    ) -> bool:
+        """Fill a PAPER touch only when an active-position slot is available."""
+        if trade.status != "PENDING":
+            return False
+        active_positions = len(self._active_slot_projection())
+        if active_positions >= self.max_active_trades:
+            await self._record_event(
+                "PAPER_ENTRY_BLOCKED_MAX_ACTIVE_POSITIONS", trade,
+                active_positions=active_positions,
+                max_active_positions=self.max_active_trades,
+                trigger_source=source,
+            )
+            await self._finalize_trade(
+                trade, "CANCELED", None, "MAX_ACTIVE_POSITIONS_REACHED_AT_PAPER_TOUCH"
+            )
+            return False
+        await self._mark_filled(trade, price, source)
+        return True
+
+    # --------------- MARKET-on-touch entry (no exchange LIMIT orders) --------------
     @staticmethod
     def _safe_decimal(raw: Any) -> Decimal:
         try:
@@ -8622,8 +7900,7 @@ class TradingEngine:
         never start a second MARKET execution.
         """
         if (
-            not self._running or trade.pair in self._fc_flush_pairs or not self.scan_enabled or self._real_route_waiting_user or trade.status != "PENDING" or not trade.real_intent
-            or trade.pending_cancel_reason == "SCANNER_OFF"
+            not self._running or self._real_route_waiting_user or trade.status != "PENDING" or not trade.real_intent
             or trade.real_enabled or trade.entry_inflight
         ):
             return
@@ -8672,11 +7949,6 @@ class TradingEngine:
                     log.warning("[ENTRY] %s preflight gagal (%s/%s); coba lagi: %s", trade.pair, attempts, MARKET_ENTRY_MAX_PRESEND_ATTEMPTS, exc)
         finally:
             trade.entry_inflight = False
-            if (not self.scan_enabled or trade.pending_cancel_reason == "SCANNER_OFF") and trade.status == "PENDING":
-                try:
-                    await self._cancel_pending_trade(trade, "SCANNER_OFF")
-                except Exception as exc:
-                    log.warning("[SCAN OFF] deferred pending cleanup %s belum terkonfirmasi: %s", trade.pair, exc)
 
     async def _abort_market_entry(self, trade: Trade, rejection: MarketEntryRejected) -> None:
         if trade.status != "PENDING":
@@ -8704,22 +7976,6 @@ class TradingEngine:
     async def _run_market_entry(self, trade: Trade, trigger_price: Decimal, source: str) -> None:
         if trade.status != "PENDING" or trade.real_enabled:
             return
-        if trade.pending_cancel_reason == "SCANNER_OFF":
-            raise MarketEntryRejected(
-                "SCANNER_OFF_BEFORE_ENTRY", "Setup dibuat sebelum scanner OFF; MARKET entry dibatalkan.",
-                result="CANCELED", notify=False,
-            )
-        if not self.scan_enabled:
-            raise MarketEntryRejected(
-                "SCANNER_OFF_BEFORE_ENTRY", "Scanner sudah OFF; MARKET entry baru tidak dikirim.",
-                result="CANCELED", notify=False,
-            )
-        if trade.pair in self.banned_symbols:
-            raise MarketEntryRejected(
-                "PERMANENT_SYMBOL_BAN",
-                f"{trade.pair} masuk daftar banned permanen; MARKET entry tidak dikirim.",
-                result="CANCELED", notify=False,
-            )
         direction = trade.direction
         if not self.real_mode:
             raise MarketEntryRejected("REAL_OFF_BEFORE_ENTRY", "REAL sedang OFF; entry baru tidak dikirim ke Binance.")
@@ -8733,7 +7989,7 @@ class TradingEngine:
         if self._autostop_triggered:
             raise MarketEntryRejected("AUTOSTOP_BEFORE_ENTRY", "AUTOSTOP aktif; entry baru diblokir.")
         if now_utc() >= trade.expires_at:
-            raise MarketEntryRejected("ENTRY_NEXT_M15_OPEN_WINDOW_EXPIRED", "Window entry pada candle M15 berikutnya sudah berakhir.", result="EXPIRED", notify=False)
+            raise MarketEntryRejected("ENTRY_WATCH_EXPIRED_1H", "Batas 1 jam habis sebelum eksekusi.", result="EXPIRED", notify=False)
         if not REAL_EXECUTION_ENABLED or not self.real.configured:
             raise MarketEntryRejected("REAL_UNAVAILABLE", "API Binance tidak tersedia/tidak dikonfigurasi.")
         if any(
@@ -8837,15 +8093,6 @@ class TradingEngine:
             raise MarketEntryRejected("INSUFFICIENT_AVAILABLE_BALANCE", f"Available balance {fmt_num(available, 4)} USDT tidak cukup.")
 
         live = self._current_price(trade.pair) or trigger_price
-        target_boundary = trade.take_profit
-        if trade.mirror_trade and target_boundary is not None and (
-            (direction == "LONG" and live >= target_boundary)
-            or (direction == "SHORT" and live <= target_boundary)
-        ):
-            raise MarketEntryRejected(
-                "MIRROR_TARGET_CROSSED_BEFORE_ENTRY",
-                f"Harga {fmt_price(live)} sudah melewati TP mirror {fmt_price(target_boundary)}; setup dibatalkan.",
-            )
         if (direction == "LONG" and live <= stop) or (direction == "SHORT" and live >= stop):
             raise MarketEntryRejected(
                 "PRICE_BEYOND_SL_BEFORE_ENTRY",
@@ -8874,20 +8121,6 @@ class TradingEngine:
         if market_cap > 0 and quantity > market_cap:
             raise MarketEntryRejected("QTY_ABOVE_MARKET_MAX", f"Qty {format_qty(quantity)} melebihi batas MARKET {format_qty(market_cap)}.")
 
-        # Last synchronous safety gate immediately before committing the
-        # MARKET submission. /scan off and /banned update their gates before this
-        # execution lock, so a preflight already in progress is stopped here.
-        if not self.scan_enabled or trade.pending_cancel_reason == "SCANNER_OFF":
-            raise MarketEntryRejected(
-                "SCANNER_OFF_BEFORE_ENTRY", "Scanner dimatikan saat preflight; MARKET entry tidak dikirim.",
-                result="CANCELED", notify=False,
-            )
-        if trade.pair in self.banned_symbols:
-            raise MarketEntryRejected(
-                "PERMANENT_SYMBOL_BAN",
-                f"{trade.pair} dibanned saat preflight; MARKET entry tidak dikirim.",
-                result="CANCELED", notify=False,
-            )
         trade.position_side = ("LONG" if direction == "LONG" else "SHORT") if dual else "BOTH"
         identity = f"{trade.pair}|{direction}|M15|{int(trade.signal_time.timestamp() * 1000)}|MARKET"
         trade.entry_client_order_id = "VT" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:28]
@@ -9021,31 +8254,10 @@ class TradingEngine:
         trade.real_state = "REAL_PENDING"
         await self._save_active_state()
 
-    def _notify_entry_filled(self, trade: Trade, source: str) -> None:
-        text = (
-            f"{'🟢' if trade.direction == 'LONG' else '🔴'} ENTRY TERCAPAI {trade.direction} • {trade.pair}\n"
-            f"Fill: {fmt_price(trade.fill_price)} · Mode {'REAL' if trade.real_enabled else 'PAPER'}\n"
-            f"{'SL mirror (harga absolut)' if trade.mirror_trade else 'SL'}: {fmt_price(trade.stop_loss)} · {'TP mirror' if trade.mirror_trade else 'TP'}: {fmt_price(trade.take_profit)}\n"
-            f"Effective RR at fill: 1:{decimal_to_str(trade.take_profit_rr)} · Forced exit: {'inverse H1 EMA9/21' if self.h1_exit_enabled else 'H1 OFF'}"
-        )
-        task = asyncio.create_task(self.reply(text), name=f"entry-filled-{trade.pair}")
-        self._entry_tasks.add(task)
-        task.add_done_callback(self._entry_tasks.discard)
-
-    def _spawn_tp_reprice(self, trade: Trade) -> None:
-        async def run() -> None:
-            try:
-                await self._ensure_real_protection(trade)
-            except Exception as exc:
-                log.warning("[TRAIL TP] %s reprice tertunda; maintenance mengulang: %s", trade.pair, str(exc)[:200])
-        task = asyncio.create_task(run(), name=f"tp-reprice-{trade.pair}")
-        self._entry_tasks.add(task)
-        task.add_done_callback(self._entry_tasks.discard)
-
     async def _install_protection_now(self, trade: Trade) -> None:
         """Place closePosition SL/TP immediately; maintenance continues on any failure."""
-        if trade.protection_state in {"INVALID_RISK", NO_SLTP}:
-            return  # _reconcile_filled_real raises the one-time warning for INVALID_RISK
+        if trade.protection_state == "INVALID_RISK":
+            return  # _reconcile_filled_real raises the one-time warning for this state
         for attempt in range(1, MARKET_ENTRY_PROTECTION_ATTEMPTS + 1):
             try:
                 await self._ensure_real_protection(trade)
@@ -9099,12 +8311,6 @@ class TradingEngine:
         if first_fill:
             trade.status = "FILLED"
             trade.filled_at = filled_at or now_utc()
-            if trade.strategy_version == volumatic.STRATEGY_VERSION:
-                # Treat the M15 bar containing the actual fill as the starting
-                # boundary; only subsequent confirmed M15 closes may trail SL.
-                interval_ms = SIGNAL_MS
-                fill_ms = int(trade.filled_at.timestamp() * 1000)
-                trade.trailing_last_close_ms = (fill_ms // interval_ms) * interval_ms
         if price > 0:
             trade.fill_price = price
         if trade.fill_price is None or trade.fill_price <= 0:
@@ -9117,78 +8323,10 @@ class TradingEngine:
 
         stop = trade.reference_sl or trade.stop_loss
         risk_decimal = trade.initial_risk if protection_locked else None
-        if trade.protection_state == NO_SLTP:
-            trade.stop_loss = None
-            trade.take_profit = None
-            trade.initial_risk = None
-        elif protection_locked:
+        if protection_locked:
             # Keep the exact Binance-confirmed SL/TP. Do not change protection_state.
             trade.protection_state = "ACTIVE"
             trade.protection_error = None
-        elif trade.mirror_trade:
-            # Mirrored exits are absolute switched levels. The execution fill may
-            # differ from the M15 next-open reference, so recompute only the risk
-            # distance/effective RR; never derive a new TP from RR after fill.
-            meta = self.symbols.get(trade.pair)
-            tick_size = meta.tick_size if meta is not None else Decimal("0")
-            raw_stop = trade.reference_sl or trade.stop_loss
-            raw_target = trade.take_profit
-            if raw_stop is None or raw_target is None:
-                risk_decimal = None
-            else:
-                rounded_stop = (
-                    quantized_price(raw_stop, tick_size)
-                    if meta is not None and trade.direction == "LONG"
-                    else quantized_price_ceiling(raw_stop, tick_size)
-                    if meta is not None
-                    else raw_stop
-                )
-                rounded_target = (
-                    quantized_price_ceiling(raw_target, tick_size)
-                    if meta is not None and trade.direction == "LONG"
-                    else quantized_price(raw_target, tick_size)
-                    if meta is not None
-                    else raw_target
-                )
-                candidate_risk = (
-                    trade.fill_price - rounded_stop if trade.direction == "LONG"
-                    else rounded_stop - trade.fill_price
-                )
-                bracket_valid = (
-                    rounded_stop < trade.fill_price < rounded_target
-                    if trade.direction == "LONG"
-                    else rounded_target < trade.fill_price < rounded_stop
-                )
-                if candidate_risk <= 0 or not bracket_valid or rounded_target <= 0:
-                    risk_decimal = None
-                else:
-                    risk_decimal = candidate_risk
-                    trade.stop_loss = rounded_stop
-                    trade.reference_sl = rounded_stop
-                    trade.take_profit = rounded_target
-                    trade.take_profit_rr = directional_reward_r(
-                        trade.direction, trade.fill_price, rounded_target, candidate_risk
-                    ) or Decimal("0")
-                    trade.tp_follow_st = False
-            if risk_decimal is None:
-                trade.protection_state = "INVALID_RISK"
-                trade.protection_error = (
-                    "Actual market fill crossed or invalidated one of the fixed mirrored SL/TP levels; "
-                    "the absolute levels were not recalculated."
-                )
-                if trade.real_enabled:
-                    # A preflight can reject a known-bad quote, but MARKET slippage
-                    # can still cross a fixed bracket after the POST. Queue a
-                    # one-shot fail-safe close; reconciliation waits until Binance
-                    # confirms the exact side is open before submitting it.
-                    trade.ema_exit_state = "EXIT_PENDING"
-                    trade.ema_exit_trigger_close_ms = None
-                    trade.ema_exit_trigger_price = trade.fill_price
-                    trade.ema_exit_reason = "MIRROR_BRACKET_INVALID_AFTER_FILL"
-                    trade.ema_exit_last_error = trade.protection_error
-            else:
-                trade.initial_risk = risk_decimal
-                trade.protection_state = "WAITING_FOR_EXCHANGE" if trade.real_enabled else "PAPER_ACTIVE"
         else:
             if stop is not None:
                 candidate_risk = trade.fill_price - stop if trade.direction == "LONG" else stop - trade.fill_price
@@ -9256,8 +8394,6 @@ class TradingEngine:
                 trade.protection_state = "WAITING_FOR_EXCHANGE" if trade.real_enabled else "PAPER_ACTIVE"
 
         trade.real_state = "REAL_FILLED" if trade.real_enabled else "PAPER_FILLED"
-        if first_fill and not trade.exchange_adopted and trade.strategy_version == volumatic.STRATEGY_VERSION:
-            self._notify_entry_filled(trade, source)
         event_name = "ORDER_FILLED" if first_fill else "ORDER_PARTIAL_FILL_UPDATED"
         event_extra = dict(
             fill_price=decimal_to_str(trade.fill_price), source=source,
@@ -9280,11 +8416,11 @@ class TradingEngine:
         log.info("[TRADE] FILLED %s %s @ %s (%s) | SL=%s TP=%s protection=%s locked=%s",
                  trade.pair, trade.direction, trade.fill_price, source,
                  trade.stop_loss, trade.take_profit, trade.protection_state, protection_locked)
-        if trade.status == "FILLED":
-            # PAPER can warm up immediately. Locally-created REAL entries still
-            # give protection setup priority; exchange-adopted positions have no
-            # local protection setup and can initialize H1 directly.
-            if not trade.real_enabled or trade.exchange_adopted:
+        if trade.status == "FILLED" and not trade.exchange_adopted:
+            # PAPER can warm up immediately. REAL first gets its exchange-side
+            # SL/TP attempt from maintenance; H1 history must not compete with
+            # the initial protection requests for the shared Binance REST lock.
+            if not trade.real_enabled:
                 self._schedule_ema_exit_initialization(trade)
             await self._sync_ws_symbols()
         return None
@@ -9297,7 +8433,7 @@ class TradingEngine:
 
     async def _ensure_real_protection_locked(self, trade: Trade) -> None:
         """Install closePosition SL/TP once; confirmed protection is left untouched."""
-        if not trade.real_enabled or trade.status != "FILLED" or trade.exchange_adopted or trade.protection_state == NO_SLTP:
+        if not trade.real_enabled or trade.status != "FILLED" or trade.exchange_adopted:
             return
         if self._real_ip_permission_blocked_for_current_route():
             return
@@ -9312,16 +8448,8 @@ class TradingEngine:
             raise _local_rate_limit_error("/fapi/v1/algoOrder")
         if trade.fill_price is None or trade.reference_sl is None:
             raise RuntimeError("Fill/SL reference belum tersedia untuk proteksi.")
-        follow = bool(
-            not trade.mirror_trade and trade.tp_follow_st and trade.take_profit is not None
-            and trade.initial_risk is not None and trade.initial_risk > 0
-        )
-        reprice = follow and str(trade.tp_algo_status or "").upper() == "REPRICE_REQUIRED"
-        risk_decimal = (
-            trade.initial_risk if follow else
-            (trade.fill_price - trade.reference_sl if trade.direction == "LONG"
-             else trade.reference_sl - trade.fill_price)
-        )
+        risk_decimal = (trade.fill_price - trade.reference_sl if trade.direction == "LONG"
+                        else trade.reference_sl - trade.fill_price)
         if risk_decimal <= 0:
             raise RuntimeError("SL Supertrend tidak berada di sisi protektif dari harga fill; proteksi ditolak.")
         trade.initial_risk = risk_decimal
@@ -9337,35 +8465,18 @@ class TradingEngine:
         tp_still_working = bool(trade.tp_algo_id is not None and trade.tp_algo_status.upper() not in {"CANCELED", "FINISHED", "REJECTED", "EXPIRED", "TRIGGERED", "REPRICE_REQUIRED"})
         if trade.direction == "LONG":
             stop = quantized_price(trade.reference_sl, tick_size)
+            raw_tp = trade.fill_price + trade.initial_risk * trade.rr_target
+            base_target = quantized_price_ceiling(raw_tp, tick_size)
             close_side = "SELL"
-            if trade.mirror_trade:
-                target = quantized_price_ceiling(trade.take_profit, tick_size) if trade.take_profit is not None else Decimal("0")
-                base_target = target
-            else:
-                raw_tp = trade.fill_price + trade.initial_risk * trade.rr_target
-                base_target = quantized_price_ceiling(raw_tp, tick_size)
-                target = base_target
         else:
             stop = quantized_price_ceiling(trade.reference_sl, tick_size)
+            raw_tp = trade.fill_price - trade.initial_risk * trade.rr_target
+            base_target = quantized_price(raw_tp, tick_size)
             close_side = "BUY"
-            if trade.mirror_trade:
-                target = quantized_price(trade.take_profit, tick_size) if trade.take_profit is not None else Decimal("0")
-                base_target = target
-            else:
-                raw_tp = trade.fill_price - trade.initial_risk * trade.rr_target
-                base_target = quantized_price(raw_tp, tick_size)
-                target = base_target
 
-        if trade.mirror_trade:
-            # Do not rebase the switched TP at actual fill; only verify the
-            # fixed absolute bracket and recompute its displayed effective RR.
-            target = base_target
-            follow = False
-            trade.take_profit_rr = directional_reward_r(
-                trade.direction, trade.fill_price, target, trade.initial_risk
-            ) or Decimal("0")
-        elif (tp_still_working or follow) and trade.take_profit is not None:
-            # Never alter an already-working Binance TP; follow-ST trades carry their shifted TP.
+        target = base_target
+        if tp_still_working and trade.take_profit is not None:
+            # Never alter an already-working Binance TP protection.
             target = trade.take_profit
         elif trade.take_profit_source == "VOLUME_LIQUIDITY":
             candidate_pool = trade.liquidity_pool_price or trade.take_profit
@@ -9389,14 +8500,7 @@ class TradingEngine:
             trade.take_profit_rr = directional_reward_r(
                 trade.direction, trade.fill_price, base_target, trade.initial_risk
             ) or trade.rr_min
-        if follow:
-            level_ok = stop < target if trade.direction == "LONG" else target < stop
-        else:
-            level_ok = (
-                stop < trade.fill_price < target if trade.direction == "LONG"
-                else target < trade.fill_price < stop
-            )
-        if stop <= 0 or target <= 0 or not level_ok:
+        if stop <= 0 or target <= 0 or (trade.direction == "LONG" and not stop < trade.fill_price < target) or (trade.direction == "SHORT" and not target < trade.fill_price < stop):
             raise RuntimeError("Level TP/SL tidak valid pada harga fill aktual.")
         trade.stop_loss, trade.take_profit = stop, target
         trade.take_profit_rr = directional_reward_r(
@@ -9596,73 +8700,16 @@ class TradingEngine:
                                  sl_working_type="CONTRACT_PRICE",
                                  tp_working_type="MARK_PRICE", close_position=True)
         await self._save_active_state()
-        if trade.protection_state == "ACTIVE" and not reprice:
+        if trade.protection_state == "ACTIVE":
             await self.reply(
                 f"🛡️ BINANCE TP/SL AKTIF • {trade.pair} {trade.direction}\n"
-                f"Entry avg: {fmt_price(trade.fill_price)}\nFixed SL: {fmt_price(trade.stop_loss)}\n"
-                f"Fixed TP: {fmt_price(trade.take_profit)} · effective RR 1:{decimal_to_str(trade.take_profit_rr)}\n"
-                "SL/TP mirror dipertahankan pada harga absolut; tidak ada ST trailing\n"
+                f"Entry avg: {fmt_price(trade.fill_price)}\nSL Supertrend M15: {fmt_price(trade.stop_loss)}\n"
+                f"TP RR 1:{fmt_num(trade.take_profit_rr, 2)} "
+                f"({'Volume Liquidity Trend' if trade.take_profit_source == 'VOLUME_LIQUIDITY' else 'RR baseline'}): "
+                f"{fmt_price(trade.take_profit)}\n"
                 f"Trigger: SL Last Price / TP Mark Price\n"
                 "Mode: closePosition Algo Orders"
             )
-
-    async def _cleanup_retired_trailing_stops(self, trade: Trade) -> bool:
-        """Cancel superseded trailing SL orders that were not confirmed terminal.
-
-        A tighter SL is installed before the old SL is canceled. If that cancel
-        is rate-limited or ambiguous, keep its IDs durable and retry cleanup on
-        later M15 closes / position cleanup instead of losing the exchange order.
-        """
-        if not trade.real_enabled or not trade.retired_sl_algo_orders:
-            return True
-        if self._binance_cooldown_remaining() > 0:
-            return False
-        terminal = {"CANCELED", "FINISHED", "REJECTED", "EXPIRED", "TRIGGERED"}
-        remaining: list[dict[str, Any]] = []
-        original_orders = list(trade.retired_sl_algo_orders)
-        for index, item in enumerate(original_orders):
-            algo_id = item.get("algo_id")
-            client_id = str(item.get("client_id") or "").strip()
-            if algo_id in (None, "") and not client_id:
-                continue
-            try:
-                response = await self.real.cancel_algo_order(
-                    symbol=trade.pair, algo_id=algo_id,
-                    client_algo_id=(client_id if algo_id in (None, "") else None),
-                )
-                status = str(response.get("algoStatus") or response.get("status") or "CANCELED").upper()
-                if status not in terminal:
-                    remaining.append({"algo_id": algo_id, "client_id": client_id})
-            except BinanceRateLimitError:
-                remaining.append({"algo_id": algo_id, "client_id": client_id})
-                remaining.extend(original_orders[index + 1:])
-                break
-            except BinanceAPIError as exc:
-                try:
-                    existing = await self.real.get_algo_order(
-                        symbol=trade.pair, algo_id=algo_id,
-                        client_algo_id=(client_id if algo_id in (None, "") else None),
-                    )
-                    status = str(existing.get("algoStatus") or existing.get("status") or "UNKNOWN").upper()
-                    if status not in terminal:
-                        remaining.append({"algo_id": algo_id, "client_id": client_id})
-                except BinanceAPIError as lookup_exc:
-                    if lookup_exc.code not in {-2011, -2013}:
-                        remaining.append({"algo_id": algo_id, "client_id": client_id})
-                except Exception:
-                    remaining.append({"algo_id": algo_id, "client_id": client_id})
-            except Exception:
-                remaining.append({"algo_id": algo_id, "client_id": client_id})
-        trade.retired_sl_algo_orders = remaining
-        await self._save_active_state()
-        if remaining:
-            log.warning(
-                "[TRAIL SL] %s masih memiliki %s superseded SL Algo Order yang menunggu cancel confirmation.",
-                trade.pair, len(remaining),
-            )
-            return False
-        return True
-
 
     async def _cancel_real_protections(self, trade: Trade, *, keep_triggered: str | None = None) -> bool:
         """Cancel sibling Algo exits and confirm cleanup before releasing the trade slot."""
@@ -9676,45 +8723,6 @@ class TradingEngine:
         all_cleared = True
         errors: list[str] = []
         terminal = {"CANCELED", "FINISHED", "REJECTED", "EXPIRED", "TRIGGERED"}
-        pending_trailing_client = str(trade.trailing_pending_algo_client_id or "").strip()
-        if pending_trailing_client:
-            try:
-                response = await self.real.cancel_algo_order(
-                    symbol=trade.pair, client_algo_id=pending_trailing_client
-                )
-                pending_status = str(response.get("algoStatus") or response.get("status") or "CANCELED").upper()
-                if pending_status in terminal:
-                    trade.trailing_pending_algo_client_id = None
-                    trade.trailing_pending_algo_trigger = None
-                else:
-                    all_cleared = False
-                    errors.append(f"Pending trailing SL cancel belum terminal ({pending_status})")
-            except BinanceRateLimitError as exc:
-                all_cleared = False
-                errors.append(f"Pending trailing SL: REST cooldown ({str(exc)[:140]})")
-            except Exception as exc:
-                # Lookup can prove it has already disappeared; otherwise keep its
-                # clientAlgoId persisted so cleanup can retry without losing identity.
-                try:
-                    existing = await self.real.get_algo_order(
-                        symbol=trade.pair, client_algo_id=pending_trailing_client
-                    )
-                    pending_status = str(existing.get("algoStatus") or existing.get("status") or "UNKNOWN").upper()
-                    if pending_status in terminal:
-                        trade.trailing_pending_algo_client_id = None
-                        trade.trailing_pending_algo_trigger = None
-                    else:
-                        all_cleared = False
-                        errors.append(f"Pending trailing SL tetap {pending_status}")
-                except BinanceAPIError as lookup_exc:
-                    all_cleared = False
-                    errors.append(
-                        "Pending trailing SL belum dapat dipastikan hilang "
-                        f"(lookup code {lookup_exc.code}); clientAlgoId dipertahankan untuk retry."
-                    )
-                except Exception as lookup_exc:
-                    all_cleared = False
-                    errors.append(f"Pending trailing SL: {str(lookup_exc)[:140]}")
         for kind, algo_id, client_id, status in (
             ("SL", trade.sl_algo_id, trade.sl_client_algo_id, trade.sl_algo_status),
             ("TP", trade.tp_algo_id, trade.tp_client_algo_id, trade.tp_algo_status),
@@ -9767,9 +8775,6 @@ class TradingEngine:
             except Exception as exc:
                 all_cleared = False
                 errors.append(f"{kind}: {str(exc)[:180]}")
-        if not await self._cleanup_retired_trailing_stops(trade):
-            all_cleared = False
-            errors.append("Superseded trailing SL belum terkonfirmasi dibatalkan")
         if not all_cleared:
             trade.protection_state = "CANCEL_WAIT_API"
             trade.protection_error = "; ".join(errors)[:500] or "Algo Order belum terkonfirmasi dibatalkan."
@@ -9986,35 +8991,6 @@ class TradingEngine:
             final_reason = reason
         await self._finalize_trade(trade, "CLOSED", exit_price, final_reason)
 
-    _AMBIGUOUS_EXIT_REASONS = frozenset({
-        "EXCHANGE_POSITION_FLAT_WS", "EXCHANGE_POSITION_FLAT_RECONCILED",
-        "EXTERNAL_CLOSE_RECONCILED", "TP_SL_EXIT_RECONCILED",
-    })
-
-    @staticmethod
-    def _exit_by_levels(direction: str, price: Any, stop: Any, target: Any) -> str | None:
-        try:
-            px, sl, tp = Decimal(str(price)), Decimal(str(stop)), Decimal(str(target))
-        except (InvalidOperation, TypeError, ValueError):
-            return None
-        if direction == "LONG":
-            return "STOP_LOSS" if px <= sl else "TAKE_PROFIT" if px >= tp else None
-        return "STOP_LOSS" if px >= sl else "TAKE_PROFIT" if px <= tp else None
-
-    def _classify_exit_reason(self, trade: Trade, price: Decimal | None, reason: str) -> str:
-        """Exchange-detected flat: SL/TP if triggered or price reached it, else manual close."""
-        if reason not in self._AMBIGUOUS_EXIT_REASONS:
-            return reason
-        if str(trade.sl_algo_status or "").upper() in {"TRIGGERED", "FINISHED"}:
-            return "STOP_LOSS"
-        if str(trade.tp_algo_status or "").upper() in {"TRIGGERED", "FINISHED"}:
-            return "TAKE_PROFIT"
-        if price is not None and trade.stop_loss is not None and trade.take_profit is not None:
-            hit = self._exit_by_levels(trade.direction, price, trade.stop_loss, trade.take_profit)
-            if hit:
-                return hit
-        return "MANUAL_CLOSE_EXCHANGE"
-
     async def _finalize_trade(self, trade: Trade, result: str, exit_price: Decimal | None, reason: str) -> None:
         # Idempotent terminal transition: WS flat, Algo exit reconciliation, and
         # REST position reconciliation may all report the same close. The first
@@ -10027,8 +9003,6 @@ class TradingEngine:
         ):
             log.debug("[TRADE] duplicate terminal event ignored | id=%s status=%s reason=%s", trade.trade_id, trade.status, reason)
             return
-        if result == "CLOSED":
-            reason = self._classify_exit_reason(trade, exit_price, reason)
         trade.status = "CLOSED" if result == "CLOSED" else result
         trade.closed_at = now_utc()
         trade.result = result
@@ -10071,7 +9045,7 @@ class TradingEngine:
             await self._save_real_guard_checkpoint()
         await self._sync_ws_symbols()
         log.info("[TRADE] %s %s %s reason=%s pnl=%s", result, trade.pair, trade.direction, reason, decimal_to_str(trade.pnl_usdt))
-        if result == "CLOSED" and not str(reason).startswith("FORCED_CLOSE"):
+        if result == "CLOSED":
             await self.reply(
                 f"✅ POSITION CLOSED • {trade.pair} {trade.direction}\n"
                 f"TF: {trade.timeframe}\nEntry: {fmt_price(trade.fill_price)}\nExit: {fmt_price(trade.exit_price)}\n"
@@ -10091,16 +9065,12 @@ class TradingEngine:
         ]
         addition = "\n".join(lines)
         try:
-            async with self._journal_lock:
-                local = self._local_path(self.session_history_markdown_path)
-                old = local.read_text(encoding="utf-8") if local.exists() else "# Volumatic Trend Trade Journal\n\n"
-                journal = (old + addition).encode("utf-8")
-                await self._persist_bytes(
-                    self.session_history_markdown_path, journal,
-                    "volumatic: session trade journal snapshot",
-                )
+            await self.github.append_text_file(self.session_history_markdown_path, addition, "volumatic: session trade closed")
+            local = self._local_path(self.session_history_markdown_path)
+            old = local.read_text(encoding="utf-8") if local.exists() else "# Volumatic Trend Trade Journal\n\n"
+            local.write_text(old + addition, encoding="utf-8")
         except Exception as exc:
-            log.error("Markdown journal local/outbox persistence gagal; detail tetap ada di session trades.json: %s", exc)
+            log.error("Markdown journal GitHub gagal; detail tetap ada di session trades.json: %s", exc)
 
     async def _expire_due_pending(self) -> None:
         now = now_utc()
@@ -10108,8 +9078,8 @@ class TradingEngine:
             if trade.entry_inflight:
                 continue
             if trade.real_enabled and trade.status == "PENDING" and trade.real_state == "REAL_PREPARED" and trade.entry_order_created_at is None:
-                # No Binance order exists yet. A confirmed M15 entry intent may
-                # only be submitted before the next M15 candle closes.
+                # No Binance order exists yet. The one-hour timer has not started,
+                # but the setup may only CREATE its LIMIT during the next M15 candle.
                 if trade.entry_window_closes_at and now >= trade.entry_window_closes_at:
                     await self._finalize_trade(trade, "EXPIRED", None, "ENTRY_WINDOW_CLOSED_BEFORE_SUBMIT")
                 continue
@@ -10153,12 +9123,9 @@ class TradingEngine:
                         await self._save_active_state()
                         log.info("[REAL] GTC preserved | pair=%s | 1h timeout during REST cooldown; order remains on Binance until fill/reversal/cancel", trade.pair)
                         continue
-                expiry_reason = (
-                    "SIGNAL_TRACE_EXPIRED_4_M15_CANDLES"
-                    if trade.strategy_version == volumatic.STRATEGY_VERSION
-                    else ("ENTRY_NEXT_M15_OPEN_WINDOW_EXPIRED" if trade.real_intent else "ENTRY_WINDOW_EXPIRED")
+                await self._cancel_pending_trade(
+                    trade, "ENTRY_WATCH_EXPIRED_1H" if trade.real_intent else "ENTRY_LIMIT_TIMEOUT_1H"
                 )
-                await self._cancel_pending_trade(trade, expiry_reason)
 
             elif trade.status == "FILLED" and trade.real_enabled and not trade.entry_order_terminal and now >= trade.expires_at:
                 cooldown_active = self._binance_cooldown_remaining() > 0
@@ -10385,17 +9352,10 @@ class TradingEngine:
             return
         if self._binance_cooldown_remaining() > 0:
             return
-        mirror_fail_safe_pending = bool(
-            trade.mirror_trade and trade.protection_state == "INVALID_RISK"
-            and trade.ema_exit_reason == "MIRROR_BRACKET_INVALID_AFTER_FILL"
-        )
-        if trade.ema_exit_state in {"EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY", "CLOSE_UNKNOWN"} and not mirror_fail_safe_pending:
-            trigger_close_ms = int(trade.ema_exit_trigger_close_ms or 0)
-            m5_bar_ready = bool(trigger_close_ms and self._m5_last_closed_end_ms.get(trade.pair, 0) >= trigger_close_ms)
-            if trade.ema_exit_state != "EXIT_PENDING" or m5_bar_ready:
-                await self._process_ema_exit_real(trade)
-                if trade.status != "FILLED" or trade.ema_exit_state in {"EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY", "CLOSE_UNKNOWN", "CLEANUP_WAIT_API"}:
-                    return
+        if trade.ema_exit_state in {"EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY", "CLOSE_UNKNOWN"}:
+            await self._process_ema_exit_real(trade)
+            if trade.status != "FILLED" or trade.ema_exit_state in {"EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY", "CLOSE_UNKNOWN", "CLEANUP_WAIT_API"}:
+                return
         if trade.protection_state == "CANCEL_WAIT_API":
             if trade.ema_exit_state == "CLEANUP_WAIT_API":
                 now_mono = time.monotonic()
@@ -10423,11 +9383,7 @@ class TradingEngine:
             await self._cancel_real_entry_remainder(trade, trade.pending_cancel_reason or "ENTRY_LIMIT_TIMEOUT_1H")
             if trade.status != "FILLED":
                 return
-        ws_covered = (
-            self.user_ws.status == "LIVE" and trade.protection_state == "ACTIVE"
-            and trade.entry_order_terminal and not trade.trailing_replace_phase
-            and not trade.trailing_pending_algo_client_id
-        )
+        ws_covered = self.user_ws.status == "LIVE" and trade.protection_state == "ACTIVE" and trade.entry_order_terminal
         reconcile_interval = REAL_RECONCILE_WS_COVERED_SECONDS if ws_covered else REAL_RECONCILE_INTERVAL_SECONDS
         if time.monotonic() - trade.last_real_check_monotonic < reconcile_interval:
             return
@@ -10474,31 +9430,6 @@ class TradingEngine:
             await self._finalize_trade(trade, "CLOSED", price, reason)
             return
 
-        if mirror_fail_safe_pending:
-            # The exact Binance side is now confirmed open. Close the exposure
-            # rather than leave it unprotected when MARKET slippage invalidated
-            # the immutable mirrored bracket. The close helper cancels any entry
-            # remainder and reconciles its client ID without duplicate POSTs.
-            await self._process_ema_exit_real(trade)
-            if trade.status != "FILLED" or trade.ema_exit_state in {
-                "EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY", "CLOSE_UNKNOWN", "CLEANUP_WAIT_API"
-            }:
-                return
-
-        # Exchange-adopted positions have no trustworthy local initial-risk
-        # snapshot. Adopt their live Algo Orders, then leave them exchange-managed.
-        if trade.exchange_adopted:
-            if (
-                not trade.exchange_algo_sync_complete
-                or time.monotonic() - self._exchange_algo_sync_at.get(trade.pair, 0.0) >= 30.0
-            ):
-                await self._sync_exchange_algo_protection(trade)
-        if trade.trailing_replace_phase or trade.trailing_pending_algo_client_id:
-            if not await self._resolve_pending_trailing_stop(trade):
-                return
-        if trade.exchange_adopted:
-            return
-
         # The exact side is confirmed open. Only now may we install protection or
         # warn that the confirmed live position has an invalid Supertrend risk level.
         if trade.protection_state == "INVALID_RISK":
@@ -10507,10 +9438,10 @@ class TradingEngine:
                 await self._save_active_state()
                 await self.reply(
                     f"🚨 PROTEKSI BELUM BISA DIPASANG • {trade.pair} {trade.direction}\n"
-                    f"Fill: {fmt_price(trade.fill_price)} • Fixed SL: {fmt_price(trade.stop_loss or trade.reference_sl)} • Fixed TP: {fmt_price(trade.take_profit)}\n"
-                    "Fill aktual sudah berada di luar bracket mirror; proteksi otomatis tidak dapat dipasang. Periksa dan amankan exposure LIVE segera."
+                    f"Fill: {fmt_price(trade.fill_price)} • Supertrend SL: {fmt_price(trade.reference_sl)}\n"
+                    "Exposure masih aktif di Binance, tetapi SL tidak membentuk jarak risiko valid. Amankan posisi LIVE segera."
                 )
-        elif trade.protection_state not in {"ACTIVE", "ERROR_REJECTED", "TRAILING_REPLACE_PENDING", NO_SLTP} and not trade.trailing_replace_phase:
+        elif trade.protection_state not in {"ACTIVE", "ERROR_REJECTED"}:
             try:
                 # Give the first exchange SL/TP installation attempt priority.
                 # EMA history warm-up is scheduled in finally, never ahead of it.
@@ -10524,7 +9455,7 @@ class TradingEngine:
                     await self._sync_ws_symbols()
 
         if (
-            trade.status == "FILLED"
+            trade.status == "FILLED" and not trade.exchange_adopted
             and trade.protection_state in {"ACTIVE", "PARTIAL", "INVALID_RISK", "ERROR_REJECTED"}
             and trade.ema_exit_state in {"UNINITIALIZED", "WAITING_API", "INIT_RETRY", "BACKFILL_PENDING"}
         ):
@@ -10656,13 +9587,7 @@ class TradingEngine:
         """Serialized recovery loop: never poll REST during an IP cooldown."""
         while self._running:
             try:
-                real_route_needed = self.real_mode or any(
-                    trade.real_enabled and trade.status in {"PENDING", "FILLED"}
-                    for trade in self.active_trades.values()
-                )
-                if real_route_needed:
-                    PROXY_MANAGER.tick()  # REAL lane only when REAL mode/exposure needs it
-                PAPER_PROXY_MANAGER.tick() # PAPER lane: ProxyScrape-only continuous failover
+                PROXY_MANAGER.tick()  # non-blocking; worker thread does fetch/validate/switch
                 # Local-only guard runs even while Binance REST is rate-limited.
                 await self._autostop_check()
                 cooldown = self._binance_cooldown_remaining()
@@ -10750,7 +9675,7 @@ class TradingEngine:
                         continue
                     if self._binance_cooldown_remaining() > 0:
                         break
-                    if trade.status == "FILLED" and trade.ema_exit_state in {"UNINITIALIZED", "WAITING_API", "INIT_RETRY", "BACKFILL_PENDING"}:
+                    if trade.status == "FILLED" and not trade.real_enabled and not trade.exchange_adopted and trade.ema_exit_state in {"UNINITIALIZED", "WAITING_API", "INIT_RETRY", "BACKFILL_PENDING"}:
                         self._schedule_ema_exit_initialization(trade)
                     if trade.real_enabled and trade.status == "PENDING":
                         try:
@@ -10887,9 +9812,9 @@ class TradingEngine:
         for trade in list(self.active_trades.values()):
             if (
                 trade.pair != pair
-                or trade.timeframe != SIGNAL_TF
+                or trade.timeframe != "M15"
                 or trade.status != "PENDING"
-                or (trade.signal_direction or ("LONG" if trade.signal == "BLUE" else "SHORT")) == direction
+                or trade.direction == direction
                 or trade.entry_inflight
                 or trade.real_enabled
                 or trade.exchange_adopted
@@ -10897,7 +9822,7 @@ class TradingEngine:
             ):
                 continue
             old_bubble_time = trade.bubble_time or (
-                trade.signal_time - timedelta(milliseconds=SIGNAL_MS)
+                trade.signal_time - timedelta(milliseconds=volumatic.TIMEFRAME_MS["M15"])
             )
             old_bubble_ms = int(old_bubble_time.timestamp() * 1000)
             expiry_ms = int(trade.expires_at.timestamp() * 1000)
@@ -10906,1304 +9831,84 @@ class TradingEngine:
             await self._cancel_pending_trade(trade, "SIGNAL_TRACE_OPPOSITE_BUBBLE")
             await self._record_event(
                 "SIGNAL_TRACE_CANCELED_OPPOSITE_BUBBLE", None, pair=pair,
-                old_direction=(trade.signal_direction or ("LONG" if trade.signal == "BLUE" else "SHORT")), new_direction=direction,
+                old_direction=trade.direction, new_direction=direction,
                 old_bubble_time_ms=old_bubble_ms, new_bubble_time_ms=bubble_time_ms,
                 reason="A confirmed opposite M15 bubble appeared before the trace's one-hour expiry.",
             )
             log.info(
                 "[SIGNAL TRACE] %s %s dibatalkan oleh bubble lawan %s | umur trace %.1f menit",
-                pair, (trade.signal_direction or ("LONG" if trade.signal == "BLUE" else "SHORT")), direction,
+                pair, trade.direction, direction,
                 max(0.0, (bubble_time_ms - old_bubble_ms) / 60_000.0),
             )
 
-    async def _exit_on_opposite_bubble(self, symbol: str, bubble: dict[str, Any]) -> None:
-        """Force-close filled positions when an opposite bubble is confirmed after fill."""
-        pair = normalize_symbol(symbol)
-        direction = str(bubble.get("direction") or "").upper()
-        confirm_ms = int(bubble.get("confirmation_time_ms") or 0)
-        if not pair or direction not in {"LONG", "SHORT"} or confirm_ms <= 0:
-            return
-        victims = [
-            t for t in self.active_trades.values()
-            if t.pair == pair and t.status == "FILLED" and t.timeframe == SIGNAL_TF
-            and t.strategy_version == volumatic.STRATEGY_VERSION and t.direction != direction
-            and int((t.filled_at or t.created_at).timestamp() * 1000) < confirm_ms
-        ]
-        if victims:
-            await self._forced_close_all(
-                "BUBBLE_EXIT", trades=victims,
-                detail=f"{pair} bubble {bubble.get('tf', SIGNAL_TF)} {'BLUE' if direction == 'LONG' else 'RED'} berlawanan terkonfirmasi",
-            )
-
-    async def _replay_legacy_m15_forced_exits(self, symbol: str, closed_candles: np.ndarray) -> None:
-        """Compatibility-only replay for persisted pre-v2.4.0 positions."""
-        pair = normalize_symbol(symbol)
-        legacy = [
-            trade for trade in self.active_trades.values()
-            if trade.pair == pair and trade.timeframe == SIGNAL_TF
-            and trade.status == "FILLED"
-            and trade.strategy_version != volumatic.STRATEGY_VERSION
-            and trade.ema_exit_state not in {
-                "EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY",
-                "CLOSE_UNKNOWN", "CLEANUP_WAIT_API", "SUPERSEDED_BY_PROTECTION",
-            }
-        ]
-        if not legacy:
-            return
-        for trade in legacy:
-            filled_ms = int((trade.filled_at or trade.created_at).timestamp() * 1000)
-            try:
-                event = volumatic.find_m15_forced_exit(
-                    closed_candles,
-                    direction=trade.direction,
-                    filled_at_ms=filled_ms,
-                    trend_length=max(1, int(trade.trend_length or 100)),
-                    threshold_pct=0.075,
-                )
-            except Exception as exc:
-                log.warning("[MIGRATION] legacy M15 exit replay failed | %s | %s", pair, exc)
-                continue
-            if event is None:
-                continue
-            event_open = int(event.get("open_time_ms") or 0)
-            if event_open <= int(trade.ema_exit_last_open_ms or 0):
-                continue
-            trade.ema_exit_last_open_ms = event_open
-            close_ms = int(event.get("close_time_ms") or 0)
-            close_price = self._safe_decimal(event.get("close_price"))
-            if close_ms <= 0 or close_price <= 0:
-                continue
-            await self._queue_m15_forced_exit(
-                trade, close_ms, close_price, str(event.get("reason") or "LEGACY_M15_FORCED_EXIT")
-            )
-
-    async def _refresh_signal_trace_state(self, symbol: str, closed_candles: np.ndarray, trend_length: int | None = None) -> None:
-        """Seed Pine-compatible M15 bubble state and replay opposite markers for waiting traces."""
+    async def _refresh_signal_trace_state(self, symbol: str, closed_candles: np.ndarray, trend_length: int) -> None:
+        """Refresh state from scanner history and catch opposite bubbles missed by WS."""
         pair = normalize_symbol(symbol)
         if not pair or not isinstance(closed_candles, np.ndarray) or not closed_candles.size:
             return
         pending_traces = [
             trade for trade in self.active_trades.values()
-            if trade.pair == pair and trade.timeframe == SIGNAL_TF
+            if trade.pair == pair and trade.timeframe == "M15"
             and trade.status == "PENDING" and not trade.entry_inflight
-            and trade.strategy_version == volumatic.STRATEGY_VERSION
+            and not trade.real_enabled
         ]
         if pending_traces:
             oldest_checkpoint = min(
-                int((trade.bubble_time or trade.signal_time).timestamp() * 1000)
+                int((trade.bubble_time or trade.signal_time - timedelta(milliseconds=volumatic.TIMEFRAME_MS["M15"])).timestamp() * 1000)
                 for trade in pending_traces
             )
             for bubble in volumatic.confirmed_bubble_events_since(
-                closed_candles,
-                after_open_time_ms=oldest_checkpoint,
-                trend_length=self.trend_length,
-                interval_ms=SIGNAL_MS,
+                closed_candles, after_open_time_ms=oldest_checkpoint,
+                trend_length=trend_length, interval_ms=volumatic.TIMEFRAME_MS["M15"],
             ):
                 await self._cancel_opposite_signal_trace(pair, bubble)
-
-        state = volumatic.prepare_bubble_trace_state(closed_candles, trend_length=self.trend_length)
+        state = volumatic.prepare_bubble_trace_state(closed_candles, trend_length=trend_length)
         if state is None:
             self._bubble_trace_states.pop(pair, None)
         else:
             self._bubble_trace_states[pair] = state
 
-    async def _queue_m15_forced_exit(
-        self, trade: Trade, close_ms: int, close_price: Decimal, reason: str,
-    ) -> None:
-        """Persist one confirmed M15 exit; execute only after its final M5 bar."""
-        if trade.status != "FILLED" or trade.timeframe != SIGNAL_TF:
-            return
-        filled_ms = int((trade.filled_at or trade.created_at).timestamp() * 1000)
-        if int(close_ms) <= filled_ms or close_price <= 0:
-            return
-        if trade.ema_exit_state in {
-            "EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY", "CLOSE_UNKNOWN",
-            "CLEANUP_WAIT_API", "SUPERSEDED_BY_PROTECTION",
-        }:
-            return
-        trade.ema_exit_state = "EXIT_PENDING"
-        trade.ema_exit_trigger_close_ms = int(close_ms)
-        trade.ema_exit_trigger_price = close_price
-        trade.ema_exit_reason = str(reason)
-        trade.ema_exit_last_error = None
-        trade.ema_exit_order_status = "NOT_SUBMITTED"
-        await self._record_event(
-            "M15_FORCED_EXIT_CONFIRMED", trade,
-            trigger_close_time_ms=int(close_ms),
-            trigger_close_price=decimal_to_str(close_price),
-            forced_exit_reason=str(reason),
-            execution_gate="WAIT_FOR_FINAL_M5_CANDLE",
-        )
-        await self._save_active_state()
-        log.warning(
-            "[M15 EXIT] %s %s reason=%s close=%s; waiting final M5 candle before exit",
-            trade.pair, trade.direction, reason, close_price,
-        )
-        await self._sync_ws_symbols()
-        if self._m5_last_closed_end_ms.get(trade.pair, 0) >= int(close_ms):
-            if trade.real_enabled:
-                await self._process_ema_exit_real(trade)
-            else:
-                await self._finalize_trade(trade, "CLOSED", close_price, str(reason))
-
     async def _handle_closed_m15_bubble(self, symbol: str, kline: dict[str, Any]) -> None:
-        """Consume confirmed M15 bars only to cancel a pending opposite-source trace."""
-        if kline.get("x") is not True or str(kline.get("i") or "").lower() != SIGNAL_API:
+        """Process closed M15 candles from the existing scanner kline stream."""
+        if kline.get("x") is not True:
             return
         pair = normalize_symbol(symbol)
-        # A permanent ban blocks new entries only; M15 remains only a pending-trace watcher.
-        if pair in self.banned_symbols:
-            self._bubble_trace_states.pop(pair, None)
-        try:
-            open_ms = int(kline["t"])
-            close_ms = open_ms + SIGNAL_MS
-            close_price = Decimal(str(kline["c"]))
-            if not close_price.is_finite() or close_price <= 0:
-                return
-        except (KeyError, TypeError, ValueError, InvalidOperation, OverflowError):
-            return
-
-        bubble_state = self._bubble_trace_states.get(pair)
-        if bubble_state is None:
-            has_managed_trade = any(
-                trade.pair == pair and trade.timeframe == SIGNAL_TF
-                and trade.status in {"PENDING", "FILLED"}
+        state = self._bubble_trace_states.get(pair)
+        if state is None:
+            has_pending_trace = any(
+                trade.pair == pair and trade.timeframe == "M15"
+                and trade.status == "PENDING" and not trade.entry_inflight
+                and not trade.real_enabled
                 for trade in self.active_trades.values()
             )
-            if has_managed_trade:
-                try:
-                    history = await self.rest.get_klines(
-                        pair, SIGNAL_API, self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
-                        SIGNAL_MS, force_refresh=True,
-                    )
-                    if history is not None and len(history) >= 5:
-                        await self._refresh_signal_trace_state(pair, history, 9)
-                except BinanceRateLimitError:
-                    pass
-                except Exception as exc:
-                    log.info("[M15 TRACE] %s trace state recovery deferred: %s", pair, exc)
-            # No filled-position exit/trailing is processed by the M15 bubble watcher.
-        else:
-            previous_open = int(bubble_state.get("last_candle_open_time_ms") or 0)
-            if open_ms > previous_open:
-                try:
-                    next_state, bubble = volumatic.advance_bubble_trace_state(
-                        bubble_state,
-                        open_time_ms=open_ms,
-                        close_price=float(close_price),
-                        interval_ms=SIGNAL_MS,
-                    )
-                except (TypeError, ValueError, OverflowError):
-                    next_state, bubble = None, None
-                if next_state is None:
-                    self._bubble_trace_states.pop(pair, None)
-                    try:
-                        history = await self.rest.get_klines(
-                            pair, SIGNAL_API, self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
-                            SIGNAL_MS, force_refresh=True,
-                        )
-                        if history is not None and len(history) >= 5:
-                            await self._refresh_signal_trace_state(pair, history, 9)
-                    except Exception:
-                        pass
-                else:
-                    self._bubble_trace_states[pair] = next_state
-                    if bubble is not None:
-                        # A new opposite visual marker cancels only the older pending
-                        # source-direction trace; filled positions exit via fixed SL/TP or H1 EMA cross.
-                        await self._cancel_opposite_signal_trace(pair, bubble)
-
-        # v2.4.0 exit levels are fixed; M15 closes only update/cancel pending bubble traces.
-
-    def _clear_trailing_replace_state(self, trade: Trade) -> None:
-        trade.trailing_replace_phase = None
-        trade.trailing_replace_old_algo_id = None
-        trade.trailing_replace_old_client_id = None
-        trade.trailing_replace_old_trigger = None
-        trade.trailing_replace_submit_ambiguous = False
-        trade.trailing_conflict_warning_sent = False
-        trade.trailing_pending_algo_client_id = None
-        trade.trailing_pending_algo_trigger = None
-        trade.trailing_tp_target = None
-
-    async def _start_trailing_sl_replacement(
-        self, trade: Trade, *, new_stop: Decimal, latest_st: Decimal,
-        close_ms: int, processed_close_ms: int, new_tp: Decimal | None = None,
-    ) -> bool:
-        """Persist a cancel-confirm-replace intent and advance it once immediately."""
-        trade.trailing_tp_target = new_tp
-        old_id = trade.sl_algo_id
-        old_client = trade.sl_client_algo_id
-        old_stop = trade.stop_loss or trade.reference_sl
-        trade.trailing_replace_old_algo_id = old_id
-        trade.trailing_replace_old_client_id = old_client
-        trade.trailing_replace_old_trigger = old_stop
-        trade.trailing_pending_algo_client_id = f"VTSL{uuid4().hex[:28]}"[:36]
-        trade.trailing_pending_algo_trigger = new_stop
-        trade.trailing_replace_submit_ambiguous = False
-        trade.trailing_replace_phase = (
-            "CANCEL_OLD" if (old_id is not None or old_client) else "SUBMIT_NEW"
-        )
-        trade.protection_state = "TRAILING_REPLACE_PENDING"
-        trade.trailing_last_st = latest_st
-        trade.trailing_last_reason = "TRAILING_SL_CANCEL_OLD_FIRST" if trade.trailing_replace_phase == "CANCEL_OLD" else "TRAILING_SL_FIRST_PROTECTION_SUBMIT"
-        trade.trailing_last_close_ms = int(processed_close_ms)
-        await self._save_active_state()
-        log.warning(
-            "[TRAIL SL] %s begin cancel-confirm-replace | old=%s/%s | new=%s | phase=%s",
-            trade.pair, old_id or "-", old_stop or "-", new_stop, trade.trailing_replace_phase,
-        )
-        return await self._resolve_pending_trailing_stop(trade)
-
-    async def _resolve_pending_trailing_stop(self, trade: Trade) -> bool:
-        """Advance a durable Binance SL replacement without ever overlapping closePosition stops.
-
-        Binance error -4130 is a definitive rejection, not an ambiguous ACK. The
-        old stop is canceled and confirmed first; on a definitive replacement
-        rejection the old trigger is immediately restored under a new client ID.
-        """
-        phase = str(trade.trailing_replace_phase or "").upper()
-        client_id = str(trade.trailing_pending_algo_client_id or "").strip()
-        if not phase and not client_id:
-            return True
-        if self._binance_cooldown_remaining() > 0:
-            trade.trailing_last_reason = "TRAILING_REPLACE_WAITING_REST_COOLDOWN"
-            await self._save_active_state()
-            return False
-
-        terminal = {"CANCELED", "FINISHED", "REJECTED", "EXPIRED", "TRIGGERED"}
-
-        # Compatibility with a v4 state saved by the previous install-before-
-        # cancel implementation. Resolve the new clientAlgoId first; if it is
-        # definitively absent, move to cancel-old-first before any retry.
-        if not phase and client_id:
+            if not has_pending_trace:
+                return
             try:
-                existing = await self.real.get_algo_order(symbol=trade.pair, client_algo_id=client_id)
-            except BinanceRateLimitError:
-                trade.trailing_last_reason = "PENDING_TRAILING_SL_LOOKUP_RATE_LIMIT"
-                await self._save_active_state()
-                return False
-            except BinanceAPIError as exc:
-                if exc.code not in {-2011, -2013}:
-                    trade.trailing_last_reason = f"PENDING_TRAILING_SL_LOOKUP_ERROR: {str(exc)[:90]}"
-                    await self._save_active_state()
-                    return False
-                existing = None
-            except Exception as exc:
-                trade.trailing_last_reason = f"PENDING_TRAILING_SL_ACK_UNKNOWN: {str(exc)[:90]}"
-                await self._save_active_state()
-                return False
-            if existing is not None:
-                found_id = existing.get("algoId", existing.get("ai"))
-                status = str(existing.get("algoStatus") or existing.get("status") or "UNKNOWN").upper()
-                if found_id is not None and status in {"NEW", "WORKING"}:
-                    trade.trailing_replace_old_algo_id = trade.sl_algo_id
-                    trade.trailing_replace_old_client_id = trade.sl_client_algo_id
-                    trade.trailing_replace_old_trigger = trade.stop_loss or trade.reference_sl
-                    trade.trailing_replace_phase = "ADOPT_CONFIRMED_NEW"
-                    phase = "ADOPT_CONFIRMED_NEW"
-                else:
-                    trade.trailing_last_reason = f"PENDING_TRAILING_SL_NOT_ACTIVE: {status}"
-                    await self._save_active_state()
-                    return False
-            else:
-                trade.trailing_replace_old_algo_id = trade.sl_algo_id
-                trade.trailing_replace_old_client_id = trade.sl_client_algo_id
-                trade.trailing_replace_old_trigger = trade.stop_loss or trade.reference_sl
-                trade.trailing_replace_phase = "CANCEL_OLD" if (trade.sl_algo_id is not None or trade.sl_client_algo_id) else "SUBMIT_NEW"
-                phase = trade.trailing_replace_phase
-                trade.trailing_replace_submit_ambiguous = False
-                await self._save_active_state()
-
-        if phase == "CANCEL_OLD":
-            old_id = trade.trailing_replace_old_algo_id
-            old_client = str(trade.trailing_replace_old_client_id or "").strip()
-            old_status = str(trade.sl_algo_status or "").upper()
-            canceled = old_id is None and not old_client or old_status in terminal
-            if not canceled:
-                try:
-                    response = await self.real.cancel_algo_order(
-                        symbol=trade.pair, algo_id=old_id,
-                        client_algo_id=(old_client if old_id is None else None),
-                    )
-                    old_status = str(response.get("algoStatus") or response.get("status") or "CANCELED").upper()
-                    canceled = old_status in terminal
-                except BinanceRateLimitError:
-                    trade.trailing_last_reason = "WAITING_OLD_SL_CANCEL_RATE_LIMIT"
-                    await self._save_active_state()
-                    return False
-                except BinanceAPIError as cancel_exc:
-                    if cancel_exc.code not in {-2011, -2013}:
-                        trade.trailing_last_reason = f"OLD_SL_CANCEL_ERROR: {str(cancel_exc)[:100]}"
-                        await self._save_active_state()
-                        return False
-                    # -2011/-2013 on cancel is only accepted after a query proves
-                    # the previous Algo Order is no longer open.
-                    try:
-                        existing_old = await self.real.get_algo_order(
-                            symbol=trade.pair, algo_id=old_id,
-                            client_algo_id=(old_client if old_id is None else None),
-                        )
-                        old_status = str(existing_old.get("algoStatus") or existing_old.get("status") or "UNKNOWN").upper()
-                        canceled = old_status in terminal
-                    except BinanceAPIError as lookup_exc:
-                        canceled = lookup_exc.code in {-2011, -2013}
-                    except Exception:
-                        canceled = False
-                except Exception as cancel_exc:
-                    trade.trailing_last_reason = f"OLD_SL_CANCEL_ACK_UNKNOWN: {str(cancel_exc)[:100]}"
-                    await self._save_active_state()
-                    return False
-            if not canceled:
-                trade.trailing_last_reason = f"WAITING_OLD_SL_CANCEL_CONFIRMATION: {old_status}"
-                await self._save_active_state()
-                return False
-            if old_status in {"TRIGGERED", "FINISHED"}:
-                trade.sl_algo_status = old_status
-                trade.protection_exit_reason = "STOP_LOSS"
-                trade.trailing_last_reason = f"OLD_SL_{old_status}_DURING_TRAIL_REPLACE"
-                self._clear_trailing_replace_state(trade)
-                await self._save_active_state()
-                return False
-            trade.sl_algo_status = "CANCELED"
-            trade.trailing_replace_phase = "SUBMIT_NEW"
-            trade.protection_state = "TRAILING_REPLACE_PENDING"
-            trade.trailing_last_reason = "OLD_SL_CANCEL_CONFIRMED_SUBMITTING_NEW"
-            await self._save_active_state()
-            phase = "SUBMIT_NEW"
-
-        if phase == "WAIT_EXISTING_CLOSEPOSITION_ORDER":
-            # A definitive -4130 means Binance still sees another GTE/closePosition
-            # conditional order in this position direction. Never hammer POST or
-            # cancel an independently managed TP automatically. Re-inventory first.
-            if not await self._sync_exchange_algo_protection(trade, force=True):
-                trade.trailing_last_reason = "WAIT_4130_CONFLICT_OPEN_ALGO_SYNC_UNAVAILABLE"
-                await self._save_active_state()
-                return False
-            if trade.sl_algo_id is not None and trade.stop_loss is not None:
-                self._clear_trailing_replace_state(trade)
-                trade.protection_state = "ACTIVE" if trade.tp_algo_id is not None else "PARTIAL"
-                trade.trailing_last_reason = "EXISTING_BINANCE_SL_ADOPTED_AFTER_4130"
-                trade.trailing_conflict_warning_sent = False
-                await self._save_active_state()
-                return True
-            if trade.tp_algo_id is not None:
-                trade.protection_state = "MISSING_SL"
-                trade.protection_error = (
-                    "Binance -4130: a closePosition TP remains active and no SL is visible. "
-                    "The TP is preserved; trailing is paused until the conflict is resolved."
-                )
-                trade.trailing_last_reason = "WAITING_EXISTING_CLOSEPOSITION_TP_CONFLICT_NO_SL"
-                await self._save_active_state()
-                return False
-
-            # No conflicting conditional order remains. Restore the previous SL
-            # before trying another tighter level; a first-stop install has no
-            # previous trigger and can safely retry its original candidate.
-            if trade.trailing_replace_old_trigger is not None:
-                trade.trailing_pending_algo_trigger = trade.trailing_replace_old_trigger
-                trade.trailing_replace_phase = "RESTORE_OLD"
-            else:
-                trade.trailing_replace_phase = "SUBMIT_NEW"
-            trade.trailing_pending_algo_client_id = f"VTSL{uuid4().hex[:28]}"[:36]
-            trade.trailing_replace_submit_ambiguous = False
-            trade.trailing_last_reason = "4130_CONFLICT_CLEARED_RETRYING_PROTECTION"
-            await self._save_active_state()
-            phase = str(trade.trailing_replace_phase or "SUBMIT_NEW").upper()
-
-        if phase == "ADOPT_CONFIRMED_NEW":
-            # A previous release may have persisted this intermediate phase.
-            # Re-query by clientAlgoId after restart; never rely on a local variable
-            # that only existed in the pre-restart compatibility path.
-            try:
-                existing = await self.real.get_algo_order(symbol=trade.pair, client_algo_id=client_id)
-            except BinanceRateLimitError:
-                trade.trailing_last_reason = "PENDING_TRAILING_SL_LOOKUP_RATE_LIMIT"
-                await self._save_active_state()
-                return False
-            except BinanceAPIError as lookup_exc:
-                if lookup_exc.code not in {-2011, -2013}:
-                    trade.trailing_last_reason = f"PENDING_TRAILING_SL_LOOKUP_ERROR: {str(lookup_exc)[:90]}"
-                    await self._save_active_state()
-                    return False
-                existing = None
-            except Exception as lookup_exc:
-                trade.trailing_last_reason = f"PENDING_TRAILING_SL_LOOKUP_UNKNOWN: {str(lookup_exc)[:90]}"
-                await self._save_active_state()
-                return False
-
-            found_id = existing.get("algoId", existing.get("ai")) if isinstance(existing, dict) else None
-            found_status = str((existing or {}).get("algoStatus") or (existing or {}).get("status") or "UNKNOWN").upper()
-            if found_id is not None and found_status in {"NEW", "WORKING"}:
-                old_id = trade.trailing_replace_old_algo_id
-                old_client = trade.trailing_replace_old_client_id
-                trade.sl_algo_id = int(found_id)
-                trade.sl_client_algo_id = client_id
-                trade.sl_algo_status = found_status
-                if trade.trailing_pending_algo_trigger is not None:
-                    trade.stop_loss = trade.trailing_pending_algo_trigger
-                    trade.reference_sl = trade.trailing_pending_algo_trigger
-                if old_id is not None or old_client:
-                    if not any(
-                        (old_id is not None and item.get("algo_id") == old_id)
-                        or (old_client and str(item.get("client_id") or "") == old_client)
-                        for item in trade.retired_sl_algo_orders
-                    ):
-                        trade.retired_sl_algo_orders.append({"algo_id": old_id, "client_id": old_client})
-                self._clear_trailing_replace_state(trade)
-                trade.protection_state = "ACTIVE" if trade.tp_algo_id is not None else "PARTIAL"
-                trade.trailing_last_reason = "PENDING_TRAILING_SL_CONFIRMED_BY_LOOKUP"
-                await self._save_active_state()
-                return await self._cleanup_retired_trailing_stops(trade)
-
-            # The pending new stop is definitively absent/terminal. Check whether
-            # the previous stop survived; if yes, adopt it. Otherwise restore it.
-            old_id = trade.trailing_replace_old_algo_id
-            old_client = str(trade.trailing_replace_old_client_id or "").strip()
-            old_exists = None
-            if old_id is not None or old_client:
-                try:
-                    old_exists = await self.real.get_algo_order(
-                        symbol=trade.pair, algo_id=old_id,
-                        client_algo_id=(old_client if old_id is None else None),
-                    )
-                except BinanceAPIError as old_exc:
-                    if old_exc.code not in {-2011, -2013}:
-                        trade.trailing_last_reason = f"PREVIOUS_SL_LOOKUP_ERROR: {str(old_exc)[:90]}"
-                        await self._save_active_state()
-                        return False
-                except Exception as old_exc:
-                    trade.trailing_last_reason = f"PREVIOUS_SL_LOOKUP_UNKNOWN: {str(old_exc)[:90]}"
-                    await self._save_active_state()
-                    return False
-            old_status = str((old_exists or {}).get("algoStatus") or (old_exists or {}).get("status") or "UNKNOWN").upper()
-            if old_exists and old_status in {"NEW", "WORKING"}:
-                trade.sl_algo_id = int(old_exists.get("algoId", old_exists.get("ai", old_id)) or 0) or old_id
-                trade.sl_client_algo_id = old_client or None
-                trade.sl_algo_status = old_status
-                if trade.trailing_replace_old_trigger is not None:
-                    trade.stop_loss = trade.trailing_replace_old_trigger
-                    trade.reference_sl = trade.trailing_replace_old_trigger
-                self._clear_trailing_replace_state(trade)
-                trade.protection_state = "ACTIVE" if trade.tp_algo_id is not None else "PARTIAL"
-                trade.trailing_last_reason = "PREVIOUS_SL_STILL_ACTIVE_AFTER_PENDING_REPLACEMENT_ABSENT"
-                await self._save_active_state()
-                return True
-            await self._begin_trailing_sl_restore(trade, "PENDING_REPLACEMENT_NOT_FOUND_AFTER_RESTART")
-            return False
-
-        phase = str(trade.trailing_replace_phase or phase).upper()
-        if phase not in {"SUBMIT_NEW", "LOOKUP_NEW", "RESTORE_OLD", "LOOKUP_RESTORE"}:
-            trade.trailing_last_reason = f"UNKNOWN_TRAILING_REPLACE_PHASE: {phase}"
-            await self._save_active_state()
-            return False
-
-        restoring = phase in {"RESTORE_OLD", "LOOKUP_RESTORE"}
-        client_id = str(trade.trailing_pending_algo_client_id or "").strip()
-        trigger = trade.trailing_pending_algo_trigger
-        if not client_id or trigger is None or trigger <= 0:
-            trade.trailing_last_reason = "TRAILING_REPLACE_INTENT_INCOMPLETE"
-            await self._save_active_state()
-            return False
-
-        if phase in {"LOOKUP_NEW", "LOOKUP_RESTORE"} or trade.trailing_replace_submit_ambiguous:
-            try:
-                existing = await self.real.get_algo_order(symbol=trade.pair, client_algo_id=client_id)
-            except BinanceRateLimitError:
-                trade.trailing_last_reason = "TRAILING_REPLACE_LOOKUP_RATE_LIMIT"
-                await self._save_active_state()
-                return False
-            except BinanceAPIError as lookup_exc:
-                # A missing ID after a transport-ambiguous POST remains ambiguous.
-                # We never send a second POST with a different client ID.
-                trade.trailing_last_reason = f"TRAILING_REPLACE_LOOKUP_UNKNOWN: {str(lookup_exc)[:100]}"
-                await self._save_active_state()
-                return False
-            except Exception as lookup_exc:
-                trade.trailing_last_reason = f"TRAILING_REPLACE_LOOKUP_UNKNOWN: {str(lookup_exc)[:100]}"
-                await self._save_active_state()
-                return False
-            found_id = existing.get("algoId", existing.get("ai"))
-            found_status = str(existing.get("algoStatus") or existing.get("status") or "UNKNOWN").upper()
-            if found_id is None or found_status not in {"NEW", "WORKING"}:
-                if found_status in terminal:
-                    if restoring:
-                        # The restoration order was definitively rejected/ended.
-                        # Retain the phase and use a fresh client ID on next pass.
-                        trade.trailing_pending_algo_client_id = f"VTSL{uuid4().hex[:28]}"[:36]
-                        trade.trailing_replace_submit_ambiguous = False
-                        trade.trailing_replace_phase = "RESTORE_OLD"
-                        trade.trailing_last_reason = f"OLD_SL_RESTORE_NOT_ACTIVE: {found_status}"
-                    else:
-                        await self._begin_trailing_sl_restore(trade, f"NEW_SL_TERMINAL_{found_status}")
-                else:
-                    trade.trailing_last_reason = f"TRAILING_REPLACE_STATUS_UNKNOWN: {found_status}"
-                await self._save_active_state()
-                return False
-            return await self._confirm_trailing_sl_replacement(
-                trade, int(found_id), found_status, client_id, trigger, restoring=restoring
-            )
-
-        # Persist the client ID and ambiguity marker BEFORE POST. If the process
-        # stops or transport fails, subsequent passes only query this same ID.
-        trade.trailing_replace_submit_ambiguous = True
-        await self._save_active_state()
-        close_side = "SELL" if trade.direction == "LONG" else "BUY"
-        try:
-            response = await self.real.place_algo_order(
-                symbol=trade.pair, side=close_side, order_type="STOP_MARKET",
-                trigger_price=trigger, position_side=trade.position_side or "BOTH",
-                client_algo_id=client_id, working_type="CONTRACT_PRICE",
-            )
-            found_id = response.get("algoId", response.get("ai"))
-            found_status = str(response.get("algoStatus") or response.get("status") or "NEW").upper()
-            if found_id is None or found_status not in {"NEW", "WORKING"}:
-                trade.trailing_replace_phase = "LOOKUP_RESTORE" if restoring else "LOOKUP_NEW"
-                trade.trailing_last_reason = f"TRAILING_REPLACE_ACK_NOT_FINAL: {found_status}"
-                await self._save_active_state()
-                return False
-            return await self._confirm_trailing_sl_replacement(
-                trade, int(found_id), found_status, client_id, trigger, restoring=restoring
-            )
-        except BinanceRateLimitError:
-            # The exchange explicitly rate-limited the request; after cooldown we
-            # can safely retry the same persisted clientAlgoId.
-            trade.trailing_replace_submit_ambiguous = False
-            trade.trailing_last_reason = "TRAILING_REPLACE_RATE_LIMIT_RETRY_SAME_CLIENT_ID"
-            await self._save_active_state()
-            return False
-        except BinanceAPIError as submit_exc:
-            if submit_exc.status_code == 400 and submit_exc.code == -4130:
-                trade.trailing_replace_submit_ambiguous = False
-                sync_ok = await self._sync_exchange_algo_protection(trade, force=True)
-                if sync_ok and trade.sl_algo_id is not None and trade.stop_loss is not None:
-                    # The snapshot found a stop that survived or was installed by
-                    # another controller. Adopt it instead of posting duplicates.
-                    self._clear_trailing_replace_state(trade)
-                    trade.protection_state = "ACTIVE" if trade.tp_algo_id is not None else "PARTIAL"
-                    trade.trailing_last_reason = "EXISTING_BINANCE_SL_ADOPTED_AFTER_4130"
-                    trade.trailing_conflict_warning_sent = False
-                    await self._save_active_state()
-                    return False
-
-                if sync_ok and trade.tp_algo_id is not None:
-                    # Do not cancel an independently active TP to make room for a
-                    # stop. Binance's -4130 explicitly reports a same-direction
-                    # closePosition conflict; pause and surface the missing SL.
-                    trade.trailing_replace_phase = "WAIT_EXISTING_CLOSEPOSITION_ORDER"
-                    trade.protection_state = "MISSING_SL"
-                    trade.trailing_last_reason = "WAITING_EXISTING_CLOSEPOSITION_TP_CONFLICT_NO_SL"
-                    trade.protection_error = "Binance -4130: an existing closePosition TP/SL conflicts with this stop. Existing TP was left untouched; check open Algo Orders."
-                    await self._save_active_state()
-                    if not trade.trailing_conflict_warning_sent:
-                        trade.trailing_conflict_warning_sent = True
-                        await self.reply(
-                            f"🚨 TRAILING SL TERHALANG • {trade.pair} {trade.direction}\n"
-                            "Binance menolak SL baru (-4130). TP aktif yang ditemukan tidak dibatalkan otomatis. "
-                            "Bot akan memeriksa ulang Algo Orders; pastikan tidak ada TP/SL duplikat di Binance."
-                        )
-                    log.error("[TRAIL SL] %s -4130 conflict; no live SL found, TP was preserved and replacement paused.", trade.pair)
-                    return False
-
-                if not sync_ok:
-                    # The POST was explicitly rejected, but the openAlgoOrders
-                    # snapshot failed. Do not classify as ACK_UNKNOWN or repeat
-                    # with another client ID until the inventory can be checked.
-                    trade.trailing_replace_phase = "WAIT_EXISTING_CLOSEPOSITION_ORDER"
-                    trade.protection_state = "TRAILING_REPLACE_PENDING"
-                    trade.trailing_last_reason = "BINANCE_4130_OPEN_ALGO_SNAPSHOT_UNAVAILABLE"
-                    await self._save_active_state()
-                    return False
-
-                if restoring:
-                    trade.trailing_pending_algo_client_id = f"VTSL{uuid4().hex[:28]}"[:36]
-                    trade.trailing_replace_submit_ambiguous = False
-                    trade.trailing_replace_phase = "RESTORE_OLD"
-                    trade.trailing_last_reason = "BINANCE_REJECTED_RESTORE_SL_4130_RETRY_AFTER_EMPTY_SNAPSHOT"
-                    await self._save_active_state()
-                else:
-                    await self._begin_trailing_sl_restore(trade, "BINANCE_REJECTED_NEW_SL_4130")
-                return False
-            if submit_exc.status_code is not None and 400 <= int(submit_exc.status_code) < 500 and submit_exc.status_code not in {418, 429}:
-                trade.trailing_replace_submit_ambiguous = False
-                if not restoring:
-                    await self._begin_trailing_sl_restore(trade, f"NEW_SL_REJECTED_{submit_exc.code or submit_exc.status_code}")
-                else:
-                    trade.trailing_pending_algo_client_id = f"VTSL{uuid4().hex[:28]}"[:36]
-                    trade.trailing_replace_phase = "RESTORE_OLD"
-                    trade.trailing_replace_submit_ambiguous = False
-                    trade.trailing_last_reason = f"OLD_SL_RESTORE_REJECTED: {str(submit_exc)[:100]}"
-                    await self._save_active_state()
-                return False
-            trade.trailing_replace_phase = "LOOKUP_RESTORE" if restoring else "LOOKUP_NEW"
-            trade.trailing_last_reason = f"TRAILING_REPLACE_ACK_UNKNOWN: {str(submit_exc)[:100]}"
-            await self._save_active_state()
-            log.warning("[TRAIL SL] %s Algo SL POST ambiguous; lookup-only recovery: %s", trade.pair, submit_exc)
-            return False
-        except Exception as submit_exc:
-            trade.trailing_replace_phase = "LOOKUP_RESTORE" if restoring else "LOOKUP_NEW"
-            trade.trailing_last_reason = f"TRAILING_REPLACE_ACK_UNKNOWN: {str(submit_exc)[:100]}"
-            await self._save_active_state()
-            log.warning("[TRAIL SL] %s Algo SL POST ambiguous; lookup-only recovery: %s", trade.pair, submit_exc)
-            return False
-
-    async def _begin_trailing_sl_restore(self, trade: Trade, reason: str) -> None:
-        old_trigger = trade.trailing_replace_old_trigger
-        if old_trigger is None or old_trigger <= 0:
-            trade.trailing_last_reason = f"NEW_SL_FAILED_NO_PREVIOUS_SL_TO_RESTORE: {reason}"[:160]
-            trade.protection_state = "MISSING_SL"
-            trade.protection_error = "No active SL after rejected trailing replacement; manual intervention may be required."
-            trade.trailing_pending_algo_client_id = None
-            trade.trailing_pending_algo_trigger = None
-            trade.trailing_replace_phase = None
-            trade.trailing_replace_old_algo_id = None
-            trade.trailing_replace_old_client_id = None
-            trade.trailing_replace_submit_ambiguous = False
-            await self._save_active_state()
-            await self.reply(
-                f"🚨 TRAILING SL GAGAL • {trade.pair} {trade.direction}\n"
-                f"SL baru ditolak ({reason}) dan tidak ada SL lama yang bisa dipulihkan. Periksa posisi LIVE segera."
-            )
-            return
-        trade.trailing_pending_algo_client_id = f"VTSL{uuid4().hex[:28]}"[:36]
-        trade.trailing_pending_algo_trigger = old_trigger
-        trade.trailing_replace_phase = "RESTORE_OLD"
-        trade.protection_state = "TRAILING_REPLACE_PENDING"
-        trade.trailing_replace_submit_ambiguous = False
-        trade.trailing_last_reason = f"RESTORING_PREVIOUS_SL_AFTER_{reason}"[:160]
-        await self._save_active_state()
-        log.error("[TRAIL SL] %s restoring previous SL trigger=%s after replacement failure: %s", trade.pair, old_trigger, reason)
-
-    async def _confirm_trailing_sl_replacement(
-        self, trade: Trade, algo_id: int, status: str, client_id: str,
-        trigger: Decimal, *, restoring: bool,
-    ) -> bool:
-        old_trigger = trade.trailing_replace_old_trigger
-        old_id = trade.trailing_replace_old_algo_id
-        tp_target = trade.trailing_tp_target
-        reprice_tp = False
-        trade.sl_algo_id = int(algo_id)
-        trade.sl_client_algo_id = client_id
-        trade.sl_algo_status = str(status or "NEW").upper()
-        trade.stop_loss = trigger
-        trade.reference_sl = trigger
-        if restoring:
-            trade.trailing_last_reason = "PREVIOUS_SL_RESTORED_AFTER_REPLACEMENT_FAILURE"
-            trade.protection_error = None
-            trade.protection_state = "PARTIAL" if trade.tp_algo_id is None else "ACTIVE"
-            await self._record_event(
-                "REAL_TRAILING_SL_PREVIOUS_RESTORED", trade,
-                restored_sl=decimal_to_str(trigger), restored_algo_id=algo_id,
-                failed_replacement_reason=trade.trailing_last_reason,
-            )
-        else:
-            trade.trailing_last_reason = "UPDATED_REAL_FROM_LATEST_M15_ST"
-            trade.protection_error = None
-            trade.protection_state = "PARTIAL" if trade.exchange_adopted and trade.tp_algo_id is None else "ACTIVE"
-            await self._record_event(
-                "REAL_TRAILING_SL_UPDATED", trade,
-                previous_sl=decimal_to_str(old_trigger), new_sl=decimal_to_str(trigger),
-                latest_m15_st=decimal_to_str(trade.trailing_last_st),
-                previous_algo_id=old_id, new_algo_id=algo_id,
-                m15_close_time_ms=trade.trailing_last_close_ms,
-            )
-            if tp_target is not None and tp_target > 0 and trade.tp_algo_id is not None:
-                trade.take_profit = tp_target
-                trade.tp_algo_status = "REPRICE_REQUIRED"
-                trade.protection_state = "PARTIAL"
-                reprice_tp = True
-        self._clear_trailing_replace_state(trade)
-        await self._save_active_state()
-        if reprice_tp:
-            self._spawn_tp_reprice(trade)
-        log.info(
-            "[TRAIL SL] %s REAL %s | SL=%s | algo=%s | status=%s",
-            trade.pair, "previous SL restored" if restoring else "updated",
-            trigger, algo_id, status,
-        )
-        return True
-
-    async def _trail_trade_on_m15_close(self, trade: Trade, close_ms: int, closed_kline: dict[str, Any]) -> None:
-        if trade.real_enabled:
-            lock = self._protection_locks.setdefault(trade.trade_id, asyncio.Lock())
-            async with lock:
-                await self._trail_trade_on_m15_close_impl(trade, close_ms, closed_kline)
-        else:
-            await self._trail_trade_on_m15_close_impl(trade, close_ms, closed_kline)
-
-    async def _trail_trade_on_m15_close_impl(
-        self, trade: Trade, close_ms: int, closed_kline: dict[str, Any]
-    ) -> None:
-        """Trail from the exact WebSocket-confirmed M15 close, never a stale cache row."""
-        if trade.status != "FILLED" or trade.strategy_version != volumatic.STRATEGY_VERSION or not trade.tp_follow_st:
-            return
-        close_ms = int(close_ms)
-        if close_ms <= int(trade.trailing_last_close_ms or 0):
-            return
-        interval_ms = int(SIGNAL_MS)
-        expected_open_ms = close_ms - interval_ms
-        try:
-            event_open = int(closed_kline["t"])
-            if event_open != expected_open_ms or closed_kline.get("x") is not True:
-                raise ValueError("WebSocket M15 closed candle timestamp tidak sesuai dengan close event.")
-            event_row = np.asarray([(
-                event_open,
-                float(closed_kline["o"]), float(closed_kline["h"]),
-                float(closed_kline["l"]), float(closed_kline["c"]),
-                float(closed_kline.get("v") or 0.0), float(closed_kline.get("q") or 0.0),
-            )], dtype=KLINE_CACHE_DTYPE)
-            if not np.all(np.isfinite(np.asarray([
-                event_row["o"][0], event_row["h"][0], event_row["l"][0],
-                event_row["c"][0], event_row["v"][0], event_row["qv"][0],
-            ], dtype=np.float64))):
-                raise ValueError("OHLCV pada candle M15 penutup tidak finite.")
-            if (
-                event_row["o"][0] <= 0 or event_row["l"][0] <= 0
-                or event_row["h"][0] < max(event_row["o"][0], event_row["c"][0], event_row["l"][0])
-                or event_row["l"][0] > min(event_row["o"][0], event_row["c"][0], event_row["h"][0])
-            ):
-                raise ValueError("OHLC candle M15 penutup tidak valid.")
-
-            history = await self.rest.get_klines(
-                trade.pair, SIGNAL_API, self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
-                interval_ms, force_refresh=False,
-            )
-            if history is None or len(history) < 20:
                 history = await self.rest.get_klines(
-                    trade.pair, SIGNAL_API, self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
-                    interval_ms, force_refresh=True,
+                    pair, "15m", self._kline_history_limit(self.trend_length, self.supertrend_atr_length),
+                    volumatic.TIMEFRAME_MS["M15"], force_refresh=True,
                 )
-            if history is None or len(history) < 20:
-                raise RuntimeError("History M15 tidak cukup untuk menghitung SuperTrend ATR14.")
-
-            # Retain only data through this exact candle; if the cache is stale,
-            # insert/replace the x=True WS row as the last indicator input.
-            matches = np.flatnonzero(np.asarray(history["t"], dtype=np.int64) == event_open)
-            if matches.size:
-                history = np.asarray(history[:int(matches[-1]) + 1], dtype=KLINE_CACHE_DTYPE).copy()
-                history[-1] = event_row[0]
-            elif int(history["t"][-1]) < event_open and int(history["t"][-1]) + interval_ms == event_open:
-                history = np.concatenate((history, event_row))
-            else:
-                history = await self.rest.get_klines(
-                    trade.pair, SIGNAL_API, self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
-                    interval_ms, force_refresh=True,
-                )
-                if history is None or len(history) < 20:
-                    raise RuntimeError("REST refresh M15 gagal mengembalikan history yang cukup.")
-                matches = np.flatnonzero(np.asarray(history["t"], dtype=np.int64) == event_open)
-                if not matches.size:
-                    raise RuntimeError(
-                        f"Candle WS open={event_open} tidak ditemukan di history REST dan tidak bisa disambung tanpa gap."
-                    )
-                history = np.asarray(history[:int(matches[-1]) + 1], dtype=KLINE_CACHE_DTYPE).copy()
-                history[-1] = event_row[0]
-
-            if int(history["t"][-1]) != event_open:
-                raise RuntimeError("Candle M15 terakhir bukan candle yang memicu trailing.")
-            if len(history) > 1 and np.any(np.diff(history["t"]) != interval_ms):
-                raise RuntimeError("History M15 mengandung gap; trailing ditahan sampai data lengkap.")
-
-            line, _direction = volumatic.calculate_supertrend(
-                history, atr_length=volumatic.H4_SUPERTREND_ATR_LENGTH,
-                factor=volumatic.H4_SUPERTREND_FACTOR,
-            )
-            latest_st_float = float(line[-1]) if len(line) else float("nan")
-            if not math.isfinite(latest_st_float) or latest_st_float <= 0:
-                raise RuntimeError("Nilai SuperTrend ATR14×2.5 candle terakhir tidak valid.")
-            latest_st = Decimal(str(latest_st_float))
-            latest_close = Decimal(str(history["c"][-1]))
-            if latest_close <= 0:
-                raise RuntimeError("Close candle M15 terakhir tidak valid.")
-
-            candle_close_times = np.asarray(history["t"], dtype=np.int64) + interval_ms
-            if int(candle_close_times[-1]) != close_ms:
-                raise RuntimeError("Waktu close history M15 tidak sama dengan event WebSocket.")
-            last_processed_ms = int(trade.trailing_last_close_ms or 0)
-            if last_processed_ms <= 0 and trade.filled_at is not None:
-                fill_ms = int(trade.filled_at.timestamp() * 1000)
-                last_processed_ms = (fill_ms // interval_ms) * interval_ms
-            eligible = np.flatnonzero(
-                (candle_close_times > last_processed_ms)
-                & (candle_close_times <= close_ms)
-                & np.isfinite(line) & (line > 0)
-            )
-            if not eligible.size:
-                trade.trailing_last_st = latest_st
-                trade.trailing_last_reason = "NO_NEW_CLOSED_M15_CANDLE_AFTER_FILL"
-                trade.trailing_last_close_ms = close_ms
-                await self._save_active_state()
-                return
-            processed_close_ms = int(candle_close_times[int(eligible[-1])])
-            if processed_close_ms != close_ms:
-                raise RuntimeError("Trailing replay belum mencapai candle M15 penutup terbaru.")
-        except BinanceRateLimitError:
-            trade.trailing_last_reason = "WAITING_BINANCE_REST_COOLDOWN"
-            await self._save_active_state()
-            return
-        except Exception as exc:
-            trade.trailing_last_reason = f"M15_ST_CALCULATION_ERROR: {str(exc)[:110]}"
-            await self._save_active_state()
-            log.warning("[TRAIL SL] %s candle close %s tidak diproses: %s", trade.pair, close_ms, exc)
-            return
-
-        # An exchange-adopted position is eligible only after its current Binance
-        # Algo protections have been inventoried. Resolve any interrupted
-        # cancel/replace before considering a newer candle.
-        if trade.exchange_adopted and not trade.exchange_algo_sync_complete:
-            if not await self._sync_exchange_algo_protection(trade):
-                return
-        if trade.real_enabled and (trade.trailing_replace_phase or trade.trailing_pending_algo_client_id):
-            if not await self._resolve_pending_trailing_stop(trade):
-                trade.trailing_last_st = latest_st
-                await self._save_active_state()
-                return
-
-        old_stop = trade.stop_loss or trade.reference_sl
-        live = self._current_price(trade.pair) or latest_close
-        # Each M15 close uses exactly this candle's own SuperTrend. For an
-        # adopted position with no existing SL, the first valid ST becomes its
-        # first protective stop; we never invent an initial risk/TP for it.
-        if trade.direction == "LONG":
-            if old_stop is None:
-                candidate = latest_st if latest_st < live else None
-                no_move_reason = "LATEST_ST_NOT_BELOW_LIVE_PRICE" if latest_st >= live else "LATEST_ST_INVALID_FOR_INITIAL_SL"
-            else:
-                candidate = latest_st if old_stop < latest_st < live else None
-                no_move_reason = (
-                    "LATEST_ST_NOT_TIGHTER_THAN_CURRENT_SL" if latest_st <= old_stop else
-                    "LATEST_ST_NOT_BELOW_LIVE_PRICE" if latest_st >= live else
-                    "LATEST_ST_INVALID_FOR_TRAILING"
-                )
-        else:
-            if old_stop is None:
-                candidate = latest_st if latest_st > live else None
-                no_move_reason = "LATEST_ST_NOT_ABOVE_LIVE_PRICE" if latest_st <= live else "LATEST_ST_INVALID_FOR_INITIAL_SL"
-            else:
-                candidate = latest_st if live < latest_st < old_stop else None
-                no_move_reason = (
-                    "LATEST_ST_NOT_TIGHTER_THAN_CURRENT_SL" if latest_st >= old_stop else
-                    "LATEST_ST_NOT_ABOVE_LIVE_PRICE" if latest_st <= live else
-                    "LATEST_ST_INVALID_FOR_TRAILING"
-                )
-
-        if candidate is None:
-            trade.trailing_last_st = latest_st
-            trade.trailing_last_reason = no_move_reason
-            trade.trailing_last_close_ms = processed_close_ms
-            await self._record_event(
-                "TRAILING_SL_NOT_MOVED", trade,
-                current_sl=decimal_to_str(old_stop), latest_m15_st=decimal_to_str(latest_st),
-                latest_m15_close=decimal_to_str(latest_close), live_price=decimal_to_str(live),
-                reason=no_move_reason, m15_close_time_ms=close_ms,
-                detail="Trailing hanya memperketat SL; ST yang tidak lebih ketat tidak mengganti SL aktif.",
-            )
-            log.info(
-                "[TRAIL SL] %s %s unchanged | current=%s | latest M15 ST=%s | live=%s | reason=%s",
-                trade.pair, trade.direction, old_stop or "-", latest_st, live, no_move_reason,
-            )
-            await self._save_active_state()
-            return
-
-        meta = self.symbols.get(trade.pair)
-        if meta is None:
-            try:
-                filters = await self.rest.get_symbol_filters(trade.pair)
-                tick = Decimal(str(filters.get("tick_size") or "0"))
+                if history is not None and len(history) >= 5:
+                    await self._refresh_signal_trace_state(pair, history, self.trend_length)
             except BinanceRateLimitError:
-                trade.trailing_last_st = latest_st
-                trade.trailing_last_reason = "WAITING_TICKSIZE_BINANCE_REST_COOLDOWN"
-                await self._save_active_state()
                 return
             except Exception as exc:
-                trade.trailing_last_st = latest_st
-                trade.trailing_last_reason = f"TICKSIZE_LOOKUP_ERROR: {str(exc)[:100]}"
-                await self._save_active_state()
-                log.warning("[TRAIL SL] %s tickSize unavailable: %s", trade.pair, exc)
-                return
-        else:
-            tick = meta.tick_size
-        if tick <= 0:
-            trade.trailing_last_st = latest_st
-            trade.trailing_last_reason = "INVALID_TICK_SIZE"
-            await self._save_active_state()
+                log.info("[SIGNAL TRACE] %s state belum bisa dipulihkan dari M15 history: %s", pair, exc)
             return
-        new_stop = (
-            quantized_price(candidate, tick) if trade.direction == "LONG"
-            else quantized_price_ceiling(candidate, tick)
-        )
-        valid_new_stop = (
-            (new_stop > 0 and new_stop < live and (old_stop is None or new_stop > old_stop))
-            if trade.direction == "LONG" else
-            (new_stop > live and (old_stop is None or new_stop < old_stop))
-        )
-        if not valid_new_stop:
-            trade.trailing_last_st = latest_st
-            trade.trailing_last_reason = (
-                "UNCHANGED_AFTER_TICKSIZE_ROUNDING"
-                if old_stop is not None and new_stop == old_stop
-                else "CANDIDATE_INVALID_AFTER_TICKSIZE_ROUNDING"
-            )
-            trade.trailing_last_close_ms = processed_close_ms
-            await self._record_event(
-                "TRAILING_SL_NOT_MOVED", trade,
-                current_sl=decimal_to_str(old_stop), latest_m15_st=decimal_to_str(latest_st),
-                rounded_candidate=decimal_to_str(new_stop), tick_size=decimal_to_str(tick),
-                live_price=decimal_to_str(live), reason=trade.trailing_last_reason,
-                m15_close_time_ms=close_ms,
-            )
-            await self._save_active_state()
-            return
-
-        new_tp = None
-        if trade.tp_follow_st and trade.take_profit is not None and old_stop is not None:
-            raw_tp = trade.take_profit + (new_stop - old_stop)
-            new_tp = (
-                quantized_price_ceiling(raw_tp, tick) if trade.direction == "LONG"
-                else quantized_price(raw_tp, tick)
-            )
-
-        if not trade.real_enabled:
-            trade.stop_loss = new_stop
-            trade.reference_sl = new_stop
-            if new_tp is not None and new_tp > 0:
-                trade.take_profit = new_tp
-            trade.trailing_last_st = latest_st
-            trade.trailing_last_reason = "UPDATED_PAPER_FROM_LATEST_M15_ST"
-            trade.trailing_last_close_ms = processed_close_ms
-            await self._record_event(
-                "PAPER_TRAILING_SL_UPDATED", trade,
-                previous_sl=decimal_to_str(old_stop), new_sl=decimal_to_str(new_stop),
-                latest_m15_st=decimal_to_str(latest_st),
-                candidate_st=decimal_to_str(candidate), m15_close_time_ms=close_ms,
-            )
-            await self._save_active_state()
-            log.info(
-                "[TRAIL SL] %s PAPER updated %s -> %s | latest M15 ST=%s",
-                trade.pair, old_stop or "-", new_stop, latest_st,
-            )
-            return
-
-        if self._binance_cooldown_remaining() > 0 or self._real_ip_permission_blocked_for_current_route():
-            trade.trailing_last_st = latest_st
-            trade.trailing_last_reason = "WAITING_BINANCE_REST_OR_IP_PERMISSION"
-            await self._save_active_state()
-            return
-        if trade.retired_sl_algo_orders:
-            if not await self._cleanup_retired_trailing_stops(trade):
-                trade.trailing_last_st = latest_st
-                trade.trailing_last_reason = "WAITING_OLD_SL_CANCELLATION_CONFIRMATION"
-                await self._save_active_state()
-                return
-
-        has_working_sl = (
-            trade.sl_algo_id is not None
-            and str(trade.sl_algo_status or "").upper() in {"NEW", "WORKING"}
-        )
-        can_install_first_adopted_sl = (
-            trade.exchange_adopted and trade.exchange_algo_sync_complete
-            and trade.sl_algo_id is None and old_stop is None
-        )
-        if not has_working_sl and not can_install_first_adopted_sl:
-            trade.trailing_last_st = latest_st
-            trade.trailing_last_reason = f"BINANCE_SL_NOT_READY: {trade.protection_state}"
-            await self._save_active_state()
-            log.warning(
-                "[TRAIL SL] %s skip update; protection=%s sl_algo_id=%s adopted=%s algo_sync=%s",
-                trade.pair, trade.protection_state, trade.sl_algo_id,
-                trade.exchange_adopted, trade.exchange_algo_sync_complete,
-            )
-            return
-
-        await self._start_trailing_sl_replacement(
-            trade, new_stop=new_stop, latest_st=latest_st,
-            close_ms=close_ms, processed_close_ms=processed_close_ms, new_tp=new_tp,
-        )
-
-    async def _backfill_m5_position_history(self, pair: str, before_open_ms: int, after_open_ms: int | None) -> bool:
-        """Recover only M5 bars required by PAPER exits or a queued REAL legacy exit.
-
-        REAL Binance SL/TP are authoritative Algo Orders and must not be
-        simulated from M5 OHLC. M5 history is still required for PAPER SL/TP
-        ordering and for REAL legacy forced exits waiting on their final M5 bar.
-        If neither dependency exists, safely fast-forward the M5 cursor: there
-        is no local M5 decision that could be lost by skipping old bars.
-
-        Backfill deliberately bypasses the general kline cache. That cache is
-        optimized for indicator windows and can contain a hole in the middle;
-        a gap-recovery request must fetch the exact missing interval from REST.
-        """
-        pair = normalize_symbol(pair)
-        span_ms = 300_000
-        before_open_ms = int(before_open_ms)
-        if not pair or before_open_ms <= 0:
-            return False
-
-        paper_positions = [
-            trade for trade in self.active_trades.values()
-            if trade.pair == pair and trade.timeframe == SIGNAL_TF
-            and trade.status == "FILLED" and not trade.real_enabled
-            and trade.fill_price is not None
-        ]
-        real_exit_states = {
-            "EXIT_PENDING", "CLOSE_SUBMITTING", "CLOSE_VERIFY",
-            "CLOSE_UNKNOWN", "CLEANUP_WAIT_API",
-        }
-        real_exit_positions = [
-            trade for trade in self.active_trades.values()
-            if trade.pair == pair and trade.timeframe == SIGNAL_TF
-            and trade.status == "FILLED" and trade.real_enabled
-            and str(trade.ema_exit_state or "").upper() in real_exit_states
-            and trade.ema_exit_trigger_close_ms is not None
-        ]
-
-        required_starts: list[int] = []
-        for trade in paper_positions:
-            filled_at = trade.filled_at or trade.created_at
-            fill_ms = int(filled_at.timestamp() * 1000)
-            # First M5 candle whose OPEN is at/after the fill timestamp.
-            required_starts.append(((fill_ms + span_ms - 1) // span_ms) * span_ms)
-        for trade in real_exit_positions:
-            trigger_close_ms = int(trade.ema_exit_trigger_close_ms or 0)
-            if trigger_close_ms > 0:
-                # The M5 candle that closes at the forced-exit boundary.
-                required_starts.append(((trigger_close_ms + span_ms - 1) // span_ms) * span_ms - span_ms)
-
-        # With REAL positions protected directly by Binance, there is no reason
-        # to replay every M5 candle from entry. Move the cursor to the candle
-        # immediately before the incoming WS candle and keep the exit barrier
-        # current. A later queued legacy exit will backfill from its trigger.
-        if not required_starts:
-            baseline_open = before_open_ms - span_ms
-            current_open = self._m5_last_closed_open_ms.get(pair)
-            if current_open is None or current_open < baseline_open:
-                self._m5_last_closed_open_ms[pair] = baseline_open
-                self._m5_last_closed_end_ms[pair] = before_open_ms
-            return True
-
-        start_open = min(required_starts)
-        if after_open_ms is not None:
-            start_open = max(start_open, int(after_open_ms) + span_ms)
-        if start_open >= before_open_ms:
-            baseline_open = before_open_ms - span_ms
-            current_open = self._m5_last_closed_open_ms.get(pair)
-            if current_open is None or current_open < baseline_open:
-                self._m5_last_closed_open_ms[pair] = baseline_open
-                self._m5_last_closed_end_ms[pair] = before_open_ms
-            return True
-
-        expected_open = start_open
-        now_ms = int(time.time() * 1000)
-        pages = 0
-        max_pages = 24
-        processed_any = False
         try:
-            while expected_open < before_open_ms and pages < max_pages:
-                pages += 1
-                remaining = max(1, (before_open_ms - expected_open + span_ms - 1) // span_ms)
-                page_limit = min(1000, int(remaining))
-                payload = await self.rest._get("/fapi/v1/klines", {
-                    "symbol": pair,
-                    "interval": "5m",
-                    "startTime": expected_open,
-                    "endTime": before_open_ms - 1,
-                    "limit": page_limit,
-                })
-                if not isinstance(payload, list) or not payload:
-                    raise RuntimeError(f"REST returned no M5 rows at expected open={expected_open}")
-                packed = self.rest._pack_kline_rows(payload, span_ms, now_ms)
-                if not packed.size:
-                    raise RuntimeError(f"REST returned no valid closed M5 rows at expected open={expected_open}")
-                if packed.size > 1 and (packed["t"][1:] < packed["t"][:-1]).any():
-                    packed = packed[np.argsort(packed["t"], kind="stable")]
-
-                page_progress = False
-                for row in packed:
-                    row_open = int(row["t"])
-                    if row_open < expected_open:
-                        continue
-                    if row_open >= before_open_ms:
-                        break
-                    if row_open != expected_open:
-                        raise RuntimeError(
-                            f"REST M5 history has a hole: received={row_open}, expected={expected_open}"
-                        )
-
-                    previous_open = self._m5_last_closed_open_ms.get(pair)
-                    previous_end = self._m5_last_closed_end_ms.get(pair)
-                    # Advance before applying the candle so a REAL legacy exit
-                    # sees this exact candle as the final M5 ordering barrier.
-                    self._m5_last_closed_open_ms[pair] = row_open
-                    self._m5_last_closed_end_ms[pair] = row_open + span_ms
-                    try:
-                        await self._apply_m5_position_ohlc(
-                            pair, row_open, Decimal(str(row["o"])),
-                            Decimal(str(row["h"])), Decimal(str(row["l"])),
-                            Decimal(str(row["c"])),
-                        )
-                    except Exception:
-                        if previous_open is None:
-                            self._m5_last_closed_open_ms.pop(pair, None)
-                        else:
-                            self._m5_last_closed_open_ms[pair] = previous_open
-                        if previous_end is None:
-                            self._m5_last_closed_end_ms.pop(pair, None)
-                        else:
-                            self._m5_last_closed_end_ms[pair] = previous_end
-                        raise
-
-                    expected_open += span_ms
-                    page_progress = True
-                    processed_any = True
-
-                if not page_progress:
-                    raise RuntimeError(f"REST M5 backfill made no progress at expected open={expected_open}")
-
-            if expected_open < before_open_ms:
-                raise RuntimeError(
-                    f"M5 backfill page cap reached before={before_open_ms}, next_expected={expected_open}"
-                )
-        except BinanceRateLimitError:
-            raise
-        except Exception as exc:
-            now = time.monotonic()
-            if now - self._m5_gap_warning_at.get(pair, 0.0) >= 300:
-                self._m5_gap_warning_at[pair] = now
-                log.error(
-                    "[M5 RECOVERY] %s exact REST backfill incomplete before open=%s: %s; "
-                    "cursor not advanced past the missing candle",
-                    pair, before_open_ms, str(exc)[:180],
-                )
-            return False
-
-        if processed_any:
-            await self._save_active_state()
-            log.info(
-                "[M5 RECOVERY] %s restored contiguous candles | from=%s | through=%s | rows=%s | "
-                "paper=%s real_exit_barriers=%s",
-                pair, start_open, before_open_ms - span_ms,
-                (before_open_ms - start_open) // span_ms,
-                len(paper_positions), len(real_exit_positions),
+            next_state, bubble = volumatic.advance_bubble_trace_state(
+                state, open_time_ms=int(kline.get("t")), close_price=float(kline.get("c")),
+                interval_ms=volumatic.TIMEFRAME_MS["M15"],
             )
-        return True
-
-    async def _apply_m5_position_ohlc(
-        self, pair: str, open_ms: int, open_price: Decimal, high: Decimal,
-        low: Decimal, close_price: Decimal,
-    ) -> None:
-        """Apply one closed M5 candle using the backtest's gap and SL-first rules."""
-        close_ms = int(open_ms) + 300_000
-        for trade in list(self.active_trades.values()):
-            if trade.pair != pair or trade.timeframe != SIGNAL_TF or trade.status != "FILLED":
-                continue
-            filled_ms = int((trade.filled_at or trade.created_at).timestamp() * 1000)
-            # Backtest starts at the first M5 bar whose OPEN is >= entry timestamp.
-            if int(open_ms) < filled_ms:
-                continue
-            if not trade.real_enabled:
-                stop = trade.stop_loss or trade.reference_sl
-                target = trade.take_profit
-                if stop is None or target is None:
-                    continue
-                reason = None
-                fill = None
-                if trade.direction == "LONG":
-                    if open_price <= stop:
-                        reason, fill = "STOP_LOSS", open_price
-                    elif open_price >= target:
-                        reason, fill = "TAKE_PROFIT", target
-                    elif low <= stop:
-                        reason, fill = "STOP_LOSS", stop
-                    elif high >= target:
-                        reason, fill = "TAKE_PROFIT", target
-                else:
-                    if open_price >= stop:
-                        reason, fill = "STOP_LOSS", open_price
-                    elif open_price <= target:
-                        reason, fill = "TAKE_PROFIT", target
-                    elif high >= stop:
-                        reason, fill = "STOP_LOSS", stop
-                    elif low <= target:
-                        reason, fill = "TAKE_PROFIT", target
-                if reason is not None and fill is not None:
-                    await self._finalize_trade(trade, "CLOSED", fill, reason)
-                    continue
-            # REAL SL/TP are Binance Algo orders. M5 candles are used as an
-            # ordering barrier only; actual fills/flat state come from Binance.
-            if (
-                trade.status == "FILLED" and trade.ema_exit_state == "EXIT_PENDING"
-                and trade.ema_exit_trigger_close_ms is not None
-                and close_ms >= int(trade.ema_exit_trigger_close_ms)
-            ):
-                if trade.real_enabled:
-                    await self._process_ema_exit_real(trade)
-                else:
-                    forced_price = trade.ema_exit_trigger_price or close_price
-                    await self._finalize_trade(
-                        trade, "CLOSED", forced_price,
-                        trade.ema_exit_reason or "M15_FORCED_EXIT",
-                    )
-
-    async def _process_m5_position_candle(self, symbol: str, kline: dict[str, Any]) -> None:
-        """Consume one closed M5 candle for active-position SL/TP and exit ordering."""
-        if not isinstance(kline, dict) or kline.get("x") is not True or str(kline.get("i") or "").lower() != "5m":
+        except (TypeError, ValueError, OverflowError):
+            next_state, bubble = None, None
+        if next_state is None:
+            # A gap or invalid candle means the next scanner history load must reseed it.
+            self._bubble_trace_states.pop(pair, None)
             return
-        pair = normalize_symbol(symbol)
-        try:
-            open_ms = int(kline["t"])
-            open_price = Decimal(str(kline["o"]))
-            high = Decimal(str(kline["h"]))
-            low = Decimal(str(kline["l"]))
-            close_price = Decimal(str(kline["c"]))
-            if not all(v.is_finite() and v > 0 for v in (open_price, high, low, close_price)):
-                return
-            if high < max(open_price, close_price, low) or low > min(open_price, close_price, high):
-                return
-        except (KeyError, TypeError, ValueError, InvalidOperation, OverflowError):
-            return
-
-        last_open = self._m5_last_closed_open_ms.get(pair)
-        if last_open is None or open_ms > last_open + 300_000:
-            try:
-                recovered = await self._backfill_m5_position_history(pair, open_ms, last_open)
-            except BinanceRateLimitError:
-                # Keep the cursor unchanged; the next closed M5 candle retries REST.
-                return
-            if not recovered:
-                return
-            last_open = self._m5_last_closed_open_ms.get(pair)
-
-        if last_open is not None and open_ms <= last_open:
-            return  # duplicate, including an event already recovered through REST
-        if last_open is not None and open_ms != last_open + 300_000:
-            now = time.monotonic()
-            if now - self._m5_gap_warning_at.get(pair, 0.0) >= 300:
-                self._m5_gap_warning_at[pair] = now
-                log.error(
-                    "[M5] %s gap remains unresolved before open=%s; refusing to skip missing bars",
-                    pair, open_ms,
-                )
-            return
-
-        previous_open = self._m5_last_closed_open_ms.get(pair)
-        previous_end = self._m5_last_closed_end_ms.get(pair)
-        # Mark this confirmed candle before applying it: pending REAL forced
-        # exits use _m5_last_closed_end_ms as their execution barrier.
-        self._m5_last_closed_open_ms[pair] = open_ms
-        self._m5_last_closed_end_ms[pair] = open_ms + 300_000
-        try:
-            await self._apply_m5_position_ohlc(pair, open_ms, open_price, high, low, close_price)
-            await self._save_active_state()
-        except Exception:
-            if previous_open is None:
-                self._m5_last_closed_open_ms.pop(pair, None)
-            else:
-                self._m5_last_closed_open_ms[pair] = previous_open
-            if previous_end is None:
-                self._m5_last_closed_end_ms.pop(pair, None)
-            else:
-                self._m5_last_closed_end_ms[pair] = previous_end
-            raise
+        self._bubble_trace_states[pair] = next_state
+        if bubble is not None:
+            await self._cancel_opposite_signal_trace(pair, bubble)
 
     def _cache_live_signal_context(
         self, symbol: str, timeframe: str, candles: np.ndarray,
@@ -12253,11 +9958,6 @@ class TradingEngine:
         return
 
     async def _retry_signals(self) -> None:
-        if not self.scan_enabled:
-            if self._signal_retries:
-                self._signal_retries.clear()
-                await self._save_runtime_settings()
-            return
         if (
             not self._signal_retries
             or self._real_route_waiting_user
@@ -12394,50 +10094,27 @@ class TradingEngine:
 
     @staticmethod
     def _ema_sma_seeded(values: np.ndarray, period: int) -> np.ndarray:
-        """Use strategy.py's shared SMA-seeded EMA implementation."""
-        return volumatic.ema_sma_seeded(values, period)
+        """EMA identical to backtest(10).py smooth(): SMA seed, then recursive EMA."""
+        x = np.asarray(values, dtype=np.float64).reshape(-1)
+        out = np.full(x.shape, np.nan, dtype=np.float64)
+        n = int(period)
+        if n < 1 or x.size < n or not np.all(np.isfinite(x)):
+            return out
+        alpha = 2.0 / (float(n) + 1.0)
+        previous = float(np.mean(x[:n]))
+        out[n - 1] = previous
+        for i in range(n, x.size):
+            previous += alpha * (float(x[i]) - previous)
+            out[i] = previous
+        return out
 
     @staticmethod
     def _ema_exit_periods(trade: Trade) -> tuple[int, int] | None:
-        fast = trade.ema_exit_fast_length
-        slow = trade.ema_exit_slow_length
-        if fast is not None and slow is not None:
-            try:
-                fast_i, slow_i = int(fast), int(slow)
-                if fast_i > 0 and slow_i > 0 and fast_i != slow_i:
-                    return tuple(sorted((fast_i, slow_i)))
-            except (TypeError, ValueError, OverflowError):
-                pass
         try:
             selected = volumatic.normalize_ema_filter_length(trade.ema_filter_length)
         except (TypeError, ValueError):
             return None
         return selected if isinstance(selected, tuple) else None
-
-    def _bind_trade_h1_ema_config(self, trade: Trade) -> tuple[int, int] | None:
-        """Backfill a missing H1 pair from a legacy trade or current dual /EMA config."""
-        periods = self._ema_exit_periods(trade)
-        if periods is not None:
-            if trade.ema_exit_fast_length is None or trade.ema_exit_slow_length is None:
-                trade.ema_exit_fast_length, trade.ema_exit_slow_length = periods
-                trade.ema_exit_config_source = "LEGACY_TRADE_EMA_PAIR"
-            return periods
-        try:
-            current = volumatic.normalize_ema_filter_length(self.ema_filter_length)
-        except (TypeError, ValueError):
-            current = None
-        if not isinstance(current, tuple):
-            return None
-        trade.ema_exit_fast_length, trade.ema_exit_slow_length = current
-        trade.ema_exit_config_source = "CURRENT_CONFIG_FALLBACK"
-        if trade.ema_exit_state in {"DISABLED", "UNAVAILABLE", "UNINITIALIZED"}:
-            trade.ema_exit_state = "UNINITIALIZED"
-        trade.ema_exit_last_error = None
-        log.info(
-            "[EMA EXIT] H1 EMA pair bound from current config | %s %s EMA%s/%s source=%s",
-            trade.pair, trade.direction, current[0], current[1], trade.ema_exit_config_source,
-        )
-        return current
 
     def _schedule_ema_exit_initialization(self, trade: Trade) -> None:
         """Start at most one low-priority H1 history warm-up per trade."""
@@ -12474,7 +10151,7 @@ class TradingEngine:
 
     async def _initialize_ema_exit_trade(self, trade_id: str) -> None:
         """Seed/repair the H1 EMA exit state and replay any missed closed candles."""
-        exit_enabled_at_start = self.h1_exit_enabled
+        exit_enabled_at_start = self.h1_enabled
         h1_generation_at_start = self._h1_toggle_generation
         try:
             async with self._ema_exit_init_semaphore:
@@ -12574,7 +10251,7 @@ class TradingEngine:
                         or (trade.direction == "SHORT" and bullish_cross)
                     )
                     if (
-                        should_exit and exit_enabled_at_start and self.h1_exit_enabled
+                        should_exit and exit_enabled_at_start and self.h1_enabled
                         and self._h1_toggle_generation == h1_generation_at_start
                     ):
                         reason = "EMA_H1_BEARISH_CROSS" if trade.direction == "LONG" else "EMA_H1_BULLISH_CROSS"
@@ -12613,7 +10290,7 @@ class TradingEngine:
                     )
                 if (
                     triggered and trade.ema_exit_state == "EXIT_PENDING"
-                    and self.h1_exit_enabled
+                    and self.h1_enabled
                     and self._h1_toggle_generation == h1_generation_at_start
                 ):
                     if not trade.real_enabled:
@@ -12649,7 +10326,7 @@ class TradingEngine:
         if trade.protection_exit_reason in {"STOP_LOSS", "TAKE_PROFIT"}:
             final_reason = trade.protection_exit_reason
         elif market_close_confirmed:
-            final_reason = trade.ema_exit_reason or reason or "M15_FORCED_EXIT"
+            final_reason = trade.ema_exit_reason or reason or "EMA_H1_INVERSE_CROSS"
         else:
             final_reason = reason or ("TP_SL_EXIT_RECONCILED" if trade.protection_state == "ACTIVE" else "EXTERNAL_CLOSE_RECONCILED")
         keep = None
@@ -12722,11 +10399,8 @@ class TradingEngine:
             return
 
     async def _process_ema_exit_real(self, trade: Trade) -> None:
-        """Execute/reconcile one confirmed H1 inverse-EMA exit after its M5 ordering barrier."""
+        """Execute/reconcile one H1 exit while leaving Binance SL/TP armed until flat."""
         if not trade.real_enabled or trade.status != "FILLED":
-            return
-        trigger_close_ms = int(trade.ema_exit_trigger_close_ms or 0)
-        if trigger_close_ms and self._m5_last_closed_end_ms.get(trade.pair, 0) < trigger_close_ms:
             return
         if self._real_ip_permission_blocked_for_current_route():
             return
@@ -12769,7 +10443,7 @@ class TradingEngine:
             try:
                 await self._close_trade(
                     trade, reference,
-                    trade.ema_exit_reason or "M15_FORCED_EXIT",
+                    trade.ema_exit_reason or "EMA_H1_INVERSE_CROSS",
                     keep_protections_until_flat=True,
                     client_order_id=trade.ema_exit_client_order_id,
                 )
@@ -12873,8 +10547,8 @@ class TradingEngine:
                 (trade.direction == "LONG" and bearish_cross)
                 or (trade.direction == "SHORT" and bullish_cross)
             )
-            if not self.h1_exit_enabled:
-                continue  # update EMA baseline only; ignore H1 exit crosses while /h1 is OFF
+            if not self.h1_enabled:
+                continue  # update EMA baseline only; ignore H1 crosses while the master switch is OFF
             if not should_exit or close_ms <= int((trade.filled_at or trade.created_at).timestamp() * 1000):
                 continue
             reason = "EMA_H1_BEARISH_CROSS" if trade.direction == "LONG" else "EMA_H1_BULLISH_CROSS"
@@ -12904,65 +10578,18 @@ class TradingEngine:
             await self._save_active_state()
             await self._sync_ws_symbols()
 
-    async def _h1_trend(self, pair: str) -> tuple[str | None, int]:
-        """H1 Volumatic line colour (trend) on the last closed H1 candle: LONG=blue, SHORT=orange/red."""
-        rows = await self.rest.get_klines(
-            pair, "1h", self._kline_history_limit(self.trend_length, volumatic.SUPERTREND_ATR_LENGTH),
-            H1_MS, force_refresh=True,
-        )
-        if rows is None or len(rows) < 5:
-            return None, 0
-        closed = rows[rows["t"] + H1_MS <= int(time.time() * 1000)]
-        state = volumatic.prepare_bubble_trace_state(closed, trend_length=self.trend_length)
-        if not state:
-            return None, 0
-        return ("LONG" if state["trend"] > 0 else "SHORT"), int(closed["t"][-1]) + H1_MS
-
-    def _h1_tick(self, pair: str) -> None:
-        """Once per H1 close, re-check managed pairs for an opposite H1 bubble (piggybacks on the H4 stream)."""
-        boundary = (int(time.time() * 1000) // H1_MS) * H1_MS
-        if self._h1_checked.get(pair) == boundary or not any(
-            t.pair == pair and t.timeframe == SIGNAL_TF and t.status in {"PENDING", "FILLED"}
-            for t in self.active_trades.values()
-        ):
-            return
-        self._h1_checked[pair] = boundary
-        task = asyncio.create_task(self._check_h1_opposite_bubble(pair, boundary), name=f"h1-bubble-{pair}")
-        self._entry_tasks.add(task)
-        task.add_done_callback(self._entry_tasks.discard)
-
-    async def _check_h1_opposite_bubble(self, pair: str, boundary: int) -> None:
-        try:
-            trend, close_ms = await self._h1_trend(pair)
-        except Exception as exc:
-            self._h1_checked.pop(pair, None)  # retry on the next stream event
-            log.info("[H1 BUBBLE] %s cek ditunda: %s", pair, str(exc)[:160])
-            return
-        if trend is None:
-            return
-        bubble = {
-            "direction": trend, "signal": "BLUE" if trend == "LONG" else "RED", "tf": "H1",
-            "bubble_time_ms": close_ms - H1_MS, "confirmation_time_ms": close_ms,
-        }
-        # H1 Volumatic bubbles are not exits in v2.4.0. Filled positions use
-        # only the confirmed inverse EMA9/21 cross in _process_ema_exit_candle.
-
     async def _on_kline(self, symbol: str, kline: dict[str, Any]) -> None:
-        """Route M15 pending-trace, M5 fixed-protection, and H1 EMA-exit candles."""
+        """Route M15 scanner and H1 position-exit candles through one cache owner."""
         if not isinstance(kline, dict):
             return
         self.rest.update_kline_from_ws(symbol, kline)
         interval = str(kline.get("i") or "").lower()
-        pair = normalize_symbol(symbol)
-        if interval == SIGNAL_API:
-            await self._handle_closed_m15_bubble(pair, kline)
-        elif interval == "5m":
-            await self._process_m5_position_candle(pair, kline)
+        if interval == "15m":
+            await self._handle_closed_m15_bubble(normalize_symbol(symbol), kline)
         elif interval == "1h":
-            await self._process_ema_exit_candle(pair, kline)
+            await self._process_ema_exit_candle(normalize_symbol(symbol), kline)
 
     async def _on_price(self, symbol: str, price: Decimal, event_time_ms: int, aggregate_trade_id: int = -1) -> None:
-        """Update live price and trigger M15 close-level retests immediately."""
         symbol = normalize_symbol(symbol)
         key = (int(event_time_ms), int(aggregate_trade_id))
         previous_key = self._last_market_event_key.get(symbol)
@@ -12970,210 +10597,37 @@ class TradingEngine:
             return
         self._last_market_event_key[symbol] = key
         self.prices[symbol] = PriceSnapshot(symbol, price, int(event_time_ms), now_utc())
-        self._check_loss_cut(symbol, price)
-        await self._check_signal_trace_touch(symbol, price)
-
-    async def _check_signal_trace_touch(self, symbol: str, price: Decimal) -> None:
-        """Watch target retests independently while new-entry scanning is armed."""
-        if not self.scan_enabled:
-            return
-        now = now_utc()
         for trade in list(self.active_trades.values()):
-            if (
-                trade.pair != symbol or trade.status != "PENDING"
-                or trade.entry_inflight or trade.real_enabled or trade.entry_touch_missed
-                or trade.pending_cancel_reason == "SCANNER_OFF"
-                or trade.strategy_version != volumatic.STRATEGY_VERSION
-            ):
+            if trade.pair != symbol:
                 continue
-            if now >= trade.expires_at:
-                await self._cancel_pending_trade(trade, "SIGNAL_TRACE_EXPIRED_4_M15_CANDLES")
+            if trade.status == "PENDING" and trade.real_intent and not trade.real_enabled:
+                if not trade.entry_inflight and now_utc() < trade.expires_at:
+                    touched = price <= trade.entry if trade.direction == "LONG" else price >= trade.entry
+                    if touched:
+                        self._schedule_market_entry(trade, price, "WEBSOCKET_TOUCH")
                 continue
-            target = trade.entry
-            touched = False
-            if trade.mirror_trade:
-                stop_level = trade.stop_loss or trade.reference_sl
-                take_level = trade.take_profit
-                crossed = (
-                    stop_level is not None and take_level is not None and (
-                        (trade.direction == "LONG" and (price <= stop_level or price >= take_level))
-                        or (trade.direction == "SHORT" and (price >= stop_level or price <= take_level))
-                    )
-                )
-                if crossed:
-                    await self._cancel_pending_trade(trade, "MIRROR_INVALIDATED_BEFORE_ENTRY_LEVEL_CROSSED")
-                    await self._record_event(
-                        "MIRROR_PENDING_CANCELED_LEVEL_CROSSED", None,
-                        pair=trade.pair, direction=trade.direction, live_price=decimal_to_str(price),
-                        entry=decimal_to_str(trade.entry), stop_loss=decimal_to_str(stop_level),
-                        take_profit=decimal_to_str(take_level),
-                    )
+            if trade.status == "PENDING" and not trade.real_enabled:
+                if now_utc() < trade.expires_at:
+                    touched = price <= trade.entry if trade.direction == "LONG" else price >= trade.entry
+                    if touched:
+                        await self._fill_paper_entry_if_capacity(
+                            trade, trade.entry, "PAPER_WEBSOCKET_LIMIT_TOUCH"
+                        )
+            elif trade.status == "FILLED" and not trade.real_enabled:
+                stop = trade.stop_loss or trade.reference_sl
+                target = trade.take_profit
+                if stop is None or target is None:
                     continue
-            if trade.mirror_trade and MIRROR_ENTRY_AT_LEVEL:
-                if not trade.entry_cross_from:
-                    if price == target:
-                        touched = True
-                    else:
-                        trade.entry_cross_from = "ABOVE" if price > target else "BELOW"
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_ARMED", trade,
-                            side_of_entry=trade.entry_cross_from, live_price=decimal_to_str(price),
-                        )
-                        await self._save_active_state()
-                elif trade.entry_cross_from == "ABOVE":
-                    touched = price <= target
-                else:
-                    touched = price >= target
-            elif not trade.entry_touch_armed:
+                reason = None
+                fill = None
                 if trade.direction == "LONG":
-                    if price > target:
-                        trade.entry_touch_armed = True
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_ARMED", trade,
-                            side_of_entry="ABOVE", live_price=decimal_to_str(price),
-                        )
-                        await self._save_active_state()
-                    else:
-                        touched = True  # price at/below target: better LONG entry
+                    if price <= stop: reason, fill = "STOP_LOSS", stop
+                    elif price >= target: reason, fill = "TAKE_PROFIT", target
                 else:
-                    if price < target:
-                        trade.entry_touch_armed = True
-                        await self._record_event(
-                            "M15_SIGNAL_TRACE_ARMED", trade,
-                            side_of_entry="BELOW", live_price=decimal_to_str(price),
-                        )
-                        await self._save_active_state()
-                    else:
-                        touched = True  # price at/above target: better SHORT entry
-            elif trade.direction == "LONG":
-                touched = price <= target
-            else:
-                touched = price >= target
-
-            if not touched:
-                continue
-            await self._record_event(
-                "M15_SIGNAL_TRACE_TOUCHED", trade,
-                entry_price=decimal_to_str(target), live_price=decimal_to_str(price),
-                execution="MARKET" if trade.real_intent else "PAPER_MARKET_SIM",
-            )
-            if trade.real_intent:
-                self._schedule_market_entry(trade, price, volumatic.SIGNAL_MODE)
-            else:
-                self._schedule_paper_touch_entry(trade, price, volumatic.SIGNAL_MODE)
-
-    async def _fill_paper_entry_if_capacity(self, trade: Trade, price: Decimal, source: str) -> bool:
-        """Fill PAPER entry at the observed tick when a slot is free. False = blocked (trade cancelled)."""
-        if trade.status != "PENDING":
-            return True
-        if len(self._active_slot_projection()) >= self.max_active_trades:
-            await self._record_event(
-                "ENTRY_BLOCKED_MAX_ACTIVE_POSITIONS", trade,
-                active_positions=len(self._active_slot_projection()),
-                max_active_positions=self.max_active_trades,
-            )
-            await self._cancel_pending_trade(trade, "MAX_ACTIVE_POSITIONS_REACHED")
-            return False
-        stop = trade.reference_sl or trade.stop_loss
-        if stop is None or (
-            trade.direction == "LONG" and price <= stop
-        ) or (
-            trade.direction == "SHORT" and price >= stop
-        ):
-            await self._cancel_pending_trade(trade, "PRICE_BEYOND_SL_BEFORE_PAPER_ENTRY")
-            return False
-        trade.entry_trigger_price = price
-        trade.entry_triggered_at = now_utc()
-        await self._mark_filled(trade, price, source, filled_at=now_utc())
-        await self._record_event(
-            "PAPER_MARKET_TOUCH_FILLED", trade,
-            target_entry=decimal_to_str(trade.entry),
-            market_trigger_price=decimal_to_str(price),
-            fill_price=decimal_to_str(trade.fill_price),
-        )
-        return True
-
-    def _schedule_paper_touch_entry(self, trade: Trade, price: Decimal, source: str) -> None:
-        if trade.pair in self._fc_flush_pairs:
-            return
-        if (
-            not self._running or not self.scan_enabled or trade.status != "PENDING" or trade.entry_inflight
-            or trade.real_intent or trade.real_enabled or trade.pending_cancel_reason == "SCANNER_OFF"
-        ):
-            return
-        trade.entry_inflight = True
-        trade.entry_triggered_at = now_utc()
-        trade.entry_trigger_price = price
-        task = asyncio.create_task(
-            self._execute_paper_touch_entry(trade, source),
-            name=f"paper-touch-entry-{trade.pair}",
-        )
-        self._entry_tasks.add(task)
-        task.add_done_callback(self._entry_tasks.discard)
-
-    async def _execute_paper_touch_entry(self, trade: Trade, source: str) -> None:
-        try:
-            async with self._entry_exec_lock:
-                if trade.status != "PENDING":
-                    return
-                if trade.pending_cancel_reason == "SCANNER_OFF" or not self.scan_enabled:
-                    await self._cancel_pending_trade(trade, "SCANNER_OFF_BEFORE_PAPER_ENTRY")
-                    return
-                if now_utc() >= trade.expires_at:
-                    await self._cancel_pending_trade(trade, "SIGNAL_TRACE_EXPIRED_BEFORE_PAPER_FILL")
-                    return
-                if self._autostop_triggered:
-                    await self._cancel_pending_trade(trade, "AUTOSTOP_BEFORE_ENTRY")
-                    return
-                if len(self._active_slot_projection()) >= self.max_active_trades:
-                    await self._record_event(
-                        "ENTRY_BLOCKED_MAX_ACTIVE_POSITIONS", trade,
-                        active_positions=len(self._active_slot_projection()),
-                        max_active_positions=self.max_active_trades,
-                    )
-                    await self._cancel_pending_trade(trade, "MAX_ACTIVE_POSITIONS_REACHED")
-                    return
-                if any(
-                    other is not trade and other.pair == trade.pair
-                    and other.status in {"PENDING", "FILLED"}
-                    for other in self.active_trades.values()
-                ):
-                    await self._cancel_pending_trade(trade, "DUPLICATE_ACTIVE_SYMBOL")
-                    return
-                # PAPER simulates a MARKET order at the observed touch tick,
-                # not a resting LIMIT fill at the theoretical target. TP is then
-                # calculated from this simulated average fill and initial risk.
-                if not self.scan_enabled or trade.pending_cancel_reason == "SCANNER_OFF":
-                    await self._cancel_pending_trade(trade, "SCANNER_OFF_BEFORE_PAPER_COMMIT")
-                    return
-                market_fill = trade.entry_trigger_price or trade.entry
-                stop = trade.reference_sl or trade.stop_loss
-                if stop is None or (
-                    trade.direction == "LONG" and market_fill <= stop
-                ) or (
-                    trade.direction == "SHORT" and market_fill >= stop
-                ):
-                    await self._cancel_pending_trade(trade, "PRICE_BEYOND_SL_BEFORE_PAPER_ENTRY")
-                    return
-                await self._mark_filled(trade, market_fill, source, filled_at=now_utc())
-                await self._record_event(
-                    "PAPER_MARKET_TOUCH_FILLED", trade,
-                    target_entry=decimal_to_str(trade.entry),
-                    market_trigger_price=decimal_to_str(market_fill),
-                    fill_price=decimal_to_str(trade.fill_price),
-                )
-                await self._save_active_state()
-        except asyncio.CancelledError:
-            raise
-        except Exception as exc:
-            log.exception("[PAPER ENTRY] %s gagal diproses: %s", trade.pair, exc)
-        finally:
-            trade.entry_inflight = False
-            if (not self.scan_enabled or trade.pending_cancel_reason == "SCANNER_OFF") and trade.status == "PENDING":
-                try:
-                    await self._cancel_pending_trade(trade, "SCANNER_OFF")
-                except Exception as exc:
-                    log.warning("[SCAN OFF] deferred PAPER trace cleanup %s failed: %s", trade.pair, exc)
+                    if price >= stop: reason, fill = "STOP_LOSS", stop
+                    elif price <= target: reason, fill = "TAKE_PROFIT", target
+                if reason:
+                    await self._finalize_trade(trade, "CLOSED", fill, reason)
 
     @staticmethod
     def _exchange_event_time(row: dict[str, Any]) -> datetime:
@@ -13259,19 +10713,12 @@ class TradingEngine:
         order_is_still_open = status == "PENDING" or order_status in {"NEW", "PARTIALLY_FILLED"}
         order_created_at = stamp if order_is_still_open else None
         expiry_anchor = order_created_at or stamp
-        try:
-            current_ema_config = volumatic.normalize_ema_filter_length(self.ema_filter_length)
-        except (TypeError, ValueError):
-            current_ema_config = None
-        adopted_h1_pair = current_ema_config if isinstance(current_ema_config, tuple) else None
         return Trade(
             trade_id=generate_trade_id(symbol),
             session_id=self.session_id,
             pair=symbol,
             direction=direction,
-            # Exchange-adopted positions are shown/reconciled only. New strategy
-            # rules are never retroactively attached to untracked live exposure.
-            timeframe=SIGNAL_TF,
+            timeframe="EXCHANGE",
             trend_length=self.trend_length,
             signal="BLUE" if direction == "LONG" else "RED",
             signal_time=stamp,
@@ -13285,15 +10732,10 @@ class TradingEngine:
             ema_filter_length=None,
             ema_filter_value=None,
             ema_filter_passed=None,
-            ema_exit_fast_length=(adopted_h1_pair[0] if adopted_h1_pair else None),
-            ema_exit_slow_length=(adopted_h1_pair[1] if adopted_h1_pair else None),
-            ema_exit_config_source=("CURRENT_EMA_CONFIG_AT_ADOPTION" if adopted_h1_pair else "NO_DUAL_EMA_AT_ADOPTION"),
             status=status,
             created_at=stamp,
             filled_at=(stamp if status == "FILLED" else None),
             fill_price=(entry if status == "FILLED" else None),
-            rr_target=Decimal("2"), rr_min=Decimal("2"), rr_max=Decimal("2"),
-            take_profit_rr=Decimal("2"), take_profit_source="EXCHANGE_ADOPTED_UNKNOWN",
             quantity=quantity if quantity > 0 else None,
             margin_usdt=margin_value,
             leverage=lev,
@@ -13301,8 +10743,7 @@ class TradingEngine:
             actual_notional=notional if notional > 0 else None,
             real_enabled=True,
             real_state=("REAL_EXCHANGE_ADOPTED" if status == "FILLED" else "REAL_EXCHANGE_ADOPTED_PENDING"),
-            ema_exit_state=("UNINITIALIZED" if adopted_h1_pair else "DISABLED"),
-            ema_exit_last_error="Exchange-adopted position: no M15 strategy forced-exit state; review its Binance protection independently.",
+            ema_exit_state="DISABLED",
             position_side=position_side or "BOTH",
             entry_order_id=order_id,
             entry_client_order_id=client_order_id,
@@ -13312,7 +10753,6 @@ class TradingEngine:
             preserve_gtc_after_cooldown=preserve_gtc,
             exchange_adopted=True,
             exchange_adoption_source=source,
-            exchange_algo_sync_complete=False,
         )
 
     def _recover_terminal_local_order_trade(
@@ -13371,165 +10811,6 @@ class TradingEngine:
             )
             return trade
         return None
-
-    async def _sync_exchange_algo_protection(
-        self, trade: Trade, *, force: bool = False,
-    ) -> bool:
-        """Adopt actual Binance closePosition SL/TP orders for an exchange position.
-
-        This is intentionally read-only: unknown/external protective orders are
-        never canceled here. A single per-symbol openAlgoOrders snapshot is reused
-        for both hedge-mode sides and for subsequent position reconciliation.
-        """
-        if not trade.real_enabled or trade.status != "FILLED":
-            return False
-        if self._real_ip_permission_blocked_for_current_route():
-            trade.trailing_last_reason = "WAITING_EXCHANGE_ALGO_SYNC_IP_PERMISSION"
-            return False
-        if self._binance_cooldown_remaining() > 0:
-            trade.trailing_last_reason = "WAITING_EXCHANGE_ALGO_SYNC_REST_COOLDOWN"
-            return False
-
-        pair = normalize_symbol(trade.pair)
-        now_mono = time.monotonic()
-        cached_at = float(self._exchange_algo_sync_at.get(pair, 0.0))
-        cached_rows = self._exchange_algo_orders_by_symbol.get(pair)
-        if (
-            not force and trade.exchange_algo_sync_complete
-            and cached_rows is not None and now_mono - cached_at < 30.0
-        ):
-            return True
-        if force or cached_rows is None or now_mono - cached_at >= 30.0:
-            try:
-                rows = await self.real.get_open_algo_orders(pair)
-            except BinanceRateLimitError:
-                trade.trailing_last_reason = "WAITING_EXCHANGE_ALGO_SYNC_RATE_LIMIT"
-                return False
-            except Exception as exc:
-                trade.trailing_last_reason = f"EXCHANGE_ALGO_SYNC_ERROR: {str(exc)[:110]}"
-                log.warning("[REAL/ALGO SYNC] %s openAlgoOrders failed: %s", pair, exc)
-                return False
-            self._exchange_algo_orders_by_symbol[pair] = rows
-            self._exchange_algo_sync_at[pair] = now_mono
-        else:
-            rows = cached_rows
-
-        close_side = "SELL" if trade.direction == "LONG" else "BUY"
-        wanted_position_side = str(trade.position_side or "BOTH").upper()
-        live = self._current_price(pair)
-        if live is None or live <= 0:
-            try:
-                position = self.exchange_positions.get((pair, wanted_position_side))
-                if position:
-                    live = Decimal(str(position.get("markPrice") or "0"))
-            except (InvalidOperation, ValueError, TypeError):
-                live = None
-
-        stop_candidates: list[tuple[Decimal, dict[str, Any]]] = []
-        tp_candidates: list[tuple[Decimal, dict[str, Any]]] = []
-        for item in rows:
-            order_status = str(item.get("algoStatus") or item.get("status") or "NEW").upper()
-            if order_status not in {"NEW", "WORKING"}:
-                continue
-            order_type = str(item.get("orderType") or item.get("type") or "").upper()
-            order_side = str(item.get("side") or item.get("orderSide") or "").upper()
-            order_position_side = str(item.get("positionSide") or "BOTH").upper()
-            raw_close_position = item.get("closePosition")
-            if raw_close_position is None:
-                try:
-                    raw_quantity = Decimal(str(item.get("quantity") or "0"))
-                except (InvalidOperation, TypeError, ValueError):
-                    raw_quantity = Decimal("-1")
-                close_position = raw_quantity == 0
-            else:
-                close_position = str(raw_close_position).strip().lower() in {"true", "1"}
-            if not close_position or order_side != close_side:
-                continue
-            if order_position_side not in {"BOTH", wanted_position_side}:
-                continue
-            try:
-                trigger = Decimal(str(item.get("triggerPrice") or item.get("stopPrice") or "0"))
-            except (InvalidOperation, TypeError, ValueError):
-                continue
-            if not trigger.is_finite() or trigger <= 0:
-                continue
-            normalized = dict(item)
-            normalized["_trigger_decimal"] = trigger
-            if order_type in {"STOP_MARKET", "STOP"}:
-                stop_candidates.append((trigger, normalized))
-            elif order_type in {"TAKE_PROFIT_MARKET", "TAKE_PROFIT"}:
-                tp_candidates.append((trigger, normalized))
-
-        # Choose the tightest currently protective stop/target. Any other
-        # exchange orders are left untouched; Binance remains their authority.
-        valid_stops = [
-            pair_item for pair_item in stop_candidates
-            if live is None or (
-                pair_item[0] < live if trade.direction == "LONG" else pair_item[0] > live
-            )
-        ]
-        if valid_stops:
-            selected_stop = (
-                max(valid_stops, key=lambda x: x[0]) if trade.direction == "LONG"
-                else min(valid_stops, key=lambda x: x[0])
-            )[1]
-            raw_id = selected_stop.get("algoId", selected_stop.get("ai"))
-            trade.sl_algo_id = int(raw_id) if raw_id not in (None, "") else None
-            trade.sl_client_algo_id = str(selected_stop.get("clientAlgoId") or "").strip() or None
-            trade.sl_algo_status = str(selected_stop.get("algoStatus") or "NEW").upper()
-            trade.stop_loss = selected_stop["_trigger_decimal"]
-            trade.reference_sl = selected_stop["_trigger_decimal"]
-        else:
-            # The snapshot is authoritative for open Algo Orders. If it contains
-            # no protective SL, allow the next M15 close to create the first one.
-            trade.sl_algo_id = None
-            trade.sl_client_algo_id = None
-            trade.sl_algo_status = "NOT_PLACED"
-            trade.stop_loss = None
-            trade.reference_sl = None
-
-        valid_tps = [
-            pair_item for pair_item in tp_candidates
-            if live is None or (
-                pair_item[0] > live if trade.direction == "LONG" else pair_item[0] < live
-            )
-        ]
-        if valid_tps:
-            selected_tp = (
-                min(valid_tps, key=lambda x: x[0]) if trade.direction == "LONG"
-                else max(valid_tps, key=lambda x: x[0])
-            )[1]
-            raw_id = selected_tp.get("algoId", selected_tp.get("ai"))
-            trade.tp_algo_id = int(raw_id) if raw_id not in (None, "") else None
-            trade.tp_client_algo_id = str(selected_tp.get("clientAlgoId") or "").strip() or None
-            trade.tp_algo_status = str(selected_tp.get("algoStatus") or "NEW").upper()
-            trade.take_profit = selected_tp["_trigger_decimal"]
-        else:
-            trade.tp_algo_id = None
-            trade.tp_client_algo_id = None
-            trade.tp_algo_status = "NOT_PLACED"
-            trade.take_profit = None
-
-        trade.exchange_algo_sync_complete = True
-        if trade.sl_algo_id is not None and trade.tp_algo_id is not None:
-            trade.protection_state = "ACTIVE"
-            trade.protection_error = None
-            trade.trailing_last_reason = "EXCHANGE_SL_TP_ADOPTED_FROM_OPEN_ALGO_ORDERS"
-        elif trade.sl_algo_id is not None:
-            trade.protection_state = "PARTIAL"
-            trade.protection_error = "Exchange SL adopted; TP state is not present in openAlgoOrders."
-            trade.trailing_last_reason = "EXCHANGE_SL_ADOPTED_TP_NOT_FOUND"
-        else:
-            trade.protection_state = "MISSING_SL"
-            trade.protection_error = "No live closePosition STOP Algo Order found; first valid M15 ST close may install SL."
-            trade.trailing_last_reason = "EXCHANGE_POSITION_NO_ACTIVE_SL_WAITING_M15_ST"
-        await self._save_active_state()
-        log.info(
-            "[REAL/ALGO SYNC] %s %s adopted | SL=%s (%s) | TP=%s (%s) | rows=%s",
-            pair, trade.direction, trade.stop_loss, trade.sl_algo_id,
-            trade.take_profit, trade.tp_algo_id, len(rows),
-        )
-        return True
 
     async def _upsert_exchange_position(
         self, row: dict[str, Any], *, source: str, finalize_on_flat: bool = True
@@ -13638,14 +10919,6 @@ class TradingEngine:
             elif trade.exchange_adopted:
                 trade.real_state = "REAL_EXCHANGE_ADOPTED"
         await self.ws.add_symbol(symbol)
-        if trade.status == "FILLED":
-            if trade.exchange_adopted:
-                # Inventory Binance's existing STOP/TP Algo Orders before
-                # starting the M15 trailing monitor for an adopted position.
-                await self._sync_exchange_algo_protection(trade)
-            else:
-                self._schedule_ema_exit_initialization(trade)
-            await self._sync_ws_symbols()
         return trade
 
     async def _upsert_exchange_order_snapshot(self, row: dict[str, Any], *, source: str) -> Trade | None:
@@ -14103,27 +11376,31 @@ class TradingEngine:
             if order.get("symbol")
         )
         scanner_symbols = set(self._scanner_symbols) if self.scan_enabled else set()
-        # Only waiting signal traces need M15 bubble-cancellation candles.
+        # Keep M15 candles flowing while any unfilled local signal trace exists,
+        # even when the broad scanner has been switched OFF.
         scanner_symbols.update(
             t.pair for t in self.active_trades.values()
-            if t.status == "PENDING" and t.timeframe == SIGNAL_TF
+            if t.status == "PENDING" and t.timeframe == "M15"
+            and not t.entry_inflight and not t.real_enabled
         )
-        # M5 OHLC protects filled positions using their fixed absolute SL/TP.
-        protection_symbols = {
+        exit_symbols = {
             t.pair for t in self.active_trades.values()
-            if t.status == "FILLED" and t.timeframe == SIGNAL_TF and t.protection_state != NO_SLTP
+            if t.status == "FILLED" and not t.exchange_adopted
+            and self._ema_exit_periods(t) is not None
+            and (
+                not t.real_enabled
+                or t.protection_state in {"ACTIVE", "PARTIAL", "INVALID_RISK", "ERROR_REJECTED"}
+                or t.ema_exit_state in {"INITIALIZING", "WAITING_API", "INIT_RETRY", "BACKFILL_PENDING", "ACTIVE", "ACTIVE_WITH_GAP"}
+            )
+            and t.ema_exit_state not in {
+                "DISABLED", "UNAVAILABLE", "EXIT_PENDING", "CLOSE_SUBMITTING",
+                "CLOSE_VERIFY", "CLOSE_UNKNOWN", "CLEANUP_WAIT_API",
+                "SUPERSEDED_BY_PROTECTION",
+            }
         }
-        # H1 candles are required for v2.4.0's confirmed inverse EMA9/21 exit.
-        h1_symbols = {
-            t.pair for t in self.active_trades.values()
-            if t.status == "FILLED" and t.timeframe == SIGNAL_TF
-            and not t.exchange_adopted and self._ema_exit_periods(t) is not None
-            and t.ema_exit_state not in {"DISABLED", "UNAVAILABLE"}
-        }
-        desired = trade_symbols | scanner_symbols | protection_symbols | h1_symbols
+        desired = trade_symbols | scanner_symbols | exit_symbols
         await self.ws.set_symbols(
-            trade_symbols, scanner_symbols=scanner_symbols,
-            protection_symbols=protection_symbols, h1_symbols=h1_symbols,
+            trade_symbols, scanner_symbols=scanner_symbols, exit_symbols=exit_symbols
         )
         for key in list(self._live_signal_candles):
             _tf, pair = key.split(":", 1)
@@ -14218,7 +11495,6 @@ class TradingEngine:
             await self.user_ws.start()
             self._last_user_ws_reconnect_count = self.user_ws.reconnect_count
             self.real_mode = True
-            await self._reconnect_market_ws_for_mode("/real on")
             self._real_route_waiting_user = False
             self._clear_real_ip_permission_block_for_current_route()
             if self.autostop_percent is not None:
@@ -14226,7 +11502,7 @@ class TradingEngine:
             await self._save_runtime_settings()
             await self._save_real_guard_checkpoint()
             await self.reply(
-                "🟢 REAL ON. Entry baru: satu MARKET order dikirim segera saat harga retest menyentuh close candle visual bubble M15. Tidak ada LIMIT entry. Harga fill mengikuti average fill Binance.\n"
+                "🟢 REAL ON. Entry baru: level disimpan lokal, MARKET order dikirim ke Binance USD-M Futures LIVE saat harga menyentuh level.\n"
                 f"Live snapshot : {adopted_positions} posisi · {adopted_orders} open order dimuat dari Binance.\n"
                 f"Equity baseline: {'baru diambil dari Binance' if balance_baseline_created else 'checkpoint lokal dipertahankan'}; selanjutnya dihitung lokal dari PnL + floating.\n"
                 f"Private User Data WS: {self.user_ws.status}. ORDER_TRADE_UPDATE + ACCOUNT_UPDATE menjaga /trade realtime; /trade tidak memanggil REST.\n"
@@ -14234,123 +11510,393 @@ class TradingEngine:
             )
         elif arg == "off":
             self.real_mode = False
-            await self._reconnect_market_ws_for_mode("/real off → PAPER")
-            await self.reply("🟡 REAL OFF untuk entry baru. Public market data kembali memakai proxy ProxyScrape PAPER; posisi REAL yang sudah ada tetap dikelola melalui REST/private WebSocket REAL dan tidak disentuh oleh proxy PAPER.")
+            await self.reply("🟡 REAL OFF untuk entry baru. Pending lokal tidak akan dieksekusi (dibatalkan saat tersentuh); posisi REAL yang sudah ada tetap direkonsiliasi dan dikelola sampai selesai.")
         else:
             await self.reply(f"REAL: {'ON' if self.real_mode else 'OFF'}\nGunakan /real on atau /real off.")
 
-    @staticmethod
-    def _symbols_from_command(text: str) -> list[str]:
-        parts = str(text or "").strip().split(maxsplit=1)
-        if len(parts) < 2:
-            return []
-        raw = parts[1].strip()
-        # Accept space-, comma-, semicolon-, or newline-separated names.
-        # normalize_symbol deliberately preserves non-ASCII letters (e.g. Chinese).
-        return sorted({
-            normalize_symbol(token)
-            for token in re.split(r"[,;\s]+", raw)
-            if normalize_symbol(token)
-        })
+    async def _handle_length(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            await self.reply(
+                f"VOLUMATIC TREND LENGTH: {self.trend_length}\n"
+                f"Default fresh session: {volumatic.DEFAULT_TREND_LENGTH}\n"
+                "Input: semua bilangan bulat positif. Data Binance per request maksimal 1.500 candle; nilai sangat besar dapat menunggu warm-up dan belum menghasilkan sinyal.\n\n"
+                "Gunakan /length <angka>, misalnya /length 89 atau /length 500.\n"
+                "Length berlaku untuk EMA-SWMA dan EMA close Volumatic Trend; ATR tetap 200.\n"
+                "Perubahan berlaku pada sinyal baru dan scanner akan membangun ulang konteks candle aktif."
+            )
+            return
+        if len(parts) != 2:
+            await self.reply("Gunakan /length <angka> dengan bilangan bulat positif, misalnya /length 89.")
+            return
+        try:
+            selected = volumatic.normalize_trend_length(parts[1])
+        except ValueError as exc:
+            await self.reply(f"❌ {exc}")
+            return
+        old = self.trend_length
+        if selected == old:
+            await self.reply(f"Trend length sudah {selected}.")
+            return
 
-    async def _handle_banned(self, text: str) -> None:
-        symbols = self._symbols_from_command(text)
-        if not symbols:
-            if self.banned_symbols:
-                await self.reply(
-                    f"PERMANENT BANNED SYMBOLS • {len(self.banned_symbols)}\n"
-                    + "\n".join(sorted(self.banned_symbols))
-                    + "\n\nTambah: /banned BTCUSDT ETHUSDT 我踏马来了USDT"
+        self.trend_length = selected
+        # Invalidate cached contexts and restart scanner cursor so every symbol
+        # in the next pass is evaluated with the same new indicator length.
+        self._live_signal_candles.clear()
+        self._live_signal_last_eval.clear()
+        self._live_signal_seen.clear()
+        self._bubble_trace_states.clear()
+        self.last_processed_candles.clear()
+        self._scan_resume_cursor = 0
+        self._scan_resume_boundary_ms = 0
+        self._scan_resume_trend_length = selected
+        self._scan_trigger_now = bool(self.scan_enabled and not self._autostop_triggered)
+        await self._save_runtime_settings()
+        await self.reply(
+            f"✅ VOLUMATIC LENGTH UPDATED\n\n"
+            f"Previous : {old}\n"
+            f"Current  : {selected}\n"
+            f"EMA1     : EMA-SWMA({selected})\n"
+            f"EMA2     : EMA(Close, {selected})\n"
+            f"ATR      : {volumatic.ATR_LENGTH} (unchanged)\n\n"
+            "Cache indikator dibangun ulang. Pengaturan berlaku untuk sinyal berikutnya.\n"
+            "Catatan: /try berikutnya memulai fresh session dengan default 100."
+        )
+        log.info("[CONFIG] Volumatic length changed: %s -> %s", old, selected)
+
+    async def _handle_h1(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            state = "ON" if self.h1_enabled else "OFF"
+            await self.reply(
+                f"H1 LOGIC: {state}\n\n"
+                f"ENTRY FILTER : {state} — sinyal baru wajib lolos directional EMA H1 saat ON.\n"
+                f"FORCED CLOSE: {state} — posisi LONG ditutup pada bearish EMA cross H1; "
+                "posisi SHORT ditutup pada bullish EMA cross H1 saat ON.\n\n"
+                "Gunakan /H1 on atau /H1 off. Saklar ini mengatur kedua logika sekaligus.\n"
+                "Saat OFF, EMA H1 tetap diperbarui sebagai baseline agar cross yang terjadi selama OFF "
+                "tidak memicu forced close setelah H1 dinyalakan kembali. SL/TP exchange tidak diubah."
+            )
+            return
+        if len(parts) != 2 or parts[1].lower() not in {"on", "off"}:
+            await self.reply("Gunakan /H1 on atau /H1 off.")
+            return
+
+        enabled = parts[1].lower() == "on"
+        previous = self.h1_enabled
+        if enabled == previous:
+            await self.reply(f"H1 LOGIC sudah {'ON' if enabled else 'OFF'}. Kedua logika tidak berubah.")
+            return
+
+        self.h1_enabled = enabled
+        self._h1_toggle_generation += 1
+        # A scan must not mix H1 filter modes inside one batch. Re-scan the
+        # current universe with the new setting; no active trade is modified.
+        self._signal_retries.clear()
+        self._live_signal_candles.clear()
+        self._live_signal_last_eval.clear()
+        self._live_signal_seen.clear()
+        self._bubble_trace_states.clear()
+        self.last_processed_candles.clear()
+        self._scan_resume_cursor = 0
+        self._scan_resume_boundary_ms = 0
+        self._scan_trigger_now = bool(self.scan_enabled and not self._autostop_triggered)
+        await self._save_runtime_settings()
+
+        state = "ON" if enabled else "OFF"
+        if enabled:
+            for trade in list(self.active_trades.values()):
+                if trade.status == "FILLED" and not trade.exchange_adopted:
+                    self._schedule_ema_exit_initialization(trade)
+            detail = (
+                "Filter entry H1 kembali wajib lolos. Forced close mengikuti cross H1 yang "
+                "terkonfirmasi setelah baseline EMA terbaru; cross yang terjadi ketika OFF diabaikan."
+            )
+        else:
+            # An inverse cross that has been detected but whose MARKET close has
+            # not been submitted yet can still be cancelled by this switch.
+            # Once submission starts, retain reconciliation to avoid duplicate or
+            # ambiguous close orders.
+            cancelled_pending = 0
+            for trade in self.active_trades.values():
+                if (
+                    trade.status == "FILLED"
+                    and trade.ema_exit_state == "EXIT_PENDING"
+                    and not trade.ema_exit_client_order_id
+                    and int(trade.ema_exit_attempts or 0) == 0
+                ):
+                    trade.ema_exit_state = "ACTIVE" if trade.ema_exit_last_fast is not None and trade.ema_exit_last_slow is not None else "UNINITIALIZED"
+                    trade.ema_exit_trigger_close_ms = None
+                    trade.ema_exit_trigger_price = None
+                    trade.ema_exit_reason = None
+                    trade.ema_exit_last_error = "Forced close H1 dibatalkan karena /H1 off sebelum MARKET close dikirim."
+                    cancelled_pending += 1
+            detail = (
+                "Filter entry H1 dinonaktifkan. Cross H1 tidak lagi memicu forced close. "
+                "Close yang sudah mulai dikirim ke Binance tetap direkonsiliasi; SL/TP tetap aktif."
+            )
+            if cancelled_pending:
+                detail += f"\nPending close yang belum dikirim dibatalkan: {cancelled_pending}."
+
+        await self._save_active_state()
+        await self._sync_ws_symbols()
+        await self.reply(
+            f"✅ H1 LOGIC {state}\n\n"
+            f"ENTRY FILTER : {state}\nFORCED CLOSE: {state}\n\n{detail}"
+        )
+        log.info("[CONFIG] H1 master switch: %s -> %s", "ON" if previous else "OFF", state)
+
+    async def _handle_ema(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            active = ema_filter_label(self.ema_filter_length)
+            if isinstance(self.ema_filter_length, tuple):
+                rule = (
+                    f"BLUE/LONG hanya jika EMA{self.ema_filter_length[0]} > EMA{self.ema_filter_length[1]}.\n"
+                    f"RED/SHORT hanya jika EMA{self.ema_filter_length[0]} < EMA{self.ema_filter_length[1]}."
+                )
+            elif self.ema_filter_length is not None:
+                rule = (
+                    f"BLUE/LONG hanya jika close candle H4 terakhir > EMA{self.ema_filter_length}.\n"
+                    f"RED/SHORT hanya jika close candle H4 terakhir < EMA{self.ema_filter_length}."
                 )
             else:
-                await self.reply(
-                    "Belum ada koin yang dibanned.\n"
-                    "Gunakan: /banned BTCUSDT ETHUSDT 我踏马来了USDT\n"
-                    "Pisahkan beberapa koin dengan spasi, koma, atau titik koma."
-                )
+                rule = "Filter EMA OFF: BLUE dan RED tidak memakai filter EMA."
+            await self.reply(
+                f"Directional EMA filter: {active}\n{rule}\n"
+                "Pair yang masih punya posisi/order aktif diabaikan sampai SL/TP atau close manual.\n\n"
+                "Single: /EMA 89 (close H4 dibandingkan EMA89) atau /EMA off.\n"
+                "Dual: /EMA 89 95 (LONG jika EMA89 > EMA95; SHORT jika EMA89 < EMA95).\n"
+                "Dua angka otomatis diurutkan: periode lebih kecil menjadi EMA fast, lebih besar menjadi EMA slow.\n\n"
+                "BTCUSDT.P H4 juga menjadi filter wajib: LONG hanya jika BTC EMA fast > slow; SHORT hanya jika fast < slow. "
+                "Filter BTC memakai periode dual /EMA yang sama. Mode single atau OFF tidak dapat membentuk pasangan BTC fast/slow, sehingga entry baru diblokir."
+            )
             return
-
-        before = set(self.banned_symbols)
-        # Set the in-memory ban before the first await so queued entry tasks
-        # cannot pass their final pre-submit check while this command waits.
-        self.banned_symbols.update(symbols)
-        added = sorted(self.banned_symbols - before)
-        async with self._entry_exec_lock:
-            await self._save_banned_symbols()
-
-        # Invalidate any not-yet-submitted signal work for these symbols.
-        self._signal_retries = {
-            key: item for key, item in self._signal_retries.items()
-            if normalize_symbol(str((item.get("signal") or {}).get("symbol") or "")) not in self.banned_symbols
-        }
-        for symbol in symbols:
-            self._bubble_trace_states.pop(symbol, None)
-            self._live_signal_candles.pop(f"M15:{symbol}", None)
-            self._live_signal_last_eval.pop(f"M15:{symbol}", None)
-            self._live_signal_seen.pop(f"M15:{symbol}", None)
-            self.last_processed_candles.pop(symbol, None)
-            self._scanner_symbols.discard(symbol)
-
-        cancelled = 0
-        cancellation_pending: list[str] = []
-        for trade in list(self.active_trades.values()):
-            if trade.pair not in self.banned_symbols or trade.status != "PENDING":
-                continue
-            try:
-                await self._cancel_pending_trade(trade, "PERMANENT_SYMBOL_BAN")
-                if trade.status != "PENDING":
-                    cancelled += 1
-                else:
-                    cancellation_pending.append(trade.pair)
-            except BinanceRateLimitError:
-                cancellation_pending.append(trade.pair)
-            except Exception as exc:
-                cancellation_pending.append(trade.pair)
-                log.warning("[BAN] pending order cancellation failed | %s | %s", trade.pair, exc)
-
+        if len(parts) not in (2, 3):
+            await self.reply("Gunakan /EMA <angka>, /EMA off, atau dua angka seperti /EMA 89 95.")
+            return
+        raw_selection: Any = parts[1] if len(parts) == 2 else (parts[1], parts[2])
+        try:
+            selected = volumatic.normalize_ema_filter_length(raw_selection)
+        except ValueError as exc:
+            await self.reply(f"❌ {exc}\nContoh: /EMA 89, /EMA 89 95, atau /EMA off.")
+            return
+        old = self.ema_filter_length
+        self.ema_filter_length = selected
+        # Queued signals carry their old EMA snapshot; discard them when periods change.
+        self._signal_retries.clear()
+        # A new EMA configuration invalidates cached signal and scan cursors.
+        self._live_signal_candles.clear()
+        self._live_signal_last_eval.clear()
+        self._live_signal_seen.clear()
+        self._bubble_trace_states.clear()
+        self.last_processed_candles.clear()
         self._scan_resume_cursor = 0
         self._scan_resume_boundary_ms = 0
         self._scan_trigger_now = bool(self.scan_enabled and not self._autostop_triggered)
-        if cancelled:
-            await self._save_active_state()
-        await self._sync_ws_symbols()
-        added_text = ", ".join(added) if added else "(semua simbol sudah dibanned sebelumnya)"
-        extra = (
-            f"\nPending cancellation masih perlu rekonsiliasi: {', '.join(sorted(set(cancellation_pending)))}"
-            if cancellation_pending else ""
+        await self._save_runtime_settings()
+        old_text = ema_filter_label(old)
+        new_text = ema_filter_label(selected)
+        if selected is None:
+            rule = "Filter arah dinonaktifkan; BLUE dapat membuka LONG dan RED dapat membuka SHORT."
+        elif isinstance(selected, tuple):
+            rule = (
+                f"LONG hanya jika EMA{selected[0]} > EMA{selected[1]}.\n"
+                f"SHORT hanya jika EMA{selected[0]} < EMA{selected[1]}.\n"
+                "Jika kedua EMA sama, entry baru ditolak."
+            )
+        else:
+            rule = (
+                f"LONG hanya jika close candle H4 terakhir > EMA{selected}.\n"
+                f"SHORT hanya jika close candle H4 terakhir < EMA{selected}.\n"
+                "Close tepat pada EMA menolak entry baru."
+            )
+        btc_rule = (
+            f"BTCUSDT.P H4: LONG jika EMA{selected[0]} > EMA{selected[1]}; "
+            f"SHORT jika EMA{selected[0]} < EMA{selected[1]}."
+            if isinstance(selected, tuple)
+            else "BTCUSDT.P H4: filter wajib membutuhkan /EMA FAST SLOW. Mode single/OFF akan memblokir entry baru."
         )
         await self.reply(
-            f"✅ PERMANENT BAN SAVED\nAdded: {added_text}\nTotal banned: {len(self.banned_symbols)}"
-            f"\nPending entries cancelled: {cancelled}{extra}\n"
-            "Perintah ban hanya memblokir entry baru. Posisi FILLED tetap dikelola oleh fixed TP/SL dan forced exit inverse H1 EMA9/21."
+            f"✅ EMA FILTER UPDATED\n\nPrevious : {old_text}\nCurrent  : {new_text}\n\n{rule}\n"
+            f"{btc_rule}\n"
+            "Filter H1 (pair yang sama, periode /EMA yang sama, aturan arah sama dengan H4) juga wajib lolos.\n"
+            "Kedua filter H4 memakai candle yang sudah ditutup.\n"
+            "Sinyal ketika pair masih memiliki posisi/order aktif diabaikan sampai SL/TP atau close manual."
         )
-        log.info("[BAN] permanent symbols updated | added=%s | total=%s", added, len(self.banned_symbols))
+        log.info("[CONFIG] EMA directional filter: %s -> %s", old_text, new_text)
 
-    async def _handle_unbanned(self, text: str) -> None:
-        symbols = self._symbols_from_command(text)
-        if not symbols:
-            await self.reply("Gunakan: /unbanned BTCUSDT ETHUSDT 我踏马来了USDT")
-            return
-        removed = sorted(symbol for symbol in symbols if symbol in self.banned_symbols)
-        self.banned_symbols.difference_update(symbols)
-        if removed:
-            await self._save_banned_symbols()
+    def _reset_scan_after_supertrend_change(self) -> None:
+        self._live_signal_candles.clear()
+        self._live_signal_last_eval.clear()
+        self._live_signal_seen.clear()
+        self._bubble_trace_states.clear()
+        self._signal_retries.clear()
+        self.last_processed_candles.clear()
         self._scan_resume_cursor = 0
         self._scan_resume_boundary_ms = 0
         self._scan_trigger_now = bool(self.scan_enabled and not self._autostop_triggered)
-        await self._sync_ws_symbols()
+
+    def _reset_scan_after_rr_change(self) -> None:
+        """Discard only unsubmitted signal contexts; active trades keep saved RR bounds."""
+        self._live_signal_candles.clear()
+        self._live_signal_last_eval.clear()
+        self._live_signal_seen.clear()
+        self._bubble_trace_states.clear()
+        self._signal_retries.clear()
+        self.last_processed_candles.clear()
+        self._scan_resume_cursor = 0
+        self._scan_resume_boundary_ms = 0
+        self._scan_trigger_now = bool(self.scan_enabled and not self._autostop_triggered)
+
+    async def _handle_rr_min(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            await self.reply(
+                f"RR_MIN: {self.rr_min}R\nRR_MAX: {self.rr_max}R\n\n"
+                "RR_MIN adalah TP dasar/fallback dan batas bawah pencarian liquidity pool.\n"
+                "Gunakan /RR_MIN <angka>, contoh /RR_MIN 3 atau /RR_MIN 2.5.\n"
+                f"Nilai harus > 0 dan tidak boleh melebihi RR_MAX ({self.rr_max}).\n"
+                "Perubahan berlaku untuk sinyal baru; pending/filled trade yang sudah ada tetap memakai RR saat dibuat."
+            )
+            return
+        if len(parts) != 2:
+            await self.reply("Gunakan /RR_MIN <angka>, contoh /RR_MIN 3 atau /RR_MIN 2.5.")
+            return
+        try:
+            selected = Decimal(str(volumatic.normalize_rr_value(parts[1], "RR_MIN")))
+        except ValueError as exc:
+            await self.reply(f"❌ {exc}")
+            return
+        if selected > self.rr_max:
+            await self.reply(f"❌ RR_MIN {selected} tidak boleh lebih besar dari RR_MAX {self.rr_max}.")
+            return
+        old = self.rr_min
+        if selected == old:
+            await self.reply(f"RR_MIN sudah {selected}R.")
+            return
+        self.rr_min = selected
+        self._reset_scan_after_rr_change()
+        await self._save_runtime_settings()
         await self.reply(
-            f"✅ UNBANNED\nRemoved: {', '.join(removed) if removed else '(tidak ada yang cocok)'}"
-            f"\nRemaining banned: {len(self.banned_symbols)}\n"
-            "Simbol yang dilepas kembali eligible pada siklus scanner berikutnya."
+            f"✅ RR_MIN UPDATED\n\nPrevious: {old}R\nCurrent : {self.rr_min}R\n"
+            f"RR_MAX  : {self.rr_max}R\n\n"
+            f"TP dasar/fallback sekarang 1:{self.rr_min}. Liquidity pool dicari pada rentang "
+            f"1:{self.rr_min} sampai 1:{self.rr_max}, lalu dipilih pool paling jauh yang masih masuk batas.\n"
+            "Trade yang sudah dibuat tidak berubah."
         )
-        log.info("[BAN] symbols unbanned | removed=%s | total=%s", removed, len(self.banned_symbols))
+        log.info("[CONFIG] RR_MIN changed: %s -> %s | RR_MAX=%s", old, self.rr_min, self.rr_max)
+
+    async def _handle_rr_max(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            await self.reply(
+                f"RR_MIN: {self.rr_min}R\nRR_MAX: {self.rr_max}R\n\n"
+                "RR_MAX adalah batas maksimal reward untuk memperpanjang TP ke liquidity pool.\n"
+                "Gunakan /RR_MAX <angka>, contoh /RR_MAX 4 atau /RR_MAX 4.5.\n"
+                f"Nilai harus >= RR_MIN ({self.rr_min}) dan maksimal {volumatic.MAX_RR_VALUE:g}.\n"
+                "Perubahan berlaku untuk sinyal baru; pending/filled trade yang sudah ada tetap memakai RR saat dibuat."
+            )
+            return
+        if len(parts) != 2:
+            await self.reply("Gunakan /RR_MAX <angka>, contoh /RR_MAX 4 atau /RR_MAX 4.5.")
+            return
+        try:
+            selected = Decimal(str(volumatic.normalize_rr_value(parts[1], "RR_MAX")))
+        except ValueError as exc:
+            await self.reply(f"❌ {exc}")
+            return
+        if selected < self.rr_min:
+            await self.reply(f"❌ RR_MAX {selected} tidak boleh lebih kecil dari RR_MIN {self.rr_min}.")
+            return
+        old = self.rr_max
+        if selected == old:
+            await self.reply(f"RR_MAX sudah {selected}R.")
+            return
+        self.rr_max = selected
+        self._reset_scan_after_rr_change()
+        await self._save_runtime_settings()
+        await self.reply(
+            f"✅ RR_MAX UPDATED\n\nPrevious: {old}R\nCurrent : {self.rr_max}R\n"
+            f"RR_MIN  : {self.rr_min}R\n\n"
+            f"TP dasar/fallback tetap 1:{self.rr_min}. Liquidity pool dapat memperpanjang TP hingga "
+            f"maksimal 1:{self.rr_max}; dipilih pool paling jauh yang masih masuk rentang.\n"
+            "Trade yang sudah dibuat tidak berubah."
+        )
+        log.info("[CONFIG] RR_MAX changed: %s -> %s | RR_MIN=%s", old, self.rr_max, self.rr_min)
+
+    async def _handle_atr(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            await self.reply(
+                f"SUPERTREND M15 ATR LENGTH: {self.supertrend_atr_length}\n"
+                f"Default: {volumatic.SUPERTREND_ATR_LENGTH}\n\n"
+                "Gunakan /ATR <angka>, contoh /ATR 14.\n"
+                f"Rentang: {volumatic.MIN_SUPERTREND_ATR_LENGTH}–{volumatic.MAX_SUPERTREND_ATR_LENGTH}.\n"
+                "Ini hanya mengubah ATR untuk garis SuperTrend/SL M15; ATR internal Volumatic tetap 200."
+            )
+            return
+        if len(parts) != 2:
+            await self.reply("Gunakan /ATR <angka> dengan bilangan bulat positif, contoh /ATR 14.")
+            return
+        try:
+            selected = volumatic.normalize_supertrend_atr_length(parts[1])
+        except ValueError as exc:
+            await self.reply(f"❌ {exc}")
+            return
+        old = self.supertrend_atr_length
+        if selected == old:
+            await self.reply(f"SuperTrend ATR Length sudah {selected}.")
+            return
+        self.supertrend_atr_length = selected
+        self._reset_scan_after_supertrend_change()
+        await self._save_runtime_settings()
+        await self.reply(
+            f"✅ SUPERTREND ATR LENGTH UPDATED\n\nPrevious : {old}\nCurrent  : {selected}\n"
+            f"Factor   : {self.supertrend_factor:g}\n"
+            "History M15 dan cursor scanner disesuaikan. Berlaku untuk sinyal/order baru; SL/TP trade aktif tidak berubah."
+        )
+        log.info("[CONFIG] SuperTrend M15 ATR Length changed: %s -> %s", old, selected)
+
+    async def _handle_factor(self, text: str) -> None:
+        parts = str(text or "").split()
+        if len(parts) == 1:
+            await self.reply(
+                f"SUPERTREND M15 FACTOR: {self.supertrend_factor:g}\n"
+                f"Default: {volumatic.SUPERTREND_FACTOR:g}\n\n"
+                "Gunakan /Factor <angka>, contoh /Factor 3 atau /Factor 2.5.\n"
+                "Desimal boleh memakai titik atau koma. Rentang: lebih besar dari 0 sampai 1000."
+            )
+            return
+        if len(parts) != 2:
+            await self.reply("Gunakan /Factor <angka>, contoh /Factor 3 atau /Factor 2.5.")
+            return
+        try:
+            selected = volumatic.normalize_supertrend_factor(parts[1])
+        except ValueError as exc:
+            await self.reply(f"❌ {exc}")
+            return
+        old = self.supertrend_factor
+        if selected == old:
+            await self.reply(f"SuperTrend Factor sudah {selected:g}.")
+            return
+        self.supertrend_factor = selected
+        self._reset_scan_after_supertrend_change()
+        await self._save_runtime_settings()
+        await self.reply(
+            f"✅ SUPERTREND FACTOR UPDATED\n\nPrevious : {old:g}\nCurrent  : {selected:g}\n"
+            f"ATR Length: {self.supertrend_atr_length}\n"
+            "Cache/cursor scanner dibangun ulang. Berlaku untuk sinyal/order baru; SL/TP trade aktif tidak berubah."
+        )
+        log.info("[CONFIG] SuperTrend M15 Factor changed: %s -> %s", old, selected)
 
     async def _handle_timeframe(self, text: str) -> None:
         await self.reply(
-            "Timeframe strategi tetap: sinyal M15; filter ALT/BTC H4 EMA9/21; entry gate dan forced exit H1 EMA9/21.\n"
-            "Volumatic LEN40; M15 Supertrend ATR10 Factor3; TP awal 3R dan ekstensi liquidity sampai 4R sebelum mirror.\n"
-            "Arah transaksi di-mirror, SL/TP ditukar dan dipertahankan pada harga absolut setelah fill; tidak ada ST trailing."
+            "Timeframe strategi dikunci agar sama dengan backtest:\n"
+            "EMA Trend : H4 (candle terakhir yang sudah close)\n"
+            "Volumatic: M15 (bubble terkonfirmasi saat candle close)\n"
+            "Supertrend: M15 (SL dari candle sinyal).\n"
+            "Perintah /timeframe tidak mengubah timeframe strategi ini."
         )
 
     async def _handle_scan(self, text: str) -> None:
@@ -14368,11 +11914,10 @@ class TradingEngine:
             await self.reply(
                 "VOLUMATIC SCAN STATUS\n\n"
                 f"State: {state}\n"
-                f"Strategy: M15 Volumatic LEN40 + ALT/BTC H4 EMA9/21 + H1 EMA9/21\n"
-                "Entry: confirmed M15 bubble → mirror direction, SL/TP swap, market-on-touch\n"
-                "Exit: fixed SL/TP atau inverse H1 EMA9/21 cross; no ST trailing / M15 forced close\n"
+                f"Signal: M15 Volumatic + H4 EMA + M15 Supertrend\n"
                 f"Active positions: {positions}/{self.max_active_trades}\n"
-                f"Pending retest traces: {pending_setups} · Legacy live LIMIT orders: {live_limits}\n"
+                f"Pending setups: {pending_setups} · Live LIMIT orders: {live_limits}\n"
+                f"TP RR: base 1:{self.rr_min} · liquidity cap 1:{self.rr_max}\n"
                 "Rule: pending setup/order tidak memakai slot; scanner tetap mencari sinyal saat MAX penuh, tetapi entry baru diblokir.\n"
                 f"Schedule: {schedule_status}"
             )
@@ -14446,7 +11991,7 @@ class TradingEngine:
             await self.reply(
                 "⏳ VOLUMATIC / SCAN SCHEDULE ARMED\n\n"
                 f"SELECTED  : {', '.join(selected_slots)} WIB\n"
-                f"SIGNAL TF : M15 • TREND TF: H4\n"
+                f"SIGNAL TF : M15 • EMA TF: H4\n"
                 f"SCANNER   : {scanner_state}\n"
                 "TRIGGER   : pada slot terpilih bot menjalankan /scan on\n"
                 "AFTER     : scanner ON terus menerus\n"
@@ -14486,8 +12031,8 @@ class TradingEngine:
             )
             return
 
+        self.scan_enabled = enable
         if enable:
-            self.scan_enabled = True
             # Manual /scan on and a pending schedule can coexist. The schedule
             # remains armed and will execute /scan on again at its selected slot.
             await self.ws.start()
@@ -14498,78 +12043,23 @@ class TradingEngine:
                 ",".join(self.scan_schedule_slots) if self.scan_schedule_waiting else "none",
             )
             await self.reply(
-                f"🟢 Scanner ON • batch {SCAN_MAX_PAIRS_PER_CYCLE}\n"
-                "M15 Volumatic LEN40 mirror · ALT/BTC H4 EMA9/21 · H1 EMA9/21 · fixed swapped SL/TP. "
-                "Forced exit: inverse H1 EMA9/21; bubble lawan hanya membatalkan pending. Pending tidak memakai slot."
+                f"🟢 Scanner ON • M15 Volumatic / H4 EMA • batch {SCAN_MAX_PAIRS_PER_CYCLE} "
+                f"• Confirmed M15 Volumatic bubble + H4 EMA + M15 Supertrend SL / TP liquidity {self.rr_min}R-{self.rr_max}R. Pending setup/order tidak memakai slot; scanner tetap memindai saat MAX penuh, tetapi entry diblokir."
             )
         else:
-            # Acquire the same lock used by _handle_signal so no new trace can be
-            # inserted after OFF has been committed and pending cleanup begins.
-            async with self._trade_lock:
-                self.scan_enabled = False
-                self._scanner_symbols.clear()
-                self._scan_trigger_now = False
-                self._signal_retries.clear()
-                self.scan_schedule_waiting = False
-                self.scan_schedule_slots = ()
-                self.scan_schedule_armed_at = None
-                self.scan_schedule_activated_at = None
-                self._scan_schedule_last_fired_minute = None
-                pending_to_cancel = [
-                    trade for trade in self.active_trades.values()
-                    if trade.status == "PENDING"
-                ]
-                for pending_trade in pending_to_cancel:
-                    pending_trade.pending_cancel_reason = "SCANNER_OFF"
-
-            canceled = 0
-            in_flight = 0
-            failed: list[str] = []
-            for pending_trade in pending_to_cancel:
-                if pending_trade.status != "PENDING":
-                    continue
-                if pending_trade.entry_inflight:
-                    # A MARKET POST already past its synchronous commit point
-                    # cannot be recalled. The task is gated before any not-yet-
-                    # submitted POST; a committed order remains exchange-managed.
-                    in_flight += 1
-                    continue
-                try:
-                    await self._cancel_pending_trade(pending_trade, "SCANNER_OFF")
-                    if pending_trade.status != "PENDING":
-                        canceled += 1
-                    else:
-                        failed.append(pending_trade.pair)
-                except BinanceRateLimitError:
-                    failed.append(pending_trade.pair)
-                except Exception as exc:
-                    failed.append(pending_trade.pair)
-                    log.warning("[SCAN OFF] pending %s cancellation not confirmed: %s", pending_trade.pair, exc)
-            await self._save_active_state()
-            details = (
-                f"Pending setup/order dibatalkan: {canceled}."
-                + (f" In-flight execution: {in_flight} (sedang direkonsiliasi; order yang sudah dikirim tidak bisa ditarik dari sisi lokal)." if in_flight else "")
-                + (f" Belum terkonfirmasi dibatalkan: {', '.join(sorted(set(failed)))}." if failed else "")
-            )
+            self._scanner_symbols.clear()
+            self._scan_trigger_now = False
+            self.scan_schedule_waiting = False
+            self.scan_schedule_slots = ()
+            self.scan_schedule_armed_at = None
+            self.scan_schedule_activated_at = None
+            self._scan_schedule_last_fired_minute = None
             await self.reply(
-                "🟡 SCANNER OFF — ENTRY BARU DIKUNCI\n"
-                f"{details}\n"
-                "Posisi FILLED tetap dikelola: WebSocket, fixed TP/SL Binance/PAPER, dan forced exit inverse H1 EMA9/21. "
-                "Tidak ada ST trailing atau M15 opposite-bubble force close. Jadwal dan retry signal dibersihkan."
+                "🟡 Scanner OFF. Bubble baru tidak dipindai; posisi dan pending order "
+                "tetap dimonitor via WebSocket/maintenance. Jadwal tertunda dibersihkan."
             )
         await self._sync_ws_symbols()
         await self._save_runtime_settings()
-
-    async def _handle_len(self, text: str) -> None:
-        """Analysis parameters are fixed in strategy.py; Telegram cannot change LEN."""
-        await self.reply("LEN dikunci permanen: Volumatic M15 LEN40. Tidak dapat diubah melalui Telegram.")
-
-    async def _handle_rr(self, text: str) -> None:
-        """RR is fixed: 3R base, with Volume Liquidity extension up to 4R."""
-        await self.reply(
-            "RR dikunci permanen: TP dasar 3R, ekstensi Volume Liquidity Trend sampai 4R. "
-            "Pada transaksi mirror, SL/TP ditukar dan level absolut dipertahankan; /RR tidak mengubahnya."
-        )
 
     async def _handle_max(self, text: str) -> None:
         parts = text.split()
@@ -14678,490 +12168,6 @@ class TradingEngine:
         else:
             await self.reply(f"✅ {confirmed} pending order berhasil dibatalkan.")
 
-    # ============================================================
-    # FORCED CLOSE PER KOIN
-    # ============================================================
-    def _fc_reset_state(self) -> None:
-        self._fc_pairs: dict[str, _FcPair] = {}
-        self._fc_retry_at: dict[str, float] = {}
-        self._fc_flush_pairs: set[str] = set()
-        self._fc_inflight: set[str] = set()
-        self._losscut_last: dict[str, float] = {}
-        self._losscut_retry: dict[str, float] = {}
-        self._fc_last_flush: datetime | None = None
-        self._fc_flush_total = 0
-        self._fc_last_event = 0.0
-
-    async def _fc_bootstrap_pair(self, pair: str, st: _FcPair) -> None:
-        now_ms = int(time.time() * 1000)
-        rows = await self.rest._get("/fapi/v1/klines", {"symbol": pair, "interval": "1m", "limit": 120})
-        m1 = BinanceREST._pack_kline_rows(rows, 60_000, now_ms)
-        if len(m1) < FC_ATR_PERIOD + FC_ATR_BASE_CANDLES:
-            raise RuntimeError("candle M1 belum cukup")
-        atr = volumatic._backtest_atr(m1["h"], m1["l"], m1["c"], FC_ATR_PERIOD)
-        valid = atr[np.isfinite(atr)]
-        for r in m1:
-            st.m1.append((int(r["t"]), float(r["o"]), float(r["h"]), float(r["l"]), float(r["c"])))
-        for v in valid[-(FC_ATR_BASE_CANDLES + 1):]:
-            st.atr_hist.append(float(v))
-        st.atr_closed = float(valid[-1])
-
-    @staticmethod
-    def _fc_atr_ratio(st: _FcPair, high: float, low: float) -> float | None:
-        hist = list(st.atr_hist)
-        if st.atr_closed is None or not st.m1 or len(hist) < 20:
-            return None
-        baseline = sum(hist) / len(hist)
-        if baseline <= 0:
-            return None
-        prev_close = st.m1[-1][4]
-        tr = max(high - low, abs(high - prev_close), abs(low - prev_close))
-        return ((st.atr_closed * (FC_ATR_PERIOD - 1) + tr) / FC_ATR_PERIOD) / baseline
-
-    async def _fc_on_kline(self, pair: str, k: dict[str, Any]) -> None:
-        st = self._fc_pairs.get(pair)
-        if st is None:
-            return
-        try:
-            interval = str(k.get("i") or "")
-            t = int(k["t"]); o = float(k["o"]); h = float(k["h"]); l = float(k["l"]); c = float(k["c"])
-            closed = bool(k.get("x"))
-        except (KeyError, TypeError, ValueError):
-            return
-        self._fc_last_event = time.monotonic()
-        if interval == "1m":
-            self._fc_on_m1(pair, st, t, o, h, l, c, closed)
-        elif interval == "5m":
-            await self._fc_on_m5(pair, st, t, o, c, closed)
-
-    def _fc_on_m1(self, pair: str, st: _FcPair, t: int, o: float, h: float, l: float, c: float, closed: bool) -> None:
-        if not st.m1 or st.atr_closed is None:
-            return
-        last_t = st.m1[-1][0]
-        if t <= last_t:
-            return
-        if t - last_t > 60_000:
-            self._fc_pairs.pop(pair, None)  # gap: bootstrap ulang oleh sync loop
-            return
-        ratio = self._fc_atr_ratio(st, h, l)
-        if closed:
-            prev_close = st.m1[-1][4]
-            tr = max(h - l, abs(h - prev_close), abs(l - prev_close))
-            st.atr_closed = (st.atr_closed * (FC_ATR_PERIOD - 1) + tr) / FC_ATR_PERIOD
-            st.atr_hist.append(st.atr_closed)
-            st.m1.append((t, o, h, l, c))
-        if ratio is None:
-            return
-        st.last_ratio = ratio
-        if st.need_calm:
-            if ratio < FC_ATR_MULTIPLIER:
-                st.need_calm = False
-            return
-        if st.alert:
-            st.peak_ratio = max(st.peak_ratio, ratio)
-            return
-        if ratio >= FC_ATR_MULTIPLIER and self.fc_enabled and any(x.pair == pair for x in self.active_trades.values()):
-            m5 = st.m5_open
-            st.alert = True
-            st.ref = float(m5[1]) if m5 else float(o)
-            st.m5_t = int(m5[0]) if m5 else (t // 300_000) * 300_000
-            st.checks = FC_ALERT_M5_CHECKS
-            st.peak_ratio = ratio
-            log.warning("[FC] WASPADA %s | ATR14 M1 %.2fx rata-rata | ref M5 open=%s | menunggu close M5", pair, ratio, st.ref)
-
-    async def _fc_on_m5(self, pair: str, st: _FcPair, t: int, open_: float, close: float, closed: bool) -> None:
-        if not closed:
-            st.m5_open = (t, open_)
-            return
-        if not st.alert or t < st.m5_t or st.ref <= 0:
-            return
-        st.checks -= 1
-        ref = st.ref
-        down = (ref - close) / ref * 100.0
-        up = (close - ref) / ref * 100.0
-        victims = [
-            x for x in self.active_trades.values() if x.pair == pair and (
-                (x.direction == "LONG" and down >= FC_ADVERSE_MOVE_PCT) or (x.direction == "SHORT" and up >= FC_ADVERSE_MOVE_PCT)
-            )
-        ]
-        log.info("[FC] close M5 %s=%s | turun=%.3f%% naik=%.3f%% (batas %.2f%%) | sisa cek=%s",
-                 pair, close, down, up, FC_ADVERSE_MOVE_PCT, st.checks)
-        if victims and self.fc_enabled:
-            st.alert = False
-            st.need_calm = True
-            move = down if victims[0].direction == "LONG" else up
-            self._fc_launch(
-                "FORCED_CLOSE_ALT_SPIKE", victims,
-                f"{pair} {move:.2f}% melawan posisi (ATR M1 {st.peak_ratio:.2f}x)",
-            )
-            return
-        if st.checks <= 0 or not self.active_trades:
-            st.alert = False
-
-    def _check_loss_cut(self, symbol: str, price: Decimal) -> None:
-        if not LOSS_CUT_ENABLED or price <= 0:
-            return
-        now = time.monotonic()
-        if now - self._losscut_last.get(symbol, 0.0) < 1.0:
-            return
-        self._losscut_last[symbol] = now
-        for trade in list(self.active_trades.values()):
-            if trade.pair != symbol or trade.status != "FILLED" or trade.trade_id in self._fc_inflight:
-                continue
-            if now < self._losscut_retry.get(trade.trade_id, 0.0):
-                continue
-            entry = trade.fill_price or trade.entry
-            if trade.real_enabled:
-                row = self.real.cached_position(trade.pair, trade.entry_side)
-                row_entry = self._safe_decimal(row.get("entryPrice")) if isinstance(row, dict) else Decimal("0")
-                if row_entry > 0:
-                    entry = row_entry
-            if not entry or entry <= 0:
-                continue
-            adverse = (entry - price) / entry * Decimal("100") if trade.direction == "LONG" else (price - entry) / entry * Decimal("100")
-            if adverse < LOSS_CUT_PCT:
-                continue
-            if trade.real_enabled and self._binance_cooldown_remaining() > 0:
-                continue
-            self._losscut_retry[trade.trade_id] = now + 30.0
-            log.warning("[LOSS CUT] %s %s %s floating -%.2f%% >= -%s%% | cut market", "REAL" if trade.real_enabled else "PAPER", trade.pair, trade.direction, adverse, LOSS_CUT_PCT)
-            self._fc_launch(LOSS_CUT_REASON, [trade], f"{trade.pair} floating -{adverse:.2f}%")
-
-    def _fc_launch(self, reason: str, victims: list[Trade], detail: str) -> None:
-        task = asyncio.create_task(
-            self._forced_close_all(reason, trades=victims, detail=detail),
-            name=f"forced-close-{victims[0].pair}",
-        )
-        self._entry_tasks.add(task)
-        task.add_done_callback(self._entry_tasks.discard)
-
-    def _fc_desired_pairs(self) -> list[str]:
-        if not self.fc_enabled:
-            return []
-        trades = list(self.active_trades.values())
-        ordered = [t.pair for t in trades if t.status == "FILLED"] + [t.pair for t in trades if t.status == "PENDING"]
-        return list(dict.fromkeys(ordered))
-
-    async def _fc_sync_loop(self, ws: Any) -> None:
-        def msg(method: str, pair: str) -> str:
-            p = pair.lower()
-            return json.dumps({"method": method, "params": [f"{p}@kline_1m", f"{p}@kline_5m"], "id": int(time.time() * 1000) % 1_000_000_000})
-
-        subscribed: set[str] = set()
-        while self._running:
-            desired = self._fc_desired_pairs()
-            now = time.monotonic()
-            for pair in desired:
-                st = self._fc_pairs.get(pair)
-                if st is not None:
-                    st.idle_since = None
-            for pair in desired:
-                if pair in self._fc_pairs or self._fc_retry_at.get(pair, 0.0) > now:
-                    continue
-                st = _FcPair()
-                try:
-                    await self._fc_bootstrap_pair(pair, st)
-                except asyncio.CancelledError:
-                    raise
-                except Exception as exc:
-                    self._fc_retry_at[pair] = time.monotonic() + 20.0
-                    log.warning("[FC] bootstrap %s gagal: %s", pair, exc)
-                    continue
-                self._fc_pairs[pair] = st
-                if pair not in subscribed:
-                    subscribed.add(pair)
-                    await ws.send(msg("SUBSCRIBE", pair))
-            for pair, st in list(self._fc_pairs.items()):
-                if pair in desired:
-                    continue
-                if st.idle_since is None:
-                    st.idle_since = now
-                elif now - st.idle_since > FC_IDLE_KEEP_SECONDS:
-                    self._fc_pairs.pop(pair, None)
-                    if pair in subscribed:
-                        subscribed.discard(pair)
-                        await ws.send(msg("UNSUBSCRIBE", pair))
-            await asyncio.sleep(2.0)
-
-    async def _fc_guard_loop(self) -> None:
-        backoff = WS_RECONNECT_MIN
-        while self._running:
-            sync_task: asyncio.Task | None = None
-            fc_proxy_manager = self._market_data_proxy_manager()
-            fc_proxy_generation = int(fc_proxy_manager.generation)
-            try:
-                if self._binance_cooldown_remaining() > 0:
-                    await asyncio.sleep(5.0)
-                    continue
-                self._fc_pairs.clear()
-                if getattr(fc_proxy_manager, "paper_only", False):
-                    await fc_proxy_manager.wait_until_ready()
-                    fc_proxy_generation = int(fc_proxy_manager.generation)
-                async with ws_connect(
-                    BINANCE_WS_BASE, **fc_proxy_manager.ws_kwargs(),
-                    ping_interval=None, ping_timeout=None, close_timeout=3, max_queue=512,
-                ) as ws:
-                    self._fc_ws = ws
-                    if (
-                        self._market_data_proxy_manager() is not fc_proxy_manager
-                        or int(fc_proxy_manager.generation) != fc_proxy_generation
-                    ):
-                        self._fc_expected_route_disconnect = True
-                        raise ConnectionError("FC route berubah saat connect; reconnect pada lane terbaru.")
-                    backoff = WS_RECONNECT_MIN
-                    sync_task = asyncio.create_task(self._fc_sync_loop(ws), name="fc-sync")
-                    while self._running:
-                        if (
-                            self._market_data_proxy_manager() is not fc_proxy_manager
-                            or int(fc_proxy_manager.generation) != fc_proxy_generation
-                        ):
-                            self._fc_expected_route_disconnect = True
-                            raise ConnectionError("FC proxy route berubah; reconnect pada egress terbaru.")
-                        if sync_task.done():
-                            sync_task.result()
-                            raise ConnectionError("FC sync berhenti.")
-                        try:
-                            raw = await asyncio.wait_for(ws.recv(), timeout=45.0)
-                        except asyncio.TimeoutError:
-                            pong = await ws.ping()
-                            await asyncio.wait_for(pong, timeout=10.0)
-                            continue
-                        if raw is None:
-                            raise ConnectionError("WebSocket FC menerima close.")
-                        try:
-                            payload = json.loads(raw)
-                        except json.JSONDecodeError:
-                            continue
-                        data = payload.get("data", payload) if isinstance(payload, dict) else None
-                        if isinstance(data, dict) and data.get("e") == "kline" and isinstance(data.get("k"), dict):
-                            await self._fc_on_kline(normalize_symbol(str(data.get("s") or "")), data["k"])
-            except asyncio.CancelledError:
-                break
-            except BinanceRateLimitError:
-                await asyncio.sleep(5.0)
-                continue
-            except Exception as exc:
-                if not self._running:
-                    break
-                if self._fc_expected_route_disconnect:
-                    self._fc_expected_route_disconnect = False
-                    log.info("[FC] koneksi lama ditutup karena route berubah; reconnect otomatis.")
-                else:
-                    if getattr(fc_proxy_manager, "paper_only", False):
-                        try:
-                            fc_proxy_manager.observe_transport_error(f"WS forced-close: {exc}")
-                        except Exception:
-                            pass
-                    log.warning("[FC] guard terputus; reconnect: %s", exc)
-            finally:
-                if self._fc_ws is not None:
-                    self._fc_ws = None
-                if sync_task is not None:
-                    sync_task.cancel()
-            if not self._running:
-                break
-            await asyncio.sleep(backoff)
-            backoff = min(backoff * 2, WS_RECONNECT_MAX)
-
-    async def _fc_exposure_off(self, trade: Trade, reason: str, cancel_reason: str, summary: dict[str, Any]) -> Decimal | None:
-        if trade.status == "PENDING":
-            for _ in range(50):
-                if not trade.entry_inflight:
-                    break
-                await asyncio.sleep(0.1)
-            if trade.status == "PENDING" and not trade.entry_inflight:
-                await self._cancel_pending_trade(trade, cancel_reason)
-                if trade.status != "PENDING":
-                    summary["canceled"] += 1
-                return None
-        if trade.status != "FILLED":
-            return None
-        price = self._current_price(trade.pair)
-        if not trade.real_enabled:
-            return price if price is not None else await self.rest.get_price(trade.pair)
-        previous_reason = trade.protection_exit_reason
-        trade.protection_exit_reason = reason
-        try:
-            position = self.real.cached_position(trade.pair, trade.entry_side)
-            from_cache = position is not None
-            response: dict[str, Any] | None = None
-            for _attempt in range(2):
-                if position is None:
-                    position = await self.real.get_position(trade.pair, trade.entry_side)
-                if position is None:
-                    trade.protection_exit_reason = previous_reason
-                    return None  # sudah flat (SL/TP/manual); rekonsiliasi biasa yang mencatat
-                try:
-                    response = await self.real.place_market_close(
-                        symbol=trade.pair, position=position, entry_direction=trade.entry_side,
-                    )
-                    break
-                except BinanceRateLimitError:
-                    raise
-                except BinanceAPIError:
-                    if from_cache:
-                        position, from_cache = None, False
-                        continue
-                    raise
-            if response is None:
-                raise RuntimeError("Market close tidak terkirim.")
-            avg = self._safe_decimal(response.get("avgPrice"))
-            if avg <= 0:
-                executed = self._safe_decimal(response.get("executedQty"))
-                quote = self._safe_decimal(response.get("cumQuote"))
-                avg = quote / executed if executed > 0 and quote > 0 else Decimal("0")
-            if avg > 0:
-                return avg
-            return price if price is not None else (trade.fill_price or trade.entry)
-        except Exception:
-            trade.protection_exit_reason = previous_reason
-            raise
-
-    async def _fc_settle(self, trade: Trade, exit_price: Decimal, reason: str, summary: dict[str, Any]) -> None:
-        if trade.status != "FILLED":
-            return
-        if trade.real_enabled:
-            if await self.real.get_position(trade.pair, trade.entry_side) is not None:
-                summary["failed"].append(f"{trade.pair} belum flat")
-                return
-            try:
-                await self._cancel_real_protections(trade)
-            except Exception as exc:
-                log.warning("[FC] cleanup SL/TP %s tertunda: %s", trade.pair, exc)
-        await self._finalize_trade(trade, "CLOSED", exit_price, reason)
-        if trade.status == "CLOSED":
-            summary["closed"].append((trade.pair, trade.direction, trade.pnl_percent))
-
-    async def _forced_close_all(
-        self, reason: str = "FORCED_CLOSE_ALT_SPIKE", *, trades: list[Trade] | None = None, detail: str = "",
-    ) -> dict[str, Any]:
-        summary: dict[str, Any] = {"closed": [], "canceled": 0, "failed": [], "busy": False}
-        pool = list(trades) if trades is not None else list(self.active_trades.values())
-        pool = [t for t in pool if t.trade_id not in self._fc_inflight]
-        if not pool:
-            summary["busy"] = trades is not None
-            return summary
-        ids = {t.trade_id for t in pool}
-        pairs = {t.pair for t in pool}
-        cancel_reason = "MANUAL_CANCEL" if reason == "MANUAL_CLOSE" else reason
-        started = time.monotonic()
-        self._fc_inflight |= ids
-        self._fc_flush_pairs |= pairs
-        tokens = (FORCED_CLOSE_PRIORITY.set(True), REAL_PRIORITY.set(True))
-        try:
-            for _pass in range(FC_MAX_PASSES):
-                targets = [t for t in self.active_trades.values() if t.trade_id in ids]
-                if not targets:
-                    break
-                summary["failed"].clear()
-                exits: dict[str, Decimal] = {}
-
-                async def phase_a(trade: Trade) -> None:
-                    try:
-                        px = await self._fc_exposure_off(trade, reason, cancel_reason, summary)
-                        if px is not None:
-                            exits[trade.trade_id] = px
-                    except Exception as exc:
-                        summary["failed"].append(f"{trade.pair}: {str(exc)[:80]}")
-
-                await asyncio.gather(*(phase_a(t) for t in targets))
-                by_id = {t.trade_id: t for t in targets}
-
-                async def phase_b(trade_id: str) -> None:
-                    try:
-                        await self._fc_settle(by_id[trade_id], exits[trade_id], reason, summary)
-                    except Exception as exc:
-                        summary["failed"].append(f"{by_id[trade_id].pair}: {str(exc)[:80]}")
-
-                await asyncio.gather(*(phase_b(i) for i in exits))
-                if not any(t.trade_id in self.active_trades for t in targets):
-                    summary["failed"].clear()
-                    break
-                await asyncio.sleep(0.3)
-        finally:
-            FORCED_CLOSE_PRIORITY.reset(tokens[0])
-            REAL_PRIORITY.reset(tokens[1])
-            self._fc_inflight -= ids
-            self._fc_flush_pairs -= pairs
-        elapsed = time.monotonic() - started
-        remaining = [t.pair for t in self.active_trades.values() if t.trade_id in ids]
-        if remaining and not summary["failed"]:
-            summary["failed"].append("masih aktif: " + ", ".join(remaining[:10]))
-        if reason.startswith("FORCED_CLOSE_ALT"):
-            self._fc_last_flush = now_utc()
-            self._fc_flush_total += 1
-        await self._record_event(
-            "FORCED_CLOSE", None, reason=reason, closed=len(summary["closed"]),
-            canceled=summary["canceled"], failed=len(summary["failed"]), seconds=round(elapsed, 2),
-        )
-        if reason.startswith("FORCED_CLOSE") and reason != LOSS_CUT_REASON and (summary["closed"] or summary["canceled"] or summary["failed"]):
-            lines = [f"{pair} {direction} {fmt_num(pnl, 2)}%" for pair, direction, pnl in summary["closed"][:15]]
-            if len(summary["closed"]) > 15:
-                lines.append(f"... +{len(summary['closed']) - 15} lainnya")
-            await self.reply(
-                f"⚡ FORCED CLOSE • {detail or reason}\n"
-                f"Ditutup: {len(summary['closed'])} | Trace/pending dibatalkan: {summary['canceled']} | Gagal: {len(summary['failed'])}\n"
-                + ("\n".join(lines) + "\n" if lines else "")
-                + (f"Gagal: {'; '.join(summary['failed'][:5])}\n" if summary["failed"] else "")
-                + f"Durasi: {elapsed:.1f}s • Scanner tetap {'ON' if self.scan_enabled else 'OFF'}"
-            )
-        elif summary["failed"]:
-            await self.reply("⚠️ Close gagal sebagian: " + "; ".join(summary["failed"][:5]))
-        return summary
-
-    async def _handle_forced(self, text: str) -> None:
-        parts = text.split(maxsplit=1)
-        arg = parts[1].strip().lower() if len(parts) > 1 else "status"
-        if arg in {"on", "off"}:
-            self.fc_enabled = arg == "on"
-            if not self.fc_enabled:
-                for st in self._fc_pairs.values():
-                    st.alert = False
-            await self._save_runtime_settings()
-            await self.reply(f"Forced Close: {'ON' if self.fc_enabled else 'OFF'}")
-            return
-        alerts = [p for p, st in self._fc_pairs.items() if st.alert]
-        await self.reply(
-            f"FORCED CLOSE: {'ON' if self.fc_enabled else 'OFF'} (per koin)\n"
-            f"Waspada: ATR14 M1 ≥ {FC_ATR_MULTIPLIER}x rata-rata\n"
-            f"Trigger: close M5 ≥ {FC_ADVERSE_MOVE_PCT}% melawan arah posisi\n"
-            f"Dipantau: {len(self._fc_pairs)} koin | Mode waspada: {', '.join(alerts) if alerts else '-'}\n"
-            f"Forced close terjadi: {self._fc_flush_total}x"
-        )
-
-    async def _handle_mirror(self, text: str) -> None:
-        parts = text.split(maxsplit=1)
-        arg = parts[1].strip().lower() if len(parts) > 1 else "status"
-        if arg in {"on", "off"}:
-            self.mirror_enabled = arg == "on"
-            await self._save_runtime_settings()
-            await self.reply(
-                f"MODE: {'MIRROR' if self.mirror_enabled else 'NORMAL'}\n"
-                "Berlaku untuk sinyal baru; posisi/pending yang sudah ada tidak berubah"
-            )
-            return
-        await self.reply(
-            f"MODE: {'MIRROR' if self.mirror_enabled else 'NORMAL'}\n"
-            + ("Arah dibalik, SL/TP ditukar (absolut)" if self.mirror_enabled
-               else "Arah sesuai sinyal bubble, SL Supertrend, TP RR/liquidity")
-        )
-
-    async def _handle_h1(self, text: str) -> None:
-        parts = text.split(maxsplit=1)
-        arg = parts[1].strip().lower() if len(parts) > 1 else "status"
-        if arg in {"on", "off"}:
-            self.h1_exit_enabled = arg == "on"
-            self._h1_toggle_generation += 1
-            await self._save_runtime_settings()
-            await self.reply(f"H1 EMA Forced Close: {'ON' if self.h1_exit_enabled else 'OFF'}")
-            return
-        n = sum(1 for t in self.active_trades.values() if t.status == "FILLED")
-        await self.reply(
-            f"H1 EMA FORCED CLOSE: {'ON' if self.h1_exit_enabled else 'OFF'}\n"
-            "Exit saat H1 EMA9/21 cross berlawanan arah posisi (close market)\n"
-            f"Filter entry H1 tidak terpengaruh • posisi dipantau: {n}"
-        )
-
     async def _handle_close(self, text: str) -> None:
         parts = text.split(maxsplit=1)
         if len(parts) < 2:
@@ -15172,12 +12178,14 @@ class TradingEngine:
         if not matches:
             await self.reply("Tidak ada trade aktif untuk pair tersebut.")
             return
-        result = await self._forced_close_all(
-            "FORCED_CLOSE_MANUAL" if target == "ALL" else "MANUAL_CLOSE", trades=matches,
-            detail="/close all" if target == "ALL" else "",
-        )
-        if result["busy"]:
-            await self.reply("Forced close sedang berjalan; coba lagi sebentar.")
+        for trade in matches:
+            if trade.status == "PENDING":
+                await self._cancel_pending_trade(trade, "MANUAL_CANCEL")
+            elif trade.status == "FILLED":
+                price = self._current_price(trade.pair)
+                if price is None:
+                    price = await self.rest.get_price(trade.pair)
+                await self._close_trade(trade, price, "MANUAL_CLOSE")
 
     async def _handle_remove(self, text: str) -> None:
         parts = text.split(maxsplit=1)
@@ -15298,20 +12306,6 @@ class TradingEngine:
         )
         return f"Binance snapshot: {len(live_rows)} open order aktif berhasil disinkronkan."
 
-    def _trade_h1_ema_status_line(self, trade: Trade) -> str:
-        """Render H1 EMA9/21 inverse-cross state for v2.4.0 positions."""
-        if trade.strategy_version != volumatic.STRATEGY_VERSION:
-            state = str(trade.ema_exit_state or "UNKNOWN").upper()
-            reason = str(trade.ema_exit_reason or "-")
-            return f"LEGACY M15 FORCED EXIT: {state} • reason: {reason}"
-        state = str(trade.ema_exit_state or "UNKNOWN").upper()
-        reason = str(trade.ema_exit_reason or "-")
-        last = (
-            format_wib(datetime.fromtimestamp(trade.ema_exit_last_open_ms / 1000.0, tz=timezone.utc))
-            if trade.ema_exit_last_open_ms else "menunggu warm-up H1"
-        )
-        return f"H1 EMA9/21 inverse-cross: {state} • last close: {last} • trigger: {reason}"
-
     async def show_trades(self) -> None:
         snapshot_note = await self._refresh_exchange_open_orders_for_trade_view()
         raw_active = [t for t in self.active_trades.values() if t.status in {"PENDING", "FILLED"}]
@@ -15344,13 +12338,13 @@ class TradingEngine:
             (t.pair, t.direction) for t in active if t.status == "FILLED"
         }
         slot_count, pending_slots, filled_slots, live_limits = self._active_slot_counts()
+        current_ema = ema_filter_label(self.ema_filter_length)
         lines = [
             f"ACTIVE POSITIONS • {slot_count}/{self.max_active_trades}\n"
             f"PENDING SETUPS (NOT COUNTED): {pending_slots} • LIVE LIMITS (NOT COUNTED): {live_limits}\n"
-            "Strategy: M15 Volumatic LEN40 mirror + ALT/BTC H4 EMA9/21 + H1 EMA9/21\n"
-            "Entry: confirmed bubble → mirrored side; absolute switched SL/TP\n"
-            "Exit: fixed SL/TP atau inverse H1 EMA9/21; M15 opposite bubble cancels pending only\n"
-            f"Permanent bans: {len(self.banned_symbols)}\n"
+            f"Scanner TF: {self.timeframe} • Length: {self.trend_length} • EMA filter: {current_ema}\n"
+            f"SuperTrend M15: ATR {self.supertrend_atr_length} • Factor {self.supertrend_factor:g}\n"
+            f"TP RR: MIN {self.rr_min}R • MAX {self.rr_max}R\n"
             + (f"{snapshot_note}\n" if snapshot_note else "")
         ]
 
@@ -15378,26 +12372,28 @@ class TradingEngine:
                         f" • Remaining: {format_qty(matching_order['remaining_qty'])}"
                     )
                 elif t.real_intent and not t.real_enabled:
-                    order_detail = "\nStatus: " + ("MARKET sedang diproses" if t.entry_inflight else "menunggu retest level bubble")
+                    order_detail = "\nStatus: " + ("sedang dieksekusi (MARKET)" if t.entry_inflight else "menunggu harga menyentuh level → MARKET order (tanpa order di Binance)")
                 elif t.real_enabled:
                     order_detail = f"\nBinance: {t.entry_order_status} • {t.real_state}"
                 lines.append(
                     f"⏳ {t.pair} • PENDING {t.direction} ({t.timeframe} • LEN {t.trend_length})\n"
-                    f"Entry reference (next M15 open): {fmt_price(t.entry)}\n"
-                    f"Trace status: {('WAIT TOUCH dari ' + (t.entry_cross_from or '?')) if (t.mirror_trade and MIRROR_ENTRY_AT_LEVEL) else ('ARMED' if t.entry_touch_armed else 'WAITING APPROACH')} | expires: {format_wib(t.expires_at)}\n"
-                    f"SL absolut: {fmt_price(t.stop_loss or t.reference_sl)} | TP absolut: {fmt_price(t.take_profit)} | effective RR: 1:{decimal_to_str(t.take_profit_rr)}\n"
+                    f"Signal: {t.signal} | Signal close: {fmt_price(t.signal_close_price or t.entry)} | Entry level (next M15 open): {fmt_price(t.entry)}\n"
+                    f"Planned SL: {fmt_price(t.stop_loss or t.reference_sl)} | Planned TP: {fmt_price(t.take_profit)} "
+                    f"(RR 1:{fmt_num(t.take_profit_rr, 2)}; {t.take_profit_source}; band {t.rr_min}-{t.rr_max}R; installed after fill)\n"
+                    f"SuperTrend source: ATR {t.supertrend_atr_length} • Factor {t.supertrend_factor:g}\n"
+                    f"EMA H4 at signal: {ema_filter_values_label(t.ema_filter_length, t.ema_filter_value, t.ema_filter_slow_value)}\n"
                     f"Qty: {format_qty(t.quantity or Decimal('0'))} | Margin: {t.margin_usdt} USDT | Lev: {t.leverage}x\n"
                     f"Sizing: {'MINIMUM AUTO' if t.min_margin_mode else 'FIXED TARGET'}\n"
                     + (
                         "EXCHANGE ACK UNKNOWN: verifikasi clientOrderId; POST tidak akan dikirim ulang\n"
                         if t.real_enabled and t.real_submit_ambiguous
                         else (
-                            "Legacy GTC state: hanya untuk rekonsiliasi order dari versi sebelumnya\n"
+                            "Validity: GTC tidak disentuh selama REST cooldown; timeout 1 jam dibatalkan setelah REST pulih\n"
                             if t.real_enabled and t.preserve_gtc_after_cooldown
                             else (
                                 f"Expires: {format_wib(t.expires_at)}\n"
                                 if t.entry_order_created_at else
-                                f"Valid sampai: {format_wib(t.expires_at)} · batal jika bubble berlawanan\n"
+                                "Auto-expire: 1 jam setelah Binance menerima LIMIT (timer belum dimulai)\n"
                             )
                         )
                     )
@@ -15416,29 +12412,22 @@ class TradingEngine:
                     pnl_usdt = move * (t.quantity or Decimal("0"))
                 remainder_note = ""
                 if matching_order:
-                    order_label = "MARKET" if t.strategy_version == volumatic.STRATEGY_VERSION else "LIMIT"
                     remainder_note = (
-                        f"\nENTRY {order_label} REMAINDER: {matching_order['status']}"
+                        f"\nENTRY LIMIT REMAINDER: {matching_order['status']}"
                         f" • Remaining {format_qty(matching_order['remaining_qty'])}"
                         f" • Order ID {matching_order['order_id'] or '-'}"
                     )
                 elif t.real_enabled and not t.entry_order_terminal:
-                    order_label = "MARKET" if t.strategy_version == volumatic.STRATEGY_VERSION else "LIMIT"
-                    remainder_note = f"\nEntry {order_label} remainder: status menunggu konfirmasi exchange"
+                    remainder_note = "\nEntry LIMIT remainder: status menunggu konfirmasi exchange"
                 lines.append(
                     f"{'🟢' if t.direction == 'LONG' else '🔴'} {t.pair} • {t.direction} FILLED ({t.timeframe} • LEN {t.trend_length})\n"
                     f"Entry: {fmt_price(entry)} | Live: {fmt_price(price)}\n"
-                    + (
-                        f"Tanpa SL/TP · tidak ada proteksi lokal yang terpasang\n"
-                        if t.protection_state == NO_SLTP else
-                        f"Fixed SL: {fmt_price(t.stop_loss or t.reference_sl)} | "
-                        f"Fixed TP: {fmt_price(t.take_profit)} | effective RR 1:{decimal_to_str(t.take_profit_rr)}\n"
-                        f"{'Mirror source' if t.mirror_trade else 'Signal'}: {t.signal_direction or '-'} | M15 Supertrend ATR{t.supertrend_atr_length} • Factor {t.supertrend_factor:g} | Strategy v{t.strategy_version}\n"
-                        f"Protection: {t.protection_state} (SL {t.sl_algo_status} / TP {t.tp_algo_status})\n"
-                        f"Algo IDs: SL {t.sl_algo_id or '-'} / TP {t.tp_algo_id or '-'}\n"
-                        f"{self._trade_h1_ema_status_line(t)}\n"
-                    )
-                    + f"Strategy v{t.strategy_version}\n"
+                    f"SL M15 Supertrend: {fmt_price(t.stop_loss or t.reference_sl)} | "
+                    f"TP {fmt_num(t.take_profit_rr, 2)}R: {fmt_price(t.take_profit)} ({t.take_profit_source}; band {t.rr_min}-{t.rr_max}R)\n"
+                    f"SuperTrend source: ATR {t.supertrend_atr_length} • Factor {t.supertrend_factor:g}\n"
+                    f"Protection: {t.protection_state} (SL {t.sl_algo_status} / TP {t.tp_algo_status})\n"
+                    f"Algo IDs: SL {t.sl_algo_id or '-'} / TP {t.tp_algo_id or '-'}\n"
+                    f"EMA H4 at signal: {ema_filter_values_label(t.ema_filter_length, t.ema_filter_value, t.ema_filter_slow_value)}\n"
                     f"Floating: {fmt_num(pnl_pct, 2)}% | {fmt_num(pnl_usdt, 4)} USDT\n"
                     f"Qty: {format_qty(t.quantity or Decimal('0'))} | Margin est.: {t.margin_usdt} USDT | Lev: {t.leverage}x\n"
                     f"Sizing: {'MINIMUM AUTO' if t.min_margin_mode else 'FIXED TARGET'}\n"
@@ -15509,7 +12498,7 @@ class TradingEngine:
             return
         await self.reply(
             "\n\n".join(lines)
-            + "\n\nExit v2.4.0: fixed SL/TP atau inverse H1 EMA9/21 cross; opposite M15 bubble hanya membatalkan pending setup."
+            + f"\n\nSL: M15 Supertrend • new-trade TP baseline {self.rr_min}R, liquidity extension up to {self.rr_max}R • REAL: Binance closePosition Algo Orders"
         )
 
     def _autostop_source_name(self) -> str:
@@ -15539,30 +12528,6 @@ class TradingEngine:
                     return "REAL"
         return "PAPER"
 
-    def _real_wallet_balance(self) -> Decimal | None:
-        cached = self.real.cached_usdt_balance()
-        if not cached:
-            return None
-        try:
-            wallet = Decimal(str(cached.get("balance") or "0"))
-        except (InvalidOperation, TypeError, ValueError):
-            return None
-        return wallet if wallet.is_finite() and wallet > 0 else None
-
-    async def _autostop_refresh_wallet(self) -> bool:
-        if self._autostop_source_name() != "REAL":
-            return False
-        try:
-            await self.real.get_futures_balance()
-        except Exception as exc:
-            log.warning("[AUTOSTOP] refresh wallet Binance gagal: %s", exc)
-            return False
-        wallet = self._real_wallet_balance()
-        if wallet is not None and self._real_equity_baseline is not None:
-            self._real_equity_baseline = wallet
-            self._realized_since_baseline = Decimal("0")
-        return wallet is not None
-
     def _autostop_equity(self) -> Decimal | None:
         """Return current account equity from cached data only; never calls REST.
 
@@ -15577,18 +12542,13 @@ class TradingEngine:
         source = self._autostop_source_name()
         equity: Decimal
         if source == "REAL":
-            # Binance wallet balance (REST + ACCOUNT_UPDATE) already includes realized PnL,
-            # fees, funding and transfers; add only floating PnL below. The local ledger
-            # (baseline + realized) is a fallback when no wallet snapshot exists yet.
-            wallet = self._real_wallet_balance()
-            if wallet is not None:
-                equity = wallet
-            else:
-                if self._real_equity_baseline is None or not self._real_equity_baseline.is_finite() or self._real_equity_baseline <= 0:
-                    return None
-                if not self._realized_since_baseline.is_finite():
-                    return None
-                equity = self._real_equity_baseline + self._realized_since_baseline
+            if self._real_equity_baseline is None or not self._real_equity_baseline.is_finite() or self._real_equity_baseline <= 0:
+                return None
+            if not self._realized_since_baseline.is_finite():
+                return None
+            # Deliberately do not re-read walletBalance: Binance wallet balance
+            # already moves with realized PnL and would double count locally-added PnL.
+            equity = self._real_equity_baseline + self._realized_since_baseline
             represented: set[tuple[str, str]] = set()
 
             for position in self.exchange_positions.values():
@@ -15696,7 +12656,6 @@ class TradingEngine:
             "╔══ ACCOUNT DRAWDOWN GUARD ══╗\n"
             f"STATE   : {state}\n"
             f"SOURCE  : {source}\n"
-            f"WALLET  : {fmt_num(self._real_wallet_balance(), 4) if self._real_wallet_balance() is not None else '—'} USDT (Binance)\n"
             f"EQUITY  : {fmt_num(self._equity_last, 4) if self._equity_last is not None else '—'} USDT\n"
             f"PEAK    : {fmt_num(self._equity_peak, 4) if self._equity_peak is not None else '—'} USDT\n"
             f"FLOOR   : {fmt_num(floor, 4) if floor is not None else '—'} USDT\n"
@@ -15705,49 +12664,13 @@ class TradingEngine:
             "Perintah: /autostop <persen> | /autostop reset | /autostop off"
         )
 
-    async def _track_mtm_drawdown(self) -> None:
-        """Max drawdown dari equity mark-to-market (saldo + PnL closed + floating)."""
-        now = time.monotonic()
-        if now - self._mtm_last_check < AUTOSTOP_CHECK_SECONDS:
-            return
-        self._mtm_last_check = now
-        equity = self._autostop_equity()
-        if equity is None or not equity.is_finite() or equity <= 0:
-            return
-        source = self._autostop_source_name()
-        if self._mtm_source != source or self._mtm_peak is None:
-            self._mtm_source = source
-            self._mtm_peak = max(equity, SIM_START_BALANCE) if source != "REAL" else equity
-            self._mtm_max_dd = Decimal("0")
-            self._mtm_dirty = True
-        if equity > self._mtm_peak:
-            self._mtm_peak = equity
-            self._mtm_dirty = True
-        dd = self._mtm_peak - equity
-        if dd > self._mtm_max_dd:
-            self._mtm_max_dd = dd
-            self._mtm_dirty = True
-        if self._mtm_dirty and now - self._mtm_last_persist >= 60.0:
-            self._mtm_last_persist = now
-            self._mtm_dirty = False
-            await self._save_runtime_settings()
-
     async def _autostop_check(self, force: bool = False) -> None:
-        await self._track_mtm_drawdown()
         if self.autostop_percent is None or self._autostop_triggered:
             return
         now_mono = time.monotonic()
         if not force and now_mono - self._autostop_last_check < AUTOSTOP_CHECK_SECONDS:
             return
         self._autostop_last_check = now_mono
-        balance_at = getattr(self.real, "last_balance_at", None)
-        if (
-            now_mono >= getattr(self, "_autostop_balance_next", 0.0)
-            and (balance_at is None or now_mono - balance_at > 300.0)
-            and self._autostop_source_name() == "REAL"
-        ):
-            self._autostop_balance_next = now_mono + 60.0
-            await self._autostop_refresh_wallet()
         equity = self._autostop_equity()
         if equity is None or not equity.is_finite() or equity <= 0:
             self._autostop_data_hold = True
@@ -15859,8 +12782,6 @@ class TradingEngine:
         await self._load_real_guard_checkpoint()
         parts = text.split()
         if len(parts) == 1:
-            if await self._autostop_refresh_wallet():
-                await self._autostop_check(force=True)
             await self.reply(self._autostop_status_text())
             return
         if len(parts) != 2:
@@ -15884,7 +12805,6 @@ class TradingEngine:
             return
 
         if arg == "reset":
-            await self._autostop_refresh_wallet()
             equity = self._autostop_equity()
             self._equity_peak = equity if equity is not None and equity > 0 else None
             self._equity_last = equity if equity is not None and equity > 0 else None
@@ -15913,7 +12833,6 @@ class TradingEngine:
         was_off = self.autostop_percent is None
         self.autostop_percent = value
         if was_off or self._autostop_triggered or self._equity_peak is None:
-            await self._autostop_refresh_wallet()
             equity = self._autostop_equity()
             self._equity_peak = equity if equity is not None and equity > 0 else None
             self._equity_last = equity if equity is not None and equity > 0 else None
@@ -15942,453 +12861,99 @@ class TradingEngine:
             max_dd = max(max_dd, peak - equity)
         return max_dd
 
-    @staticmethod
-    def _stats_bar(value: float, width: int = 12) -> str:
-        try:
-            ratio = max(0.0, min(1.0, float(value) / 100.0))
-        except (TypeError, ValueError):
-            ratio = 0.0
-        filled = int(round(ratio * width))
-        return "▰" * filled + "▱" * (width - filled)
-
-    @staticmethod
-    def _stats_age_text(moment: datetime | None) -> str:
-        if moment is None:
-            return "N/A"
-        try:
-            if moment.tzinfo is None:
-                moment = moment.replace(tzinfo=timezone.utc)
-            age = max(0.0, (now_utc() - moment.astimezone(timezone.utc)).total_seconds())
-            if age < 60:
-                return f"{age:.0f}s"
-            if age < 3600:
-                return f"{age / 60:.1f}m"
-            return f"{age / 3600:.1f}h"
-        except Exception:
-            return "N/A"
-
-    @staticmethod
-    def _stats_decimal(value: Any, default: float = 0.0) -> float:
-        try:
-            result = float(Decimal(str(value if value not in (None, "") else default)))
-            return result if math.isfinite(result) else default
-        except (InvalidOperation, ValueError, TypeError, OverflowError):
-            return default
-
-    @classmethod
-    def _stats_exit_category(cls, row: dict[str, Any]) -> str:
-        reason = str(row.get("result_reason") or "").upper()
-        if reason == LOSS_CUT_REASON:
-            return "LOSSCUT"
-        if reason.startswith("EMA_H1_"):
-            return "EMA"
-        if "TAKE_PROFIT" in reason:
-            return "TP"
-        if "STOP_LOSS" in reason:
-            return "SL"
-        if reason.startswith("FORCED_CLOSE_ALT"):
-            return "WASPADA"
-        if "BUBBLE_EXIT" in reason or reason.startswith("OPPOSITE_BUBBLE"):
-            return "BUBBLE"
-        if reason in {"MANUAL_CLOSE", "FORCED_CLOSE_MANUAL", "MANUAL_CLOSE_EXCHANGE"}:
-            return "MANUAL"
-        if reason in cls._AMBIGUOUS_EXIT_REASONS:
-            hit = cls._exit_by_levels(
-                str(row.get("direction") or "").upper(), row.get("exit_price"),
-                row.get("stop_loss"), row.get("take_profit"),
-            )
-            return "TP" if hit == "TAKE_PROFIT" else "SL" if hit == "STOP_LOSS" else "MANUAL"
-        return "LAIN"
-
-    def _build_stats_dashboard(self, *, auto_refresh: bool = True) -> str:
-        """Render a live telemetry snapshot using in-memory caches only.
-
-        This method deliberately performs no Binance REST request. Prices come
-        from aggTrade WebSocket snapshots; account balance, positions, orders,
-        API weight and event history are read from their existing local caches.
-        """
-        now = now_local()
-        now_mono = time.monotonic()
-        mode = "REAL" if self.real_mode else "PAPER"
-        system_state = "ONLINE" if self._running else "OFFLINE"
-        uptime = duration_text(now_mono - self._started_monotonic) if self._started_monotonic else "N/A"
-
-        # Historical performance: include every closed ledger record so older
-        # trades remain visible after a strategy revision or process migration.
+    async def show_stats(self) -> None:
         closed = [
-            row for row in self.history_records
-            if isinstance(row, dict) and str(row.get("result") or "").upper() == "CLOSED"
+            r for r in self.history_records
+            if r.get("strategy_name") == volumatic.STRATEGY_NAME and r.get("result") == "CLOSED"
         ]
-        realized_values = [self._stats_decimal(row.get("pnl_usdt")) for row in closed]
-        wins = [value for value in realized_values if value > 0]
-        losses = [value for value in realized_values if value < 0]
-        breakeven = len(realized_values) - len(wins) - len(losses)
-        gross_profit = sum(wins)
-        gross_loss = abs(sum(losses))
-        total_realized = sum(realized_values)
-        win_rate = (len(wins) / len(realized_values) * 100.0) if realized_values else 0.0
-        profit_factor = (gross_profit / gross_loss) if gross_loss > 0 else (math.inf if gross_profit > 0 else 0.0)
-        expectancy = total_realized / len(realized_values) if realized_values else 0.0
-        avg_win = gross_profit / len(wins) if wins else 0.0
+        active = [t for t in self.active_trades.values() if t.status in {"PENDING", "FILLED"}]
+        slot_count, pending_slots, filled_slots, live_limits = self._active_slot_counts()
+        realized = [float(Decimal(str(r.get("pnl_usdt") or "0"))) for r in closed]
+        wins = [x for x in realized if x > 0]
+        losses = [x for x in realized if x < 0]
+        be = len(realized) - len(wins) - len(losses)
+        gross_profit, gross_loss = sum(wins), abs(sum(losses))
+        win_rate = len(wins) / len(realized) * 100 if realized else 0.0
+        avg_win = sum(wins) / len(wins) if wins else 0.0
         avg_loss = sum(losses) / len(losses) if losses else 0.0
-        total_r = sum(self._stats_decimal(row.get("realized_r")) for row in closed)
-        chronological = sorted(closed, key=lambda row: str(row.get("closed_at") or ""))
-        max_dd = self._max_drawdown([self._stats_decimal(row.get("pnl_usdt")) for row in chronological])
-        day_cutoff = now_utc() - timedelta(hours=24)
-        closed_24h = []
-        for row in closed:
-            stamp = parse_iso(row.get("closed_at"))
-            if stamp is not None and stamp >= day_cutoff:
-                closed_24h.append(row)
-        pnl_24h = sum(self._stats_decimal(row.get("pnl_usdt")) for row in closed_24h)
-        v4_closed = sum(1 for row in closed if str(row.get("strategy_version") or "") == volumatic.STRATEGY_VERSION)
-        exit_stats: dict[str, list[float]] = {key: [0, 0.0] for key in ("TP", "SL", "EMA", "LOSSCUT", "WASPADA", "BUBBLE", "MANUAL", "LAIN")}
-        for row in closed:
-            bucket = exit_stats[self._stats_exit_category(row)]
-            bucket[0] += 1
-            bucket[1] += self._stats_decimal(row.get("pnl_usdt"))
-        exit_labels = (
-            ("TP", "Kena TP", "harga tembus take profit"),
-            ("SL", "Kena SL", "harga tembus stop loss"),
-            ("EMA", "EMA H1 Cross", "H1 EMA9/21 cross berlawanan posisi, ditutup market"),
-            ("LOSSCUT", "Loss Cut", f"floating <= -{LOSS_CUT_PCT}% dipotong otomatis"),
-            ("WASPADA", "Forced waspada", "ATR M1 melonjak, close M5 melawan posisi"),
-            ("BUBBLE", "Bubble lawan", "bubble M15 arah lawan memicu exit"),
-            ("MANUAL", "Close manual", "/close manual / posisi flat di exchange tanpa TP/SL"),
-            ("LAIN", "Lainnya", "alasan lain / format lama (M15 forced exit dll)"),
-        )
-        exit_lines = []
-        for key, label, note in exit_labels:
-            if key in ("LOSSCUT", "LAIN") and not exit_stats[key][0]:
+        floating = 0.0
+        for trade in active:
+            if trade.status != "FILLED" or trade.fill_price is None:
                 continue
-            exit_lines.append(f"{label:<15}{int(exit_stats[key][0]):>4}x  {exit_stats[key][1]:+.4f} USDT")
-            if exit_stats[key][0]:
-                exit_lines.append(f"  ↳ {note}")
+            price = self._current_price(trade.pair)
+            if price is None:
+                continue
+            move = price - trade.fill_price if trade.direction == "LONG" else trade.fill_price - price
+            floating += float(move * (trade.quantity or Decimal("0")))
 
-        # Active exposure is projected by symbol+direction to avoid double
-        # counting the local trade ledger and its corresponding exchange row.
-        slots = self._active_slot_projection()
-        pending_trades = [trade for trade in self.active_trades.values() if trade.status == "PENDING"]
-        positions_view: list[dict[str, Any]] = []
-        floating_total = 0.0
-        stale_position_prices = 0
-        for (pair, direction), slot in slots.items():
-            trade = next((item for item in slot.get("trades", []) if item.status == "FILLED"), None)
-            exchange_rows = slot.get("positions", [])
-            exchange_row = exchange_rows[0] if exchange_rows else None
-            snapshot = self.prices.get(pair)
-            price = self._current_price(pair)
-            if price is None and isinstance(exchange_row, dict):
-                mark = self._stats_decimal(exchange_row.get("markPrice"), 0.0)
-                price = Decimal(str(mark)) if mark > 0 else None
-            if snapshot is None or not snapshot.live:
-                stale_position_prices += 1
-
-            entry = None
-            quantity = None
-            if trade is not None:
-                entry = trade.fill_price or trade.entry
-                quantity = trade.quantity
-            if isinstance(exchange_row, dict):
-                row_entry = self._stats_decimal(exchange_row.get("entryPrice"), 0.0)
-                if row_entry > 0:
-                    entry = Decimal(str(row_entry))
-                row_qty = abs(self._stats_decimal(
-                    exchange_row.get("positionAmt", exchange_row.get("pa", "0")), 0.0
-                ))
-                if row_qty > 0:
-                    quantity = Decimal(str(row_qty))
-
-            pnl = None
-            if isinstance(exchange_row, dict):
-                raw_unrealized = exchange_row.get("unRealizedProfit", exchange_row.get("unrealizedProfit"))
-                if raw_unrealized not in (None, ""):
-                    pnl = self._stats_decimal(raw_unrealized)
-            if pnl is None and price is not None and entry is not None and quantity is not None:
-                move = price - entry if direction == "LONG" else entry - price
-                pnl = float(move * quantity)
-            if pnl is not None:
-                floating_total += pnl
-
-            pnl_pct = 0.0
-            if price is not None and entry is not None and entry > 0:
-                move_pct = (price - entry) / entry * Decimal("100")
-                pnl_pct = float(move_pct if direction == "LONG" else -move_pct)
-            positions_view.append({
-                "pair": pair, "direction": direction, "price": price,
-                "pnl": pnl, "pnl_pct": pnl_pct, "trade": trade,
-                "stale": snapshot is None or not snapshot.live,
-            })
-        positions_view.sort(key=lambda item: (item["pnl"] is None, -(item["pnl"] or 0.0)))
-
-        active_count = len(slots)
-        pending_count = len(pending_trades)
-        live_limits = sum(
-            1 for item in self.exchange_open_orders.values()
-            if isinstance(item, dict)
-            and str(item.get("status") or item.get("X") or "NEW").upper() in {"NEW", "PARTIALLY_FILLED"}
+        chronological = sorted(closed, key=lambda r: str(r.get("closed_at") or ""))
+        dd = self._max_drawdown([float(Decimal(str(r.get("pnl_usdt") or "0"))) for r in chronological])
+        pf_text = f"{gross_profit / gross_loss:.2f}" if gross_loss > 0 else ("∞" if gross_profit > 0 else "—")
+        total_pnl = sum(realized)
+        expectancy = total_pnl / len(realized) if realized else 0.0
+        total_r = sum(
+            float(Decimal(str(r.get("realized_r") or "0")))
+            for r in closed if r.get("realized_r") is not None
         )
-        remaining_slots = max(0, self.max_active_trades - active_count)
-        capacity_pct = (active_count / self.max_active_trades * 100.0) if self.max_active_trades else 0.0
+        holding = []
+        for record in closed:
+            opened = parse_iso(record.get("filled_at"))
+            finished = parse_iso(record.get("closed_at"))
+            if opened and finished and finished >= opened:
+                holding.append((finished - opened).total_seconds())
+        avg_holding = duration_text(sum(holding) / len(holding)) if holding else "—"
 
-        # Balance is intentionally cache-only. /stats must never add REST weight
-        # or interrupt the scanner merely to make a dashboard look current.
-        balance = self.real.cached_usdt_balance() if hasattr(self.real, "cached_usdt_balance") else None
-        balance_age = (
-            max(0.0, now_mono - self.real.last_balance_at)
-            if getattr(self.real, "last_balance_at", None) is not None else None
+        pending = pending_slots
+        filled = filled_slots
+        expired = sum(
+            r.get("result") == "EXPIRED"
+            for r in self.history_records
+            if r.get("strategy_name") == volumatic.STRATEGY_NAME
         )
-        if self.real_mode and balance:
-            wallet = self._stats_decimal(balance.get("balance"), 0.0)
-            available = self._stats_decimal(balance.get("availableBalance"), 0.0)
-            cross_unrealized = self._stats_decimal(balance.get("crossUnPnl"), 0.0)
-            balance_line = f"WALLET {wallet:.4f}  FREE {available:.4f}  CROSS uPnL {cross_unrealized:+.4f} USDT"
-            balance_freshness = f"cache {balance_age:.0f}s" if balance_age is not None else "cache age N/A"
-        elif self.real_mode:
-            balance_line = "WALLET N/A  •  menunggu snapshot Futures balance"
-            balance_freshness = "no cached snapshot"
-        else:
-            paper_realized = sum(
-                self._stats_decimal(row.get("pnl_usdt"))
-                for row in closed
-                if not bool(row.get("real_enabled"))
+        lines = [
+            "╔════ VOLUMATIC / TELEMETRY ════╗",
+            f"SYS  {'ONLINE' if self._running else 'OFFLINE'}   TF  {self.timeframe}   LEN  {self.trend_length}   EMA  {ema_filter_label(self.ema_filter_length)}   MODE  {'REAL' if self.real_mode else 'PAPER'}",
+            "────────────────────────────────",
+            "[ PERFORMANCE ]",
+            f"CLOSED       {len(closed):>5}     W/L/BE   {len(wins)}/{len(losses)}/{be}",
+            f"WIN RATE     {win_rate:>6.2f}%   PF       {pf_text}",
+            f"PNL REALIZED {total_pnl:+.4f} USDT",
+            f"PNL FLOATING {floating:+.4f} USDT",
+            f"EXPECTANCY   {expectancy:+.4f} USDT/trade",
+            f"AVG W/L      {avg_win:+.4f} / {avg_loss:+.4f} USDT",
+            f"MAX DD       {dd:.4f} USDT   TOTAL R  {total_r:+.3f}R",
+            f"AVG HOLD     {avg_holding}",
+            "────────────────────────────────",
+            "[ EXPOSURE ]",
+            f"POSITIONS    {slot_count:>3}/{self.max_active_trades:<3}  PENDING SETUPS {pending:<3}",
+            f"LIVE LIMITS  {live_limits} (not counted)",
+            f"EXPIRED      {expired}",
+        ]
+        for tf in ("M15",):
+            long_rows = [r for r in closed if r.get("timeframe") == tf and r.get("direction") == "LONG"]
+            short_rows = [r for r in closed if r.get("timeframe") == tf and r.get("direction") == "SHORT"]
+            long_pnl = sum(float(Decimal(str(r.get("pnl_usdt") or "0"))) for r in long_rows)
+            short_pnl = sum(float(Decimal(str(r.get("pnl_usdt") or "0"))) for r in short_rows)
+            lines.append(
+                f"{tf:<2}  L {len(long_rows):>3} ({long_pnl:+.3f})  "
+                f"S {len(short_rows):>3} ({short_pnl:+.3f}) USDT"
             )
-            paper_equity = float(SIM_START_BALANCE) + paper_realized
-            mtm_equity = self._autostop_equity()
-            if mtm_equity is not None and mtm_equity.is_finite() and mtm_equity > 0:
-                balance_line = f"PAPER EQUITY {float(mtm_equity):.4f} USDT (incl. floating)  •  START {float(SIM_START_BALANCE):.2f}"
-                balance_freshness = "mark-to-market"
-            else:
-                balance_line = f"PAPER EQUITY EST. {paper_equity:.4f} USDT  •  START {float(SIM_START_BALANCE):.2f}"
-                balance_freshness = "ledger estimate"
-
-        fresh_prices = sum(1 for item in self.prices.values() if item.live)
-        market_age = self._stats_age_text(getattr(self.ws, "last_message_at", None))
-        user_age = self._stats_age_text(getattr(self.user_ws, "last_message_at", None))
-        market_symbols = len(self.ws.symbols()) if hasattr(self.ws, "symbols") else 0
-        api_calls = API_STATS.window(60.0)
-        api_count_60 = sum(api_calls.values())
-        api_weight_60 = API_STATS.window_weight(60.0)
-        weight_header = "N/A"
-        if API_STATS.used_weight is not None and API_STATS.used_weight_at is not None:
-            header_age = max(0.0, now_mono - API_STATS.used_weight_at)
-            if header_age <= 60.0:
-                weight_header = f"{API_STATS.used_weight}/{BINANCE_IP_WEIGHT_LIMIT}"
-            else:
-                weight_header = f"STALE {API_STATS.used_weight}"
-        cooldown = self._binance_cooldown_remaining()
-
-        scanner_state = self._scanner_state_label()
-        universe_count = len(self.symbols)
-        cursor = max(0, int(self._scan_resume_cursor))
-        if self.scan_enabled and universe_count:
-            scan_progress = min(100.0, cursor / universe_count * 100.0)
-            scan_line = f"{scanner_state}  [{cursor}/{universe_count}] {self._stats_bar(scan_progress, 10)}"
-        else:
-            scan_line = scanner_state
-        autostop_state = (
+        guard_state = (
             "TRIGGERED" if self._autostop_triggered else
             (f"ARMED {decimal_to_str(self.autostop_percent)}%" if self.autostop_percent is not None else "OFF")
         )
-        equity_peak = fmt_num(self._equity_peak, 4) if self._equity_peak is not None else "—"
-        equity_floor = fmt_num(self._autostop_floor(), 4) if self._autostop_floor() is not None else "—"
-        github_sync = self._github_outbox_summary()
-        github_sync_line = (
-            f"GITHUB OUTBOX {github_sync['pending']} pending · {github_sync['blocked']} blocked"
-            + (f" · {github_sync['pending_bytes']:,} bytes" if github_sync["pending"] else " · synced")
-        )
-        latest_event = self.history_events[-1] if self.history_events else None
-        if isinstance(latest_event, dict):
-            last_event_text = str(latest_event.get("event") or "EVENT")
-            if latest_event.get("pair"):
-                last_event_text += f" · {latest_event.get('pair')}"
-            event_time = str(latest_event.get("timestamp_wib") or "")
-            if event_time:
-                last_event_text += f" · {event_time.rsplit(' ', 2)[-2]} WIB" if " " in event_time else f" · {event_time}"
-        else:
-            last_event_text = "NO EVENT RECORDED"
-
-        lines = [
-            "╔════════ NEW WORLD // LIVE TELEMETRY ════════╗",
-            f"◆ CORE {system_state}   ◆ MODE {mode}   ◆ UP {uptime}",
-            (f"⏱ {now.strftime('%d-%m-%Y %H:%M:%S WIB')}   REFRESH {int(STATS_REFRESH_SECONDS)}s"
-             if auto_refresh else f"⏱ {now.strftime('%d-%m-%Y %H:%M:%S WIB')}   SNAPSHOT"),
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "[ ACCOUNT / EQUITY ]",
-            balance_line,
-            f"BALANCE DATA {balance_freshness}   •   AUTOSTOP {autostop_state}",
-            f"EQUITY GUARD PEAK {equity_peak}  /  FLOOR {equity_floor} USDT",
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "[ PERFORMANCE / LEDGER ]",
-            f"CLOSED {len(closed)}  •  W {len(wins)} / L {len(losses)} / BE {breakeven}  •  V2.4.0 {v4_closed}",
-            f"WIN RATE {win_rate:5.1f}% {self._stats_bar(win_rate)}   PF {('∞' if math.isinf(profit_factor) else f'{profit_factor:.2f}' if profit_factor > 0 else '—')}",
-            f"REALIZED {total_realized:+.4f} USDT   •   FLOATING {floating_total:+.4f} USDT",
-            f"24H PNL {pnl_24h:+.4f} USDT ({len(closed_24h)} closes)   •   EXP {expectancy:+.4f}/trade",
-            f"AVG WIN {avg_win:+.4f}   •   AVG LOSS {avg_loss:+.4f}   •   MAX DD closed {max_dd:.4f} USDT",
-            (lambda eq: f"MAX DD incl. floating {float(self._mtm_max_dd):.4f}  •  DD SEKARANG "
-                        f"{(float(max(self._mtm_peak - eq, Decimal('0'))) if (eq is not None and self._mtm_peak is not None) else 0.0):.4f} USDT")(self._autostop_equity()),
-            f"TOTAL R {total_r:+.3f}R",
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "[ EXIT BREAKDOWN / PNL ]",
-            *exit_lines,
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "[ EXPOSURE / EXECUTION ]",
-            f"POSITIONS {active_count}/{self.max_active_trades} {self._stats_bar(capacity_pct, 10)}   FREE SLOTS {remaining_slots}",
-            f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
-            f"SCANNER {scan_line}",
-            f"MODE {'MIRROR' if self.mirror_enabled else 'NORMAL'}  •  H1 EMA EXIT {'ON' if self.h1_exit_enabled else 'OFF'}  •  FORCED WASPADA {'ON' if self.fc_enabled else 'OFF'}",
-            (f"LOSS CUT ON -{LOSS_CUT_PCT}%  •  TERPOTONG {int(exit_stats['LOSSCUT'][0])}x ({exit_stats['LOSSCUT'][1]:+.4f}U)  •  TERBURUK {min((i['pnl_pct'] for i in positions_view), default=0.0):+.2f}%"
-             if LOSS_CUT_ENABLED else "LOSS CUT OFF"),
-            f"M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} · ALT/BTC H4 EMA9/21 · H1 EMA9/21",
-            ("Fixed swapped SL/TP" if self.mirror_enabled else "Fixed SL ST / TP RR-liquidity") + " · inverse H1 EMA9/21 exit (/h1) · opposite bubble cancels pending only",
-        ]
-        if positions_view:
-            lines.append("── LIVE POSITIONS ───────────────────────────")
-            for item in positions_view[:6]:
-                arrow = "▲" if item["direction"] == "LONG" else "▼"
-                pnl = "uPnL N/A" if item["pnl"] is None else f"{item['pnl']:+.4f}U ({item['pnl_pct']:+.2f}%)"
-                px = fmt_price(item["price"]) if item["price"] is not None else "PRICE STALE"
-                trade = item["trade"]
-                trail = ""
-                if trade is not None and trade.trailing_last_reason:
-                    trail = f"  · {str(trade.trailing_last_reason)[:34]}"
-                lines.append(f"{arrow} {item['pair']} {item['direction']}  {pnl}  PX {px}{trail}")
-            if len(positions_view) > 6:
-                lines.append(f"… +{len(positions_view) - 6} posisi lainnya")
-        if pending_trades:
-            lines.append("── PENDING RETEST ───────────────────────────")
-            for trade in pending_trades[:4]:
-                remaining = max(0.0, (trade.expires_at - now_utc()).total_seconds())
-                remain_text = duration_text(remaining)
-                lines.append(f"◌ {trade.pair} {trade.direction}  TARGET {fmt_price(trade.entry)}  TTL {remain_text}")
-            if len(pending_trades) > 4:
-                lines.append(f"… +{len(pending_trades) - 4} setup lainnya")
         lines += [
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "[ NETWORK / ENGINE ]",
-            f"MARKET WS {self.ws.status} ({market_age})  •  USER WS {self.user_ws.status} ({user_age})",
-            f"PRICES FRESH {fresh_prices}/{len(self.prices)}  •  WS SYMBOLS {market_symbols}  •  BANNED {len(self.banned_symbols)}",
-            f"BINANCE API 60s {api_count_60} req  •  WEIGHT {api_weight_60}/{BINANCE_IP_WEIGHT_LIMIT} (header {weight_header})",
-            f"RATE LIMIT HITS {API_STATS.limit_hits} lifetime  •  REST COOLDOWN {cooldown:.0f}s",
-            f"LAST EVENT {last_event_text[:110]}",
-            github_sync_line,
-            "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━",
-            "[ CONTROL ] /stats off = freeze  •  /stats refresh = update now",
-            "[ DATA ] Harga/uPnL dari cache; balance dari REST snapshot terakhir. PnL ledger dapat berbeda dari fee/funding aktual.",
-            "╚══════════════════════════════════════════╝",
+            "────────────────────────────────",
+            "[ SAFETY ]",
+            f"AUTOSTOP     {guard_state}",
+            f"EQUITY       {fmt_num(self._equity_last, 4) if self._equity_last is not None else '—'} USDT",
+            f"PEAK / FLOOR {fmt_num(self._equity_peak, 4) if self._equity_peak is not None else '—'} / {fmt_num(self._autostop_floor(), 4) if self._autostop_floor() is not None else '—'} USDT",
+            f"SCANNER      {self._scanner_state_label()}",
+            f"SCAN SCHEDULE {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}",
+            "────────────────────────────────",
+            f"PnL belum termasuk seluruh fee/funding aktual. R = jarak entry aktual ke SL Supertrend M15; TP baseline {self.rr_min}R dengan ekstensi liquidity maksimal {self.rr_max}R.",
         ]
-        output = "\n".join(lines)
-        # Leave a safety margin beneath Telegram's 4,096-character limit.
-        return output[:3900]
-
-    async def _stats_live_refresh_loop(self, chat_id: int, message_id: int) -> None:
-        """Edit one Telegram dashboard periodically without sending new messages."""
-        try:
-            while self._running and self._stats_live_message_id == message_id:
-                await asyncio.sleep(STATS_REFRESH_SECONDS)
-                if not self._running or self._stats_live_message_id != message_id:
-                    break
-                editor = self.edit_message_text
-                if not callable(editor):
-                    break
-                dashboard = self._build_stats_dashboard(auto_refresh=True)
-                try:
-                    await asyncio.to_thread(editor, chat_id, message_id, dashboard)
-                    self._stats_last_update_monotonic = time.monotonic()
-                except Exception as exc:
-                    # A deleted Telegram message cannot be edited; stop the loop
-                    # instead of retrying every 15 seconds forever.
-                    log.warning("[STATS] live dashboard update stopped: %s", str(exc)[:240])
-                    self._stats_live_message_id = None
-                    break
-        except asyncio.CancelledError:
-            raise
-        finally:
-            if self._stats_live_task is asyncio.current_task():
-                self._stats_live_task = None
-
-    async def _stop_live_stats(self, *, freeze_message: bool = True) -> None:
-        task = self._stats_live_task
-        self._stats_live_task = None
-        message_id = self._stats_live_message_id
-        self._stats_live_message_id = None
-        if task is not None and task is not asyncio.current_task() and not task.done():
-            task.cancel()
-            try:
-                await task
-            except asyncio.CancelledError:
-                pass
-        if freeze_message and message_id is not None and callable(self.edit_message_text):
-            try:
-                dashboard = self._build_stats_dashboard(auto_refresh=False)
-                await asyncio.to_thread(self.edit_message_text, self._stats_live_chat_id, message_id, dashboard)
-            except Exception as exc:
-                log.debug("[STATS] could not freeze Telegram dashboard: %s", exc)
-
-    @staticmethod
-    def _telegram_message_id(result: Any) -> int | None:
-        if isinstance(result, bool):
-            return None
-        if isinstance(result, int):
-            return result
-        if isinstance(result, dict):
-            value = result.get("message_id")
-            try:
-                return int(value) if value is not None else None
-            except (TypeError, ValueError):
-                return None
-        return None
-
-    async def show_stats(self, command_text: str = "/stats") -> None:
-        parts = str(command_text or "/stats").split()
-        action = parts[1].lower() if len(parts) > 1 else "on"
-        if len(parts) > 2:
-            raise ValueError("Gunakan /stats, /stats on, /stats refresh, /stats once, atau /stats off.")
-
-        if action == "off":
-            had_dashboard = self._stats_live_message_id is not None
-            await self._stop_live_stats(freeze_message=True)
-            await self.reply(
-                "◼ LIVE TELEMETRY PAUSED. Dashboard terakhir dibekukan; tidak ada background refresh."
-                if had_dashboard else "LIVE TELEMETRY sudah OFF. Gunakan /stats untuk membuka dashboard."
-            )
-            return
-
-        if action == "once":
-            await self.reply(self._build_stats_dashboard(auto_refresh=False))
-            return
-
-        if action not in {"on", "refresh"}:
-            raise ValueError("Gunakan /stats, /stats on, /stats refresh, /stats once, atau /stats off.")
-
-        editor = self.edit_message_text
-        if not callable(editor):
-            await self.reply(self._build_stats_dashboard(auto_refresh=False))
-            await self.reply("ℹ️ Runner ini belum menyediakan editMessageText; dashboard dikirim sebagai snapshot. Gunakan /stats once untuk snapshot berikutnya.")
-            return
-
-        if self._stats_live_message_id is not None and self._stats_live_task is not None and not self._stats_live_task.done():
-            dashboard = self._build_stats_dashboard(auto_refresh=True)
-            await asyncio.to_thread(editor, self._stats_live_chat_id, self._stats_live_message_id, dashboard)
-            self._stats_last_update_monotonic = time.monotonic()
-            if action == "on":
-                await self.reply(f"◈ LIVE TELEMETRY sudah berjalan. Auto-refresh setiap {int(STATS_REFRESH_SECONDS)} detik. /stats off untuk membekukan.")
-            return
-
-        dashboard = self._build_stats_dashboard(auto_refresh=True)
-        result = await asyncio.to_thread(self.send_message, self.chat_id, dashboard)
-        message_id = self._telegram_message_id(result)
-        if message_id is None:
-            await self.reply("⚠️ Dashboard terkirim sebagai snapshot, tetapi Telegram adapter tidak mengembalikan message_id sehingga auto-refresh tidak dapat dimulai.")
-            return
-
-        self._stats_live_chat_id = self.chat_id
-        self._stats_live_message_id = message_id
-        self._stats_last_update_monotonic = time.monotonic()
-        self._stats_live_task = asyncio.create_task(
-            self._stats_live_refresh_loop(self._stats_live_chat_id, message_id),
-            name="telegram-live-stats-dashboard",
-        )
+        await self.reply("\n".join(lines))
 
     async def show_status(self) -> None:
         _slots, pending, filled, live_limits = self._active_slot_counts()
@@ -16397,8 +12962,7 @@ class TradingEngine:
             "VOLUMATIC STATUS\n\n"
             f"Main: {'ONLINE' if self._running else 'OFFLINE'}\n"
             f"Strategy: {volumatic.STRATEGY_NAME} {volumatic.STRATEGY_VERSION}\n"
-            f"M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} · ALT/BTC H4 EMA9/21 · H1 EMA9/21\n"
-            f"Entry: confirmed M15 bubble; {'arah mirror; SL/TP absolut ditukar' if self.mirror_enabled else 'arah sesuai sinyal; SL ST, TP RR/liquidity'}\nExit: fixed SL/TP{' atau inverse H1 EMA9/21' if self.h1_exit_enabled else ' (H1 exit OFF)'}; opposite bubble hanya membatalkan pending\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
+            f"Signal TF: M15 | EMA TF: H4 | Supertrend TF: M15\nTrend length: {self.trend_length}\nEMA filter: {ema_filter_label(self.ema_filter_length)}\nH1 logic: {'ON' if self.h1_enabled else 'OFF'} (entry filter + inverse-cross forced exit)\nSuperTrend M15: ATR {self.supertrend_atr_length} • Factor {self.supertrend_factor:g}\nTP RR: MIN {self.rr_min}R • MAX {self.rr_max}R\nScanner: {'ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')}\n"
             f"Scan schedule: {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}\n"
             f"Universe: {len(self.symbols)} | Market WS: {self.ws.status} | User WS: {self.user_ws.status} | Fresh prices: {fresh}\n"
             f"Pending setups (not counted): {pending} | Active positions: {filled}/{self.max_active_trades} | Live LIMITs: {live_limits}\n"
@@ -16494,27 +13058,25 @@ class TradingEngine:
 
     async def show_help(self) -> None:
         await self.reply(
-            "COMMAND VOLUMATIC v2.4.0 MIRROR\n\n"
-            "/scan on|off|status - aktifkan/nonaktifkan/cek scanner\n"
-            "/scan schedule - jadwal scanner WIB; pilih dengan /scan schedule 1,3,6\n"
-            "/timeframe - lihat timeframe dan parameter strategi yang dikunci\n"
-            "/RR - lihat RR tetap (3R base, 4R liquidity extension)\n"
-            "/len - lihat LEN tetap (M15 LEN40)\n"
-            "/max [angka] - batas posisi aktif Binance/PAPER\n"
-            "/trade - lihat pending trace, posisi, TP/SL tetap, dan status H1 EMA exit\n"
-            "/banned [PAIR ...] - tambah ban permanen; tanpa argumen tampilkan daftar\n"
-            "/unbanned PAIR ... - hapus ban permanen\n"
-            "/stats - buka live dashboard robotik (auto-refresh 15 detik)\n"
-            "/stats off - bekukan dashboard | /stats once - snapshot\n"
-            "/sync - retry antrean persistence GitHub | /sync status - kondisi antrean\n"
-            "/setup - simpan snapshot trade aktif ke local outbox lalu GitHub\n"
-            "/open - pulihkan snapshot secara manual\n"
-            "/del PAIR|all - batalkan pending trace/order\n"
+            "COMMAND VOLUMATIC TREND\n\n"
+            "/scan on|off|status - aktif/nonaktifkan/cek scanner M15 Volumatic + H4 EMA\n"
+            "/scan schedule - lihat jadwal WIB; pilih dengan /scan schedule 1,3,6\n"
+            "/timeframe - strategi tetap: H4 EMA + M15 Volumatic/Supertrend\n"
+            "/length <angka> - atur Trend Length Volumatic bebas (bilangan bulat positif; default 100)\n"
+            "/EMA <angka|off> atau /EMA <angka1> <angka2> - filter EMA single/dual bebas\n"
+            "/H1 on|off - saklar bersama filter entry H1 dan forced close saat EMA H1 cross\n"
+            f"/ATR <angka> - atur SuperTrend M15 ATR Length (default {volumatic.SUPERTREND_ATR_LENGTH})\n"
+            f"/Factor <angka> - atur SuperTrend M15 Factor (default {volumatic.SUPERTREND_FACTOR:g})\n"
+            f"/RR_MIN <angka> - RR dasar/fallback dan batas bawah liquidity (default {volumatic.RR_MIN:g})\n"
+            f"/RR_MAX <angka> - batas atas TP liquidity (default {volumatic.RR_MAX:g})\n"
+            "/max [angka] - batas total pending + filled\n"
+            "/trade - lihat pending order dan posisi aktif\n"
+            "/stats - statistik trade, PnL, win rate, DD, R\n"
+            "/setup - simpan snapshot trade aktif ke GitHub\n"
+            "/open - pulihkan snapshot secara manual (tidak otomatis saat /try)\n"
+            "/del PAIR|all - batalkan pending order\n"
             "/close PAIR|all - tutup posisi atau batalkan pending\n"
-            "/mirror [on|off] - mode mirror (arah dibalik, SL/TP ditukar) atau normal (default)\n"
-            "/h1 [on|off] - H1 EMA9/21 cross forced close (exit saja, filter entry tetap)\n"
-            "/forced [on|off] - Forced Close per koin (ATR M1 ≥2.5x → waspada → close M5 ≥0.8% melawan posisi)\n"
-            "/remove TRADE_ID|PAIR - hapus record statistik (audit tetap)\n"
+            "/remove TRADE_ID|PAIR - hapus record dari statistik (event audit tetap)\n"
             "/real on|off - aktif/nonaktifkan entry baru REAL\n"
             "/autostop [persen|off|reset] - hentikan scanner saat equity turun dari peak\n"
             "/margin [USDT] - margin target entry baru (dipakai saat /min off)\n"
@@ -16527,11 +13089,7 @@ class TradingEngine:
             "/resetstats - arsipkan lalu reset statistik trade\n"
             "/reset CONFIRM - reset history/event/catatan (tanpa mengubah posisi)\n"
             "/status - status sistem\n/help - bantuan\n\n"
-            "CONFIG FIXED: M15 Volumatic LEN40 · ALT H4 EMA9/21 · BTC H4 EMA9/21 · H1 EMA9/21 entry gate.\n"
-            "M15 Supertrend ATR10 Factor3: original TP 3R–4R liquidity extension; after mirror, direction and absolute SL/TP swap.\n"
-            "Exit only fixed SL/TP or inverse H1 EMA9/21 cross. No ST trailing and no M15 opposite-bubble force close; opposite M15 bubble cancels pending setup only.\n"
-            "Forced Close mode waspada (ATR M1 → close M5 0.8%) tetap aktif lewat /forced.\n"
-            "/stats menampilkan rincian exit: TP, SL, forced waspada, bubble lawan, close manual."
+            f"Aturan: BLUE=LONG, RED=SHORT; bubble M15 confirmed + filter EMA H4 + BTC H4; entry pada OPEN M15 berikutnya; SL Supertrend M15; TP dasar RR_MIN {self.rr_min}R, diperpanjang ke liquidity pool belum termitigasi paling jauh hingga RR_MAX {self.rr_max}R; posisi tidak reversal oleh bubble lawan."
         )
 
     async def _dispatch_command(self, text: str) -> None:
@@ -16543,9 +13101,14 @@ class TradingEngine:
         if command in {"/try", "/end", "/ganti", "/healthz"}:
             return
         if command == "/timeframe": await self._handle_timeframe(text)
+        elif command == "/length": await self._handle_length(text)
+        elif command == "/ema": await self._handle_ema(text)
+        elif command == "/h1": await self._handle_h1(text)
+        elif command == "/atr": await self._handle_atr(text)
+        elif command == "/factor": await self._handle_factor(text)
+        elif command == "/rr_min": await self._handle_rr_min(text)
+        elif command == "/rr_max": await self._handle_rr_max(text)
         elif command == "/scan": await self._handle_scan(text)
-        elif command == "/rr": await self._handle_rr(text)
-        elif command == "/len": await self._handle_len(text)
         elif command == "/max": await self._handle_max(text)
         elif command == "/margin": await self._handle_margin(text)
         elif command == "/min": await self._handle_min(text)
@@ -16557,19 +13120,13 @@ class TradingEngine:
             await self._set_real(text)
         elif command == "/autostop": await self._handle_autostop_command(text)
         elif command == "/trade": await self.show_trades()
-        elif command in {"/banned", "/ban"}: await self._handle_banned(text)
-        elif command in {"/unbanned", "/unban"}: await self._handle_unbanned(text)
-        elif command == "/stats": await self.show_stats(text)
-        elif command == "/sync": await self._handle_github_sync(text)
+        elif command == "/stats": await self.show_stats()
         elif command == "/status": await self.show_status()
         elif command in {"/help", "/start"}: await self.show_help()
         elif command == "/setup": await self.save_setups()
         elif command == "/open": await self.open_setups()
         elif command == "/del": await self._handle_del(text)
         elif command == "/close": await self._handle_close(text)
-        elif command == "/forced": await self._handle_forced(text)
-        elif command == "/h1": await self._handle_h1(text)
-        elif command == "/mirror": await self._handle_mirror(text)
         elif command == "/remove": await self._handle_remove(text)
         elif command == "/resetstats": await self._handle_resetstats()
         elif command == "/reset": await self._handle_reset(text)
@@ -16773,42 +13330,16 @@ class LocalTelegramBot:
             chunks.append(text)
         return chunks
 
-    def send_message(self, chat_id: int, message: str) -> int | None:
+    def send_message(self, chat_id: int, message: str) -> None:
         # Telegram text messages are limited to 4,096 characters. Keep a margin
-        # below that limit and return the final message ID for live dashboards.
-        last_message_id: int | None = None
+        # below that limit and send plain text to preserve the engine's formatting.
         for chunk in self._split_message(str(message)):
             response = requests.post(
                 self._url("sendMessage"),
                 json={"chat_id": int(chat_id), "text": chunk},
                 timeout=(self.connect_timeout, self.request_timeout),
             )
-            result = self._result_or_raise(response, "sendMessage")
-            if isinstance(result, dict) and result.get("message_id") is not None:
-                try:
-                    last_message_id = int(result["message_id"])
-                except (TypeError, ValueError):
-                    last_message_id = None
-        return last_message_id
-
-    def edit_message_text(self, chat_id: int, message_id: int, message: str) -> bool:
-        """Edit an existing Telegram message; used by the /stats live dashboard."""
-        response = requests.post(
-            self._url("editMessageText"),
-            json={
-                "chat_id": int(chat_id),
-                "message_id": int(message_id),
-                "text": str(message)[:4000],
-            },
-            timeout=(self.connect_timeout, self.request_timeout),
-        )
-        try:
-            self._result_or_raise(response, "editMessageText")
-            return True
-        except TelegramBotAPIError as exc:
-            if "message is not modified" in str(exc).lower():
-                return False
-            raise
+            self._result_or_raise(response, "sendMessage")
 
     def load_offset(self) -> int | None:
         try:
@@ -16914,7 +13445,6 @@ async def _run_local_telegram() -> None:
         "chat_id": ALLOWED_USER_ID,
         "user_id": ALLOWED_USER_ID,
         "send_message": telegram.send_message,
-        "edit_message_text": telegram.edit_message_text,
     }
     stop_event = asyncio.Event()
     engine_started = False
