@@ -660,3 +660,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T22:31:16.148770+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BCHUSDT LONG — CANCELED
+- Trade ID: `BCHUSDT-20261225-053139-86787B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T22:31:43.656543+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BICOUSDT LONG — CANCELED
+- Trade ID: `BICOUSDT-20261225-053148-A28F3B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-24T22:31:52.843165+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
