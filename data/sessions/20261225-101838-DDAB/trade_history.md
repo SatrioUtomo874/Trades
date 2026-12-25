@@ -222,3 +222,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T05:30:00.730470+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BTCDOMUSDT LONG — EXPIRED
+- Trade ID: `BTCDOMUSDT-20261225-121453-F730C6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:45:04.863936+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
