@@ -24,3 +24,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:03:37.028035+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DYDXUSDT LONG — CANCELED
+- Trade ID: `DYDXUSDT-20261225-110348-6097B6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:03:49.163591+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
