@@ -882,3 +882,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T02:30:03.326326+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## QTUMUSDT LONG — CANCELED
+- Trade ID: `QTUMUSDT-20261225-090252-B307A9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:31:17.230001+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
