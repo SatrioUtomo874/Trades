@@ -354,3 +354,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T08:15:01.637673+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OPNUSDT LONG — EXPIRED
+- Trade ID: `OPNUSDT-20261225-145425-321B52`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T08:30:01.127089+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OPUSDT LONG — EXPIRED
+- Trade ID: `OPUSDT-20261225-145434-3620F2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T08:30:06.322446+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ORDERUSDT LONG — EXPIRED
+- Trade ID: `ORDERUSDT-20261225-145445-7CBCFC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T08:30:11.824996+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
