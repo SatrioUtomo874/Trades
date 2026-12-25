@@ -840,3 +840,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T01:47:37.583879+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DOSUSDT LONG — CANCELED
+- Trade ID: `DOSUSDT-20261225-084852-32C337`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T01:48:57.384972+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
