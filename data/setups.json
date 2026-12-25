@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-25T06:22:48.159695+00:00",
+  "updated_at": "2026-12-25T06:22:51.625928+00:00",
   "active_trades": [
     {
       "trade_id": "TURTLEUSDT-20261225-103117-F6C0D8",
@@ -564,10 +564,10 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "INITIALIZING",
-      "ema_exit_last_open_ms": 1798167600000,
-      "ema_exit_last_fast": "0.03860436174511315",
-      "ema_exit_last_slow": "0.038521941636462755",
+      "ema_exit_state": "ACTIVE",
+      "ema_exit_last_open_ms": 1798174800000,
+      "ema_exit_last_fast": "0.03866839151729208",
+      "ema_exit_last_slow": "0.03856680111199262",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
@@ -577,7 +577,7 @@
       "ema_exit_order_id": null,
       "ema_exit_order_status": "NOT_SUBMITTED",
       "ema_exit_attempts": 0,
-      "ema_exit_last_error": "H1 event gap: last=1798167600000, current=1798174800000; reconstructing closed candles.",
+      "ema_exit_last_error": null,
       "expires_at": "2026-12-25T04:30:00+00:00",
       "status": "FILLED",
       "created_at": "2026-12-25T03:45:25.724240+00:00",
