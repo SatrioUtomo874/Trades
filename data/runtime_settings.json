@@ -10,7 +10,7 @@
   "strategy_profile": "H4_CONFLUENCE_V1",
   "forced_close_enabled": true,
   "h1_enabled": true,
-  "h1_exit_enabled": false,
+  "h1_exit_enabled": true,
   "mirror_enabled": false,
   "mtm_peak": "100",
   "mtm_max_dd": "0",
@@ -30,5 +30,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-25T03:18:49.410418+00:00"
+  "updated_at": "2026-12-25T03:18:52.723836+00:00"
 }
