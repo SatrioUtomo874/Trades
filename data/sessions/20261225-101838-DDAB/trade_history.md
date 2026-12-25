@@ -12,3 +12,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:00:33.832589+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AAVEUSDT LONG — CANCELED
+- Trade ID: `AAVEUSDT-20261225-110038-0C574E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:00:40.170281+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
