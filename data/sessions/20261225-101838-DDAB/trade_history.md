@@ -432,3 +432,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T10:20:27.762123+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
+## ZORAUSDT LONG — EXPIRED
+- Trade ID: `ZORAUSDT-20261225-164636-260D66`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T10:30:01.655173+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
