@@ -12,7 +12,7 @@
   "h1_enabled": true,
   "h1_exit_enabled": true,
   "mirror_enabled": false,
-  "mtm_peak": "105.241058232299604444462463",
+  "mtm_peak": "105.3008990681225500881006668",
   "mtm_max_dd": "1.7702488258240392102990391",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 10,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 353,
+  "scan_resume_cursor": 354,
   "scan_resume_boundary_ms": 1798183800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-25T07:57:37.126741+00:00"
+  "updated_at": "2026-12-25T07:58:45.327511+00:00"
 }
