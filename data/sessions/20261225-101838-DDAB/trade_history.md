@@ -42,3 +42,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:05:36.118017+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## NEWTUSDT LONG — EXPIRED
+- Trade ID: `NEWTUSDT-20261225-103538-04682F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:15:00.241074+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
