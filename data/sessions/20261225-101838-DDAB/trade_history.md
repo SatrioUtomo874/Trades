@@ -342,3 +342,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:52:58.036274+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## PROVEUSDT LONG — EXPIRED
+- Trade ID: `PROVEUSDT-20261225-141632-F3FE4C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T08:00:00.027627+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
