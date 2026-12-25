@@ -1,0 +1,8 @@
+# Volumatic Trend Trade Journal
+
+## YFIUSDT LONG — CANCELED
+- Trade ID: `YFIUSDT-20261225-104639-CE8425`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T03:46:40.590079+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
