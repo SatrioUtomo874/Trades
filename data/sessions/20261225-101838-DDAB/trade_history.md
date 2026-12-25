@@ -228,3 +228,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T05:45:04.863936+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KSMUSDT LONG — EXPIRED
+- Trade ID: `KSMUSDT-20261225-122951-6D08C4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:00:00.325973+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CHZUSDT LONG — EXPIRED
+- Trade ID: `CHZUSDT-20261225-121636-E14915`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:00:01.826014+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
