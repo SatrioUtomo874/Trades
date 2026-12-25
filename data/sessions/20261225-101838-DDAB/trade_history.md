@@ -6,3 +6,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T03:46:40.590079+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1MBABYDOGEUSDT LONG — CANCELED
+- Trade ID: `1MBABYDOGEUSDT-20261225-110032-7164C9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:00:33.832589+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
