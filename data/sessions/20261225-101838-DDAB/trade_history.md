@@ -288,3 +288,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T06:30:01.054430+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GWEIUSDT LONG — CANCELED
+- Trade ID: `GWEIUSDT-20261225-140106-8978EC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:01:10.249946+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
