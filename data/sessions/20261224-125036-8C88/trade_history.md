@@ -942,3 +942,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T03:01:17.472402+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## GTCUSDT LONG — CANCELED
+- Trade ID: `GTCUSDT-20261225-100228-02BF55`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T03:02:33.692087+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
