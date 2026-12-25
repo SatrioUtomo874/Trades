@@ -858,3 +858,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T02:00:14.591595+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KAITOUSDT LONG — CANCELED
+- Trade ID: `KAITOUSDT-20261225-090123-49F83C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:01:28.878292+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KNCUSDT LONG — CANCELED
+- Trade ID: `KNCUSDT-20261225-090154-CE76FA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:02:00.137645+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
