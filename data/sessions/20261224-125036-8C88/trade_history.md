@@ -834,3 +834,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T01:46:23.185646+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XAIUSDT LONG — CANCELED
+- Trade ID: `XAIUSDT-20261225-084732-04648E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T01:47:37.583879+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
