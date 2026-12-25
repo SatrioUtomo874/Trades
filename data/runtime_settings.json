@@ -473,10 +473,10 @@
     "M15:TRUMPUSDT": 1798187400000,
     "M15:TRUSTUSDT": 1798187400000,
     "M15:TRUTHUSDT": 1798187400000,
-    "M15:TRXUSDT": 1798185600000,
-    "M15:TSTUSDT": 1798185600000,
-    "M15:TURBOUSDT": 1798185600000,
-    "M15:TURTLEUSDT": 1798185600000,
+    "M15:TRXUSDT": 1798187400000,
+    "M15:TSTUSDT": 1798187400000,
+    "M15:TURBOUSDT": 1798187400000,
+    "M15:TURTLEUSDT": 1798187400000,
     "M15:TUSDT": 1798185600000,
     "M15:TUTUSDT": 1798185600000,
     "M15:TWTUSDT": 1798185600000,
@@ -540,8 +540,8 @@
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 450,
+  "scan_resume_cursor": 454,
   "scan_resume_boundary_ms": 1798186500000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-25T08:41:00.355127+00:00"
+  "updated_at": "2026-12-25T08:41:04.047959+00:00"
 }
