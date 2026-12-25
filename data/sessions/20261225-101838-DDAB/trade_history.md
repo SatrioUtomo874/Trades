@@ -216,3 +216,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T05:23:02.055367+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ALGOUSDT LONG — EXPIRED
+- Trade ID: `ALGOUSDT-20261225-115926-F79BAE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:30:00.730470+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
