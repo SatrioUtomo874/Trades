@@ -372,3 +372,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T08:30:11.824996+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OGUSDT LONG — CANCELED
+- Trade ID: `OGUSDT-20261225-153808-8A446E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T08:38:12.043594+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
