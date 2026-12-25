@@ -18,3 +18,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:00:40.170281+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DOGEUSDT LONG — CANCELED
+- Trade ID: `DOGEUSDT-20261225-110335-03470A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:03:37.028035+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
