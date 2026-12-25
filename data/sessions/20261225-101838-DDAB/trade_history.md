@@ -330,3 +330,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:18:46.294637+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ESPORTSUSDT LONG — EXPIRED
+- Trade ID: `ESPORTSUSDT-20261225-140058-C519A4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:45:01.127455+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
