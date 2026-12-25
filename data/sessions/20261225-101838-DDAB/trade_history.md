@@ -444,3 +444,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T10:45:00.021146+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RAREUSDT LONG — EXPIRED
+- Trade ID: `RAREUSDT-20261225-173110-37702A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T11:15:01.223841+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PLUMEUSDT LONG — EXPIRED
+- Trade ID: `PLUMEUSDT-20261225-173102-A43806`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T11:15:02.756039+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
