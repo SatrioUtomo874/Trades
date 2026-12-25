@@ -918,3 +918,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T02:45:13.088398+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CFXUSDT LONG — EXPIRED
+- Trade ID: `CFXUSDT-20261225-092637-30E10A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T03:00:00.369709+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ETCUSDT LONG — EXPIRED
+- Trade ID: `ETCUSDT-20261225-092647-56FEE2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T03:00:02.874771+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## GRVTUSDT LONG — EXPIRED
+- Trade ID: `GRVTUSDT-20261225-092743-A2AB3A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T03:00:05.142330+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
