@@ -876,3 +876,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T02:03:14.889189+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## DYDXUSDT LONG — EXPIRED
+- Trade ID: `DYDXUSDT-20261225-084907-3F35A9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:30:03.326326+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
