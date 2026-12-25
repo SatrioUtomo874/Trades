@@ -318,3 +318,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:16:58.051373+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TRIAUSDT LONG — CANCELED
+- Trade ID: `TRIAUSDT-20261225-141739-596D7F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:17:47.292622+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
