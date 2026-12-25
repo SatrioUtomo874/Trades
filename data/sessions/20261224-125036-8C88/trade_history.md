@@ -774,3 +774,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T00:30:01.730212+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TAKEUSDT LONG — CANCELED
+- Trade ID: `TAKEUSDT-20261225-074711-E3F8D0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T00:47:17.190411+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOSHIUSDT LONG — CANCELED
+- Trade ID: `TOSHIUSDT-20261225-074722-EBA2D2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T00:47:27.088671+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
