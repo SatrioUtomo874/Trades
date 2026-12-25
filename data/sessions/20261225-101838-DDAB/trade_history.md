@@ -348,3 +348,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T08:00:00.027627+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## APRUSDT LONG — EXPIRED
+- Trade ID: `APRUSDT-20261225-144103-AA38CF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T08:15:01.637673+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
