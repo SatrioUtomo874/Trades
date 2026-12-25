@@ -282,3 +282,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T06:15:08.170927+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## TURBOUSDT LONG — EXPIRED
+- Trade ID: `TURBOUSDT-20261225-125216-930B55`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:30:01.054430+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
