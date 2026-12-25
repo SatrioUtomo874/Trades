@@ -828,3 +828,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T01:42:43.390145+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TAKEUSDT LONG — CANCELED
+- Trade ID: `TAKEUSDT-20261225-084618-480563`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T01:46:23.185646+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
