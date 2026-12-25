@@ -414,3 +414,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T09:15:41.244650+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CTSIUSDT LONG — CANCELED
+- Trade ID: `CTSIUSDT-20261225-170030-7D824F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T10:00:35.053325+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
