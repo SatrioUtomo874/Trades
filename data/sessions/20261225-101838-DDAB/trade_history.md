@@ -48,3 +48,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:15:00.241074+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## WCTUSDT LONG — CANCELED
+- Trade ID: `WCTUSDT-20261225-111545-126A0C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:15:48.022938+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
