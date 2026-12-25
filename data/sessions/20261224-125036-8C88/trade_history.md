@@ -762,3 +762,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-24T23:46:24.464558+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SOMIUSDT LONG — EXPIRED
+- Trade ID: `SOMIUSDT-20261225-062012-D56EA5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T00:00:02.932712+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
