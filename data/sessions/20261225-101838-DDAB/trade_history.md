@@ -306,3 +306,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:15:45.451760+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LDOUSDT LONG — CANCELED
+- Trade ID: `LDOUSDT-20261225-141608-165DB2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:16:12.257047+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
