@@ -240,3 +240,45 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T06:00:01.826014+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MEMEUSDT LONG — EXPIRED
+- Trade ID: `MEMEUSDT-20261225-123133-5E443B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:00.556555+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PENGUUSDT LONG — EXPIRED
+- Trade ID: `PENGUUSDT-20261225-123421-8B6706`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:01.623558+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## RENDERUSDT LONG — EXPIRED
+- Trade ID: `RENDERUSDT-20261225-123557-27BC3D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:03.323789+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ROSEUSDT LONG — EXPIRED
+- Trade ID: `ROSEUSDT-20261225-123632-F36EE3`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:04.657788+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SAHARAUSDT LONG — EXPIRED
+- Trade ID: `SAHARAUSDT-20261225-123700-8BDBF5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:06.128504+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SOMIUSDT LONG — EXPIRED
+- Trade ID: `SOMIUSDT-20261225-123810-C298EA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:07.455820+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## SQDUSDT LONG — EXPIRED
+- Trade ID: `SQDUSDT-20261225-124044-5A9BFE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T06:15:08.170927+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
