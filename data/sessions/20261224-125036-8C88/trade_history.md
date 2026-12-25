@@ -846,3 +846,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T01:48:57.384972+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ASTRUSDT LONG — EXPIRED
+- Trade ID: `ASTRUSDT-20261225-081835-9DC5AC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:00:00.424273+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
