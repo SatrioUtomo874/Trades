@@ -816,3 +816,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T01:18:57.194380+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## THETAUSDT LONG — CANCELED
+- Trade ID: `THETAUSDT-20261225-082018-FD17E9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T01:20:24.476845+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
