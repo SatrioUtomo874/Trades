@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-25T06:24:39.423689+00:00",
+  "updated_at": "2026-12-25T06:24:39.436777+00:00",
   "active_trades": [
     {
       "trade_id": "TURTLEUSDT-20261225-103117-F6C0D8",
@@ -52,7 +52,7 @@
       "ema_exit_fast_length": 9,
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
-      "ema_exit_state": "BACKFILL_PENDING",
+      "ema_exit_state": "INITIALIZING",
       "ema_exit_last_open_ms": 1798167600000,
       "ema_exit_last_fast": "0.02444889983561041",
       "ema_exit_last_slow": "0.024416321954671506",
