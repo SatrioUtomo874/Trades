@@ -96,3 +96,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:21:40.012654+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## WUSDT LONG — EXPIRED
+- Trade ID: `WUSDT-20261225-104636-70032F`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:30:00.539414+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BCHUSDT LONG — CANCELED
+- Trade ID: `BCHUSDT-20261225-110209-63DD34`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:30:18.229055+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
