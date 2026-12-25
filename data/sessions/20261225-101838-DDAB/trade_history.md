@@ -324,3 +324,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:17:47.292622+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## WLDUSDT LONG — CANCELED
+- Trade ID: `WLDUSDT-20261225-141837-C7C1AA`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:18:46.294637+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
