@@ -336,3 +336,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:45:01.127455+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## OPNUSDT LONG — CANCELED
+- Trade ID: `OPNUSDT-20261225-141620-9CBE10`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:52:58.036274+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
