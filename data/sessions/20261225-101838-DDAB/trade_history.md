@@ -84,3 +84,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:20:41.452572+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TRIAUSDT LONG — CANCELED
+- Trade ID: `TRIAUSDT-20261225-112132-6F5545`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:21:34.836770+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TSTUSDT LONG — CANCELED
+- Trade ID: `TSTUSDT-20261225-112137-DDAB37`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:21:40.012654+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
