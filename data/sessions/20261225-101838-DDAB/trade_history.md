@@ -300,3 +300,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:15:00.152221+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CELRUSDT LONG — CANCELED
+- Trade ID: `CELRUSDT-20261225-141541-490836`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:15:45.451760+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
