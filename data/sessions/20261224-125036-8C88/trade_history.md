@@ -936,3 +936,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T03:00:05.142330+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CUSDT LONG — CANCELED
+- Trade ID: `CUSDT-20261225-100111-CB8630`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T03:01:17.472402+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
