@@ -786,3 +786,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T00:47:27.088671+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BRUSDT LONG — CANCELED
+- Trade ID: `BRUSDT-20261225-080308-BE0861`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T01:03:21.084137+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
