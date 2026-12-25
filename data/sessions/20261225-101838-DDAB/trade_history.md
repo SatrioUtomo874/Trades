@@ -438,3 +438,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T10:30:01.655173+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IRYSUSDT LONG — EXPIRED
+- Trade ID: `IRYSUSDT-20261225-170046-B83299`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T10:45:00.021146+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
