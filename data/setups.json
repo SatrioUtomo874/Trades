@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2026-12-25T10:30:04.151188+00:00",
+  "updated_at": "2026-12-25T10:30:41.330988+00:00",
   "active_trades": [
     {
       "trade_id": "TURTLEUSDT-20261225-103117-F6C0D8",
@@ -1384,7 +1384,7 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2026-12-25T10:30:00.566841+00:00",
+      "entry_triggered_at": "2026-12-25T10:30:05.655195+00:00",
       "entry_trigger_price": "0.01323",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
