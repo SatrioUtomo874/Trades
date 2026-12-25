@@ -108,3 +108,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:30:18.229055+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## AXSUSDT LONG — EXPIRED
+- Trade ID: `AXSUSDT-20261225-110149-4197BE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:45:00.427895+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ARKMUSDT LONG — EXPIRED
+- Trade ID: `ARKMUSDT-20261225-110122-2C85CE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:45:00.935472+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MOVEUSDT LONG — EXPIRED
+- Trade ID: `MOVEUSDT-20261225-110720-08BB76`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:45:01.562034+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## UAIUSDT LONG — EXPIRED
+- Trade ID: `UAIUSDT-20261225-111423-B9A30B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:45:05.525478+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
