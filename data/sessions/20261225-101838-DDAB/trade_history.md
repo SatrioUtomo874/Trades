@@ -294,3 +294,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T07:01:10.249946+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## RECALLUSDT LONG — EXPIRED
+- Trade ID: `RECALLUSDT-20261225-133249-6E653A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T07:15:00.152221+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
