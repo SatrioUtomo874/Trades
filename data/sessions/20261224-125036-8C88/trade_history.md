@@ -870,3 +870,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T02:02:00.137645+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SKLUSDT LONG — CANCELED
+- Trade ID: `SKLUSDT-20261225-090310-9658D7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:03:14.889189+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
