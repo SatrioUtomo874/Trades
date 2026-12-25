@@ -888,3 +888,33 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T02:31:17.230001+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## TIAUSDT LONG — EXPIRED
+- Trade ID: `TIAUSDT-20261225-090358-71428B`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:45:01.294037+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## PEOPLEUSDT LONG — EXPIRED
+- Trade ID: `PEOPLEUSDT-20261225-090240-D13ACC`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:45:02.987837+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## KSMUSDT LONG — EXPIRED
+- Trade ID: `KSMUSDT-20261225-090207-E3B638`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:45:07.223526+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## THETAUSDT LONG — EXPIRED
+- Trade ID: `THETAUSDT-20261225-090324-22E9B2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:45:09.390658+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## IOUSDT LONG — EXPIRED
+- Trade ID: `IOUSDT-20261225-090113-ABC5EE`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T02:45:13.088398+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
