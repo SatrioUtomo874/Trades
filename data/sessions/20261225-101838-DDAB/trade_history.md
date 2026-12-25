@@ -60,3 +60,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:19:21.822927+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CLOUSDT LONG — CANCELED
+- Trade ID: `CLOUSDT-20261225-111949-7B3459`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:19:52.138449+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FOGOUSDT LONG — CANCELED
+- Trade ID: `FOGOUSDT-20261225-112000-BE63E5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:20:03.942440+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## HAEDALUSDT LONG — CANCELED
+- Trade ID: `HAEDALUSDT-20261225-112016-067504`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:20:19.241016+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
