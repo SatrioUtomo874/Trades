@@ -54,3 +54,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T04:15:48.022938+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## 1000SATSUSDT LONG — CANCELED
+- Trade ID: `1000SATSUSDT-20261225-111918-372089`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T04:19:21.822927+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
