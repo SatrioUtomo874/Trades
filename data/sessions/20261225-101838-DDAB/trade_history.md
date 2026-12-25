@@ -210,3 +210,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T05:15:58.149153+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FOGOUSDT LONG — CANCELED
+- Trade ID: `FOGOUSDT-20261225-122255-EC5C65`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:23:02.055367+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
