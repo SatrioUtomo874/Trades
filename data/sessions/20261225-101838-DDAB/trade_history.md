@@ -420,3 +420,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T10:00:35.053325+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## EULUSDT LONG — CANCELED
+- Trade ID: `EULUSDT-20261225-171555-12E019`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T10:16:00.752334+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
