@@ -180,3 +180,27 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T05:10:27.542489+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
+## 1000XECUSDT LONG — EXPIRED
+- Trade ID: `1000XECUSDT-20261225-113119-0D6692`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:15:00.283331+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## COMPUSDT LONG — EXPIRED
+- Trade ID: `COMPUSDT-20261225-113205-6E8687`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:15:00.865811+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## CTKUSDT LONG — EXPIRED
+- Trade ID: `CTKUSDT-20261225-113218-46D22E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:15:01.484162+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## THETAUSDT LONG — EXPIRED
+- Trade ID: `THETAUSDT-20261225-113401-2CB238`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:15:02.144052+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
