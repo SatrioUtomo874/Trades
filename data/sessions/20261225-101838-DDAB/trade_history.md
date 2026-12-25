@@ -174,3 +174,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2026-12-25T05:00:09.861300+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## BNTUSDT LONG — CANCELED
+- Trade ID: `BNTUSDT-20261225-113149-2EB935`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2026-12-25T05:10:27.542489+00:00 | Reason: SIGNAL_TRACE_OPPOSITE_BUBBLE
