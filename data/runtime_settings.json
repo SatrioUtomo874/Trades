@@ -14,9 +14,9 @@
   "h1_enabled": true,
   "h1_exit_enabled_v2": true,
   "mirror_enabled": false,
-  "mtm_peak": "100",
+  "mtm_peak": "0.00001619",
   "mtm_max_dd": "0",
-  "mtm_source": "PAPER",
+  "mtm_source": "REAL",
   "supertrend_atr_length": 14,
   "supertrend_factor": 2.5,
   "rr_target": "3",
@@ -101,12 +101,16 @@
     "M15:BABYUSDT": 1798733700000,
     "M15:BANANAS31USDT": 1798733700000,
     "M15:BANANAUSDT": 1798733700000,
-    "M15:BANDUSDT": 1798733700000
+    "M15:BANDUSDT": 1798733700000,
+    "M15:BANKUSDT": 1798733700000,
+    "M15:BANUSDT": 1798733700000,
+    "M15:BARDUSDT": 1798733700000,
+    "M15:BASEDUSDT": 1798733700000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 76,
+  "scan_resume_cursor": 80,
   "scan_resume_boundary_ms": 1798732800000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-31T16:16:33.991518+00:00"
+  "updated_at": "2026-12-31T16:16:43.119284+00:00"
 }
