@@ -3,8 +3,8 @@ from __future__ import annotations
 
 """Volumatic v2.4.0 mirrored live engine.
 
-Analysis: confirmed M15 Volumatic LEN40 bubble; final-side ALT H4 EMA9/21,
-BTC H4 EMA9/21 and H1 EMA9/21 entry filters; M15 Supertrend ATR10 Factor3.
+Analysis: confirmed M15 Volumatic LEN32 bubble; final-side ALT H4 ST14x2.5+EMA100,
+ALT H4 Supertrend+EMA100 and H1 EMA9/21 entry filters; M15 Supertrend ATR14 Factor2.5.
 Original target is 3R, optionally extended to an unmitigated Volume Liquidity
 pool up to 4R. The final trade mirrors the signal direction and swaps the
 absolute original SL/TP levels. Those prices remain fixed after the fill.
@@ -75,14 +75,15 @@ if not isinstance(getattr(volumatic, "TIMEFRAME_INTERVALS", None), dict) or not 
     raise RuntimeError("strategy module mismatch: TIMEFRAME_INTERVALS M15/H4 tidak tersedia.")
 if str(getattr(volumatic, "STRATEGY_VERSION", "")) != "2.4.0":
     raise RuntimeError(
-        "strategy module mismatch: dibutuhkan STRATEGY_VERSION 2.4.0 (M15 LEN40, H4 EMA9/21, ST10x3). "
+        "strategy module mismatch: dibutuhkan STRATEGY_VERSION 2.4.0 (M15 LEN32, trend H4, ST14x2.5). "
         "Sinkronkan main.py dan strategy.py."
     )
 if (
     not callable(getattr(volumatic, "detect_backtest_signal", None))
     or not callable(getattr(volumatic, "h1_ema_filter_state", None))
     or not callable(getattr(volumatic, "ema_sma_seeded", None))
-    or int(getattr(volumatic, "DEFAULT_TREND_LENGTH", 0)) != 40
+    or int(getattr(volumatic, "DEFAULT_TREND_LENGTH", 0)) != 32
+    or not callable(getattr(volumatic, "h4_trend_state", None))
     or tuple(getattr(volumatic, "DEFAULT_EMA_FILTER_LENGTH", ())) != (9, 21)
 ):
     raise RuntimeError("strategy module mismatch: API v2.4.0 / EMA9-21 mirror tidak lengkap.")
@@ -113,28 +114,16 @@ BINANCE_WS_BASE = "wss://fstream.binance.com/market/stream"
 # Binance migrated USD-M streams to separated public/market/private routes in 2026.
 BINANCE_PRIVATE_WS_BASE = "wss://fstream.binance.com/private/ws"
 BINANCE_WS_API_BASE = "wss://ws-fapi.binance.com/ws-fapi/v1"
-# Optional authenticated HTTP(S) proxy for Binance only. The proxy is applied
-# to USD-M REST requests and all Binance WebSocket connections; Telegram and
-# GitHub keep their normal network route.
-BINANCE_PROXY_URL = (os.getenv("BINANCE_PROXY_URL") or "").strip()
-if BINANCE_PROXY_URL:
-    _binance_proxy_parts = urlsplit(BINANCE_PROXY_URL)
-    if _binance_proxy_parts.scheme not in {"http", "https"} or not _binance_proxy_parts.hostname:
-        raise RuntimeError("BINANCE_PROXY_URL harus berupa URL proxy http:// atau https:// yang valid.")
-    BINANCE_REQUEST_PROXIES = {"http": BINANCE_PROXY_URL, "https": BINANCE_PROXY_URL}
-    BINANCE_WS_PROXY_KWARGS = {"proxy": BINANCE_PROXY_URL}
-else:
-    BINANCE_REQUEST_PROXIES = None
-    BINANCE_WS_PROXY_KWARGS = {}
-# Cooldown markers are scoped to the actual configured egress identity. Set
-# BINANCE_EGRESS_ID to the proxy's public exit IP when known; otherwise derive
-# a stable identity from the proxy endpoint (or "direct" without a proxy).
-BINANCE_EGRESS_ID = (os.getenv("BINANCE_EGRESS_ID") or "").strip()
-if not BINANCE_EGRESS_ID:
-    if BINANCE_PROXY_URL:
-        BINANCE_EGRESS_ID = f"proxy:{_binance_proxy_parts.hostname}:{_binance_proxy_parts.port or 0}"
-    else:
-        BINANCE_EGRESS_ID = "direct"
+# Binance PAPER and REAL must use the VPS public IP directly. Ignore all
+# proxy environment variables so every Binance REST/WebSocket request shares
+# the same egress identity and IP-wide rate-limit/cooldown state.
+BINANCE_PROXY_URL = ""
+for _name in ("HTTP_PROXY", "HTTPS_PROXY", "ALL_PROXY", "WS_PROXY", "WSS_PROXY"):
+    os.environ.pop(_name, None)
+    os.environ.pop(_name.lower(), None)
+BINANCE_REQUEST_PROXIES = None
+BINANCE_WS_PROXY_KWARGS = {}
+BINANCE_EGRESS_ID = (os.getenv("BINANCE_EGRESS_ID") or "direct").strip() or "direct"
 BINANCE_TRADING_MODE = "live"
 REAL_EXECUTION_ENABLED = (os.getenv("REAL_EXECUTION_ENABLED", "1") or "1").strip().lower() not in {
     "0", "false", "off", "no", "disabled"
@@ -166,8 +155,8 @@ BINANCE_RECOVERY_NOTICE_INTERVAL_SECONDS = 60.0
 HTTP_REQUEST_SECONDS = 20
 GITHUB_REQUEST_SECONDS = 30
 BINANCE_RECV_WINDOW = 5000
-# Conservative per-IP pacing. Dynamic throttling below increases this when the
-# exchange reports high X-MBX-USED-WEIGHT-1M. A Render egress IP can be shared.
+# Conservative per-IP pacing. PAPER and REAL share this VPS egress IP, so
+# their public REST traffic is serialized through one shared limiter.
 BINANCE_PUBLIC_REQUEST_SPACING_SECONDS = float(os.getenv("BINANCE_PUBLIC_REQUEST_SPACING_SECONDS", "0.75") or "0.75")
 BINANCE_RATE_LIMIT_FALLBACK_SECONDS = 60
 BINANCE_RATE_LIMIT_SAFETY_SECONDS = 60
@@ -209,6 +198,7 @@ MEMORY_SOFT_LIMIT_MB = float(os.getenv("MEMORY_SOFT_LIMIT_MB", "360") or "360")
 DEFAULT_MARGIN_USDT = Decimal(os.getenv("DEFAULT_MARGIN_USDT", "0.5") or "0.5")
 DEFAULT_LEVERAGE = int(os.getenv("DEFAULT_LEVERAGE", "10") or "10")
 SIM_START_BALANCE = Decimal(os.getenv("SIM_START_BALANCE", "100") or "100")
+PAPER_TAKER_FEE = Decimal(os.getenv("PAPER_TAKER_FEE_PCT", "0.05") or "0.05") / Decimal("100")
 CONFIG_AUTOSTOP = (os.getenv("AUTOSTOP_PERCENT") or "").strip()
 # Fixed-margin sizing must stay close to the requested margin. Binance LOT_SIZE
 # rounding that cannot fit inside this +/-5% band is rejected, never rounded up
@@ -955,7 +945,7 @@ class Trade:
             "signal_direction": self.signal_direction,
             "mirror_stop_source": self.mirror_stop_source,
             "exchange_algo_sync_complete": bool(self.exchange_algo_sync_complete),
-            "entry_reason": "M15 Volumatic LEN40 confirmed bubble, final-side ALT/BTC H4 and H1 EMA9/21 filters; mirrored direction with absolute SL/TP swapped; fixed exits plus inverse H1 EMA9/21 cross",
+            "entry_reason": "M15 Volumatic LEN32 confirmed bubble, final-side ALT H4 trend and H1 EMA9/21 filters; mirrored direction with absolute SL/TP swapped; fixed exits plus inverse H1 EMA9/21 cross",
             "price_exp_reason": (
                 "Unfilled local entry watch expires 1 hour after the M15 bubble candle formed; an opposite bubble cancels the trace."
             ),
@@ -1235,7 +1225,7 @@ def rate_limit_wait(response: Any, offset_ms: int = 0) -> tuple[float, bool]:
 
 
 # ---------------------------------------------------------------------------
-# Automatic Binance egress failover (DIRECT -> configured proxy -> ProxyScrape)
+# Legacy proxy-routing helpers; current PAPER and REAL routes are VPS DIRECT only.
 # ---------------------------------------------------------------------------
 def _env_flag(name: str, default: str = "1") -> bool:
     return (os.getenv(name, default) or default).strip().lower() in {"1", "true", "yes", "on", "enabled"}
@@ -1335,10 +1325,11 @@ def parse_proxy_list(text: str, limit: int = 5000) -> list[str]:
 
 
 class ProxyFailoverManager:
-    """Switch Binance traffic automatically when the active egress IP is unusable.
+    """Legacy proxy manager. The active bot configuration uses one DIRECT manager.
 
-    Route order: DIRECT/Render -> configured BINANCE_PROXY_URL -> AUTO pool built
-    from the ProxyScrape API. A route is abandoned on 418/451 (IP ban/geo block),
+    No proxy manager instance is created for PAPER; PAPER and REAL share the VPS
+    public IP. The older paper_only implementation remains inactive compatibility
+    code and is not started by TradingEngine. A route is abandoned on 418/451,
     on proxy-side failures (402/407/tunnel errors/repeated transport errors), and
     the manager returns to the primary route when its ban/dead window expires.
     Every candidate is validated against Binance /fapi/v1/time over verified TLS
@@ -1354,13 +1345,14 @@ class ProxyFailoverManager:
 
     def __init__(self, *, paper_only: bool = False) -> None:
         self.paper_only = bool(paper_only)
-        self.enabled = PROXY_AUTO_FAILOVER
+        # Manager REAL tidak pernah failover: selalu DIRECT dari IP server.
+        self.enabled = PROXY_AUTO_FAILOVER and self.paper_only
         self._lock = threading.RLock()
-        # PAPER is deliberately isolated: it never falls back to the Render IP
-        # and never consumes BINANCE_PROXY_URL. Its only egress is ProxyScrape.
-        self.static_url = "" if self.paper_only else (BINANCE_PROXY_URL or "")
-        self._direct_egress = "paper:uninitialized" if self.paper_only else ("direct" if self.static_url else BINANCE_EGRESS_ID)
-        self._static_egress = "" if self.paper_only else (BINANCE_EGRESS_ID if self.static_url else "")
+        # Legacy paper_only behavior is retained but is not instantiated by the
+        # current engine. The active manager has paper_only=False and stays DIRECT.
+        self.static_url = ""
+        self._direct_egress = "paper:uninitialized" if self.paper_only else "direct"
+        self._static_egress = ""
         self.mode = self.AUTO if self.paper_only else (self.STATIC if self.static_url else self.DIRECT)
         self.active_url: str = "" if self.paper_only else self.static_url
         self.egress_id: str = self._static_egress if self.static_url else self._direct_egress
@@ -1398,7 +1390,7 @@ class ProxyFailoverManager:
         return {"proxy": url} if url else {}
 
     async def wait_until_ready(self, timeout: float = 90.0) -> None:
-        """Wait for a validated ProxyScrape route; PAPER must never go DIRECT."""
+        """Legacy wait helper for an inactive paper-only proxy manager."""
         deadline = time.monotonic() + max(1.0, float(timeout))
         while True:
             with self._lock:
@@ -1407,9 +1399,9 @@ class ProxyFailoverManager:
             if ready:
                 return
             if not enabled:
-                raise RuntimeError("ProxyScrape failover PAPER dinonaktifkan; tidak ada route PAPER yang aman.")
+                raise RuntimeError("Legacy proxy manager is disabled; no proxy route is active.")
             if time.monotonic() >= deadline:
-                raise TimeoutError("Belum ada proxy ProxyScrape yang lolos tes Binance; PAPER menolak memakai IP Render.")
+                raise TimeoutError("Legacy proxy discovery did not find a validated route.")
             await asyncio.sleep(0.25)
 
     def start_initial_discovery(self) -> None:
@@ -1729,7 +1721,7 @@ class ProxyFailoverManager:
 
     def _try_home(self, exclude_current: bool, reason: str) -> bool:
         for kind, url in self._home_candidates(exclude_current):
-            label = "DIRECT (IP Render)" if kind == self.DIRECT else f"proxy terkonfigurasi {mask_proxy_url(url)}"
+            label = "DIRECT (IP VPS)" if kind == self.DIRECT else f"proxy terkonfigurasi {mask_proxy_url(url)}"
             log.info("[PROXY] STEP uji rute utama: %s", label)
             ok, detail, latency = self._probe(url)
             if ok:
@@ -1940,8 +1932,7 @@ class ProxyFailoverManager:
             }
 
 
-PROXY_MANAGER = ProxyFailoverManager()  # ORIGINAL REAL egress manager: DIRECT -> static -> ProxyScrape
-PAPER_PROXY_MANAGER = ProxyFailoverManager(paper_only=True)  # PAPER: ProxyScrape ONLY
+PROXY_MANAGER = ProxyFailoverManager()  # Shared Binance route: PAPER + REAL use VPS DIRECT.
 
 
 class BinanceCooldownGate:
@@ -2475,7 +2466,7 @@ class BinanceREST:
         path: str,
         params: dict[str, Any] | None = None,
     ) -> Any:
-        """Public market REST routed through PAPER or REAL egress by current mode."""
+        """Public market REST always uses the shared direct VPS egress."""
         params = params or {}
         manager = self._proxy_manager_getter()
         if getattr(manager, "paper_only", False):
@@ -2485,8 +2476,10 @@ class BinanceREST:
         is_paper = bool(getattr(manager, "paper_only", False))
         if is_paper:
             await manager.wait_until_ready()
-        gate = PAPER_BINANCE_COOLDOWN if is_paper else BINANCE_COOLDOWN
-        http_lock = PAPER_BINANCE_HTTP_LOCK if is_paper else BINANCE_HTTP_LOCK
+        # PAPER and REAL share one VPS egress IP, so they must also share the
+        # same Binance cooldown gate and serialized public REST request lock.
+        gate = BINANCE_COOLDOWN
+        http_lock = BINANCE_HTTP_LOCK
 
         async with self._request_lock:
             async with http_lock:
@@ -4550,7 +4543,7 @@ class BinanceWebSocket:
                 log.info(
                     "Menghubungkan Binance WebSocket: %s | lane=%s | route=%s",
                     BINANCE_WS_BASE,
-                    "PAPER" if getattr(proxy_manager, "paper_only", False) else "REAL",
+                    "SHARED-VPS-DIRECT",
                     proxy_manager.describe(),
                 )
 
@@ -5375,14 +5368,19 @@ class TradingEngine:
         self.max_active_trades = MAX_ACTIVE_TRADES
         self.timeframe = SIGNAL_TF
         self._len_override: int | None = None
-        self.trend_length = 40
+        self._paper_closing: set[str] = set()
+        self._paper_close_tasks: set[asyncio.Task] = set()
+        self.stop_balance: Decimal | None = None
+        self.stop_above = False
+        self.trend_length = volumatic.DEFAULT_TREND_LENGTH
         self.ema_filter_length: int | tuple[int, int] | None = (9, 21)
         self.h1_enabled = True
-        self.h1_exit_enabled = False
+        self.h1_exit_enabled = True
         self.mirror_enabled = False
+        self.stop_balance = None
         self._h1_toggle_generation = 0
-        self.supertrend_atr_length = 10
-        self.supertrend_factor = 3.0
+        self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
+        self.supertrend_factor = volumatic.SUPERTREND_FACTOR
         self.rr_target = Decimal("3")
         self.rr_min = Decimal("3")
         self.rr_max = Decimal("4")
@@ -5492,6 +5490,8 @@ class TradingEngine:
         self._fc_ws = None
         self._fc_expected_route_disconnect = False
         self.fc_enabled = True
+        self.loss_cut_enabled = LOSS_CUT_ENABLED
+        self.loss_cut_pct = LOSS_CUT_PCT
         self._fc_reset_state()
         # Next-M15-open execution: one entry at a time so every margin check
         # sees the balance left by the previous fill; tasks are kept referenced.
@@ -5923,11 +5923,14 @@ class TradingEngine:
             # Ignore legacy tuning values so an old runtime_settings.json can
             # never silently change the M15/H4/H1/EMA/ST/RR baseline.
             self._len_override = None
-            self.trend_length = 40
+            self.trend_length = volumatic.DEFAULT_TREND_LENGTH
             self.ema_filter_length = (9, 21)
             self.fc_enabled = bool(payload.get("forced_close_enabled", True))
+            self.loss_cut_enabled = bool(payload.get("loss_cut_enabled", LOSS_CUT_ENABLED))
+            saved_cut = Decimal(str(payload.get("loss_cut_pct", LOSS_CUT_PCT)))
+            self.loss_cut_pct = saved_cut if 0 < saved_cut < 100 else LOSS_CUT_PCT
             self.h1_enabled = True
-            self.h1_exit_enabled = bool(payload.get("h1_exit_enabled", False))
+            self.h1_exit_enabled = bool(payload.get("h1_exit_enabled_v2", True))
             self.mirror_enabled = bool(payload.get("mirror_enabled", False))
             try:
                 _mp = payload.get("mtm_peak"); _md = payload.get("mtm_max_dd")
@@ -5936,8 +5939,8 @@ class TradingEngine:
                 self._mtm_source = payload.get("mtm_source") or None
             except (InvalidOperation, ValueError, TypeError):
                 self._mtm_peak, self._mtm_max_dd, self._mtm_source = None, Decimal("0"), None
-            self.supertrend_atr_length = 10
-            self.supertrend_factor = 3.0
+            self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
+            self.supertrend_factor = volumatic.SUPERTREND_FACTOR
             self.rr_target = Decimal("3")
             self.rr_min = Decimal("3")
             self.rr_max = Decimal("4")
@@ -6086,8 +6089,10 @@ class TradingEngine:
                 "ema_filter_length": list(self.ema_filter_length) if isinstance(self.ema_filter_length, tuple) else self.ema_filter_length,
                 "strategy_profile": STRATEGY_PROFILE,
                 "forced_close_enabled": bool(self.fc_enabled),
+                "loss_cut_enabled": bool(self.loss_cut_enabled),
+                "loss_cut_pct": str(self.loss_cut_pct),
                 "h1_enabled": bool(self.h1_enabled),
-                "h1_exit_enabled": bool(self.h1_exit_enabled),
+                "h1_exit_enabled_v2": bool(self.h1_exit_enabled),
                 "mirror_enabled": bool(self.mirror_enabled),
                 "mtm_peak": decimal_to_str(self._mtm_peak),
                 "mtm_max_dd": decimal_to_str(self._mtm_max_dd),
@@ -6251,8 +6256,8 @@ class TradingEngine:
         await self.reply(f"✅ Perintah tertunda selesai diproses: {command_text}")
 
     def _market_data_proxy_manager(self) -> ProxyFailoverManager:
-        """PAPER market data uses ProxyScrape only; REAL mode uses the original manager."""
-        return PROXY_MANAGER if self.real_mode else PAPER_PROXY_MANAGER
+        """PAPER and REAL public market data always leave through the VPS IP."""
+        return PROXY_MANAGER
 
     async def _reconnect_market_ws_for_mode(self, reason: str) -> None:
         """Close only the public market socket so it reconnects on the selected lane."""
@@ -6274,35 +6279,6 @@ class TradingEngine:
             except Exception:
                 self._fc_expected_route_disconnect = False
                 log.debug("[PROXY] gagal mengganti lane forced-close WS", exc_info=True)
-
-    async def _on_paper_egress_changed(self, info: dict[str, Any]) -> None:
-        """PAPER proxy rotation never pauses the scanner or touches REAL state."""
-        try:
-            if self._market_data_proxy_manager() is not PAPER_PROXY_MANAGER:
-                return
-            if info.get("kind") == "switched":
-                await self._reconnect_market_ws_for_mode("ProxyScrape PAPER berganti")
-                self.rest._rest_cooldown_until = 0.0
-                log.info(
-                    "[PAPER PROXY] route siap | %s | pool_sehat=%d | scanner tidak dihentikan",
-                    PAPER_PROXY_MANAGER.describe(), len(PAPER_PROXY_MANAGER.pool),
-                )
-                await self.reply(
-                    "🔁 PAPER PROXY BERGANTI\n"
-                    f"ROUTE : {PAPER_PROXY_MANAGER.describe()}\n"
-                    f"IP    : {PAPER_PROXY_MANAGER.exit_ip or 'tidak terdeteksi'}\n"
-                    f"POOL  : {len(PAPER_PROXY_MANAGER.pool)} proxy sehat\n"
-                    "STATUS: scanner PAPER tetap berjalan; market WebSocket menyambung ulang otomatis."
-                )
-            elif info.get("kind") == "exhausted":
-                await self.reply(
-                    "⚠️ PAPER PROXY POOL SEMENTARA HABIS\n"
-                    f"DETAIL: {str(info.get('reason') or '-')[:220]}\n"
-                    "Bot tetap hidup dan otomatis mengambil serta menguji daftar ProxyScrape lagi. "
-                    "PAPER tidak akan fallback ke IP Render atau proxy REAL."
-                )
-        except Exception:
-            log.exception("[PAPER PROXY] gagal memproses perubahan route")
 
     async def _on_egress_changed(self, info: dict[str, Any]) -> None:
         """Apply a pre-tested public route switch and send one consolidated notice."""
@@ -6333,8 +6309,8 @@ class TradingEngine:
                             setattr(sock, "_expected_route_disconnect", False)
                             log.debug("[PROXY] gagal menutup WS %s", label, exc_info=True)
 
-                # REAL egress changes only hold the REAL entry scanner. PAPER
-                # scanning is on its own ProxyScrape manager and must continue.
+                # If the direct route ever changes, hold REAL scanning until
+                # explicit re-arm. PAPER and REAL otherwise share this VPS route.
                 scan_was_on = bool(self.scan_enabled or self.scan_schedule_waiting)
                 if self.real_mode:
                     self.scan_enabled = False
@@ -6348,7 +6324,7 @@ class TradingEngine:
                 log.info(
                     "[REAL PROXY] egress berganti | scanner=%s",
                     "ditahan sampai /scan on" if self.real_mode and scan_was_on else
-                    ("tetap berjalan pada ProxyScrape" if not self.real_mode else "OFF"),
+                    ("tetap berjalan melalui IP VPS yang sama" if not self.real_mode else "OFF"),
                 )
 
                 # ProxyManager only switches to a route after its repeated public
@@ -6392,7 +6368,7 @@ class TradingEngine:
                     "API KEY    : BELUM DITES (tidak ada request private)\n"
                     "ACTION     : masukkan IP BARU ke Binance API Management. Setelah selesai, kirim /real on.\n"
                     "STATUS     : route ditahan; REST REAL menunggu whitelist dan /real on.\n"
-                    f"SCANNER    : {'OFF — kirim /scan on setelah whitelist/route siap' if self.real_mode else 'PAPER tetap berjalan melalui ProxyScrape'}"
+                    f"SCANNER    : {'OFF — kirim /scan on setelah whitelist/route siap' if self.real_mode else 'PAPER tetap memakai IP VPS yang sama'}"
                     f"{risk}"
                 )
             elif info.get("kind") == "exhausted":
@@ -6407,13 +6383,14 @@ class TradingEngine:
             log.exception("[PROXY] gagal memproses perubahan egress")
 
     def _binance_cooldown_remaining(self) -> float:
-        if self.real_mode:
-            return max(
-                BINANCE_COOLDOWN.remaining(),
-                self.rest._rest_cooldown_until - time.monotonic(),
-                self.real.cooldown_remaining,
-            )
-        return max(0.0, PAPER_BINANCE_COOLDOWN.remaining())
+        # PAPER and REAL now share the same VPS egress IP. A Binance IP-wide
+        # ban/cooldown must therefore pause both modes consistently.
+        return max(
+            0.0,
+            BINANCE_COOLDOWN.remaining(),
+            self.rest._rest_cooldown_until - time.monotonic(),
+            self.real.cooldown_remaining,
+        )
 
     def _real_permission_route_identity(self) -> tuple[str, str, str]:
         """Return stable identity, current exit IP, and display route."""
@@ -6951,10 +6928,10 @@ class TradingEngine:
         /try is intentionally a clean boot: no runtime settings, history, notes,
         active-trade snapshots, deferred commands, cooldown markers, saved
         listenKeys, scanner cursors, or previous Autostop state are imported.
-        Exchange market data is fetched only after an explicit /scan on. A
-        PAPER starts its ProxyScrape-only egress discovery in the background.
-        REAL egress preflight is deferred until the user explicitly sends /real on;
-        no Binance request is sent directly through Render during PAPER startup.
+        Exchange market data is fetched only after an explicit /scan on.
+        PAPER and REAL public Binance traffic always use the VPS public IP directly.
+        No ProxyScrape discovery, external proxy, or PAPER-specific egress lane is started.
+        REAL egress preflight is deferred until the user explicitly sends /real on.
         """
         if self._running:
             return
@@ -6966,15 +6943,12 @@ class TradingEngine:
             PROXY_MANAGER.egress_id, "ON" if PROXY_MANAGER.active_url else "OFF",
         )
         log.info(
-            "[PROXY] REAL auto-failover=%s | route=%s | home=%s | PAPER=ProxyScrape-only | pool=%d | uji<=%d kandidat, timeout=%.0fs | "
-            "REAL order/private tetap di manager asli; PAPER market data tidak memakai DIRECT Render",
-            "ON" if PROXY_MANAGER.enabled else "OFF", PROXY_MANAGER.describe(), PROXY_MANAGER.home_mode,
-            PROXY_POOL_SIZE, PROXY_MAX_CANDIDATES, PROXY_TEST_TIMEOUT_SECONDS,
+            "[BINANCE EGRESS] PAPER=VPS-DIRECT | REAL=VPS-DIRECT | shared_route=%s | proxies=DISABLED",
+            PROXY_MANAGER.describe(),
         )
         PROXY_MANAGER.bind(asyncio.get_running_loop(), self._on_egress_changed)
-        PAPER_PROXY_MANAGER.enabled = True  # PAPER always requires ProxyScrape; no DIRECT fallback switch exists.
-        PAPER_PROXY_MANAGER.bind(asyncio.get_running_loop(), self._on_paper_egress_changed)
-        PAPER_PROXY_MANAGER.start_initial_discovery()
+        # One shared manager serves PAPER and REAL. It is instantiated as
+        # DIRECT with no proxy URL, so all Binance public traffic exits via VPS.
         self.real_mode = False
         self.scan_enabled = False
         self._scan_trigger_now = False
@@ -6985,14 +6959,15 @@ class TradingEngine:
         self._scan_schedule_last_fired_minute = None
         self.timeframe = SIGNAL_TF
         self._len_override = None
-        self.trend_length = 40
+        self.trend_length = volumatic.DEFAULT_TREND_LENGTH
         self.ema_filter_length = (9, 21)
         self.h1_enabled = True
-        self.h1_exit_enabled = False
+        self.h1_exit_enabled = True
         self.mirror_enabled = False
+        self.stop_balance = None
         self._h1_toggle_generation = 0
-        self.supertrend_atr_length = 10
-        self.supertrend_factor = 3.0
+        self.supertrend_atr_length = volumatic.SUPERTREND_ATR_LENGTH
+        self.supertrend_factor = volumatic.SUPERTREND_FACTOR
         self.rr_target = Decimal("3")
         self.rr_min = Decimal("3")
         self.rr_max = Decimal("4")
@@ -7085,15 +7060,15 @@ class TradingEngine:
         self._fc_task = asyncio.create_task(self._fc_guard_loop(), name="volumatic-fc-guard")
         await self._save_active_state()  # overwrite stale bot-local active/pending snapshot with an empty ledger
         log.info(
-            "[START] FRESH Volumatic v2.4.0 session | scanner=OFF | M15 LEN40 | ALT/BTC H4 EMA9/21 | H1 EMA9/21 | ST10x3 | mirror | fixed SL/TP | permanent bans=%s",
+            "[START] FRESH Volumatic v2.4.0 session | scanner=OFF | M15 LEN32 | ALT H4 ST14x2.5+EMA100 | H1 EMA9/21 | ST14x2.5 | fixed SL/TP | permanent bans=%s",
             len(self.banned_symbols),
         )
         await self.reply(
             "🟢 VOLUMATIC v2.4.0 / FRESH SESSION\n\n"
             "Runtime state : CLEAN — seluruh record posisi aktif dan pending lokal dikosongkan\n"
             f"Permanent bans: {len(self.banned_symbols)} simbol dimuat\n"
-            "Analisa       : M15 Volumatic LEN40 · ALT H4 EMA9/21 · BTC H4 EMA9/21 · H1 EMA9/21\n"
-            "Protection    : M15 Supertrend ATR10 Factor3 · TP base 3R, liquidity extension 3R–4R\n"
+            "Analisa       : M15 Volumatic LEN32 · ALT H4 ST14x2.5+EMA100 · H1 EMA9/21\n"
+            "Protection    : M15 Supertrend ATR14 Factor2.5 · TP base 3R, liquidity extension 3R–4R\n"
             "Execution     : arah mirror · SL/TP ditukar dan tetap absolut setelah fill\n"
             "Exit          : fixed SL/TP atau inverse H1 EMA9/21 cross · tanpa ST trailing\n"
             f"Max positions : {self.max_active_trades}\n"
@@ -7108,7 +7083,7 @@ class TradingEngine:
             "PUBLIC EGRESS TEST: bot menguji IP keluar, kestabilan koneksi, dan Binance public API. Tes API key/IP hanya dilakukan setelah /real on."
         )
         # REAL preflight is intentionally deferred until explicit /real on.
-        # PAPER startup must not send Binance requests directly from Render.
+        # PAPER startup uses the VPS public IP directly, same as REAL.
 
     async def stop(self) -> None:
         """Immediately stop this in-memory engine session without touching exchange or saved data.
@@ -7121,7 +7096,6 @@ class TradingEngine:
             return
         self._running = False
         PROXY_MANAGER.bind(None, None)
-        PAPER_PROXY_MANAGER.bind(None, None)
         preflight_task = self._real_egress_preflight_task
         if preflight_task is not None and not preflight_task.done():
             preflight_task.cancel()
@@ -7303,7 +7277,7 @@ class TradingEngine:
         unknown = int(stats.get("unknown", 0))
         lines = [
             "╔══ VOL / SCAN BATCH REPORT ══╗",
-            f"ENGINE    : M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} + ALT/BTC H4 EMA9/21 + H1 EMA9/21",
+            f"ENGINE    : M15 Volumatic LEN32 {'mirror' if self.mirror_enabled else 'normal'} + ALT H4 ST14x2.5+EMA100 + H1 EMA9/21",
             "ENTRY     : confirmed M15 bubble → " + ("mirror side; switched absolute SL/TP" if self.mirror_enabled else "sinyal searah; SL ST, TP RR/liquidity") + "; market-on-touch",
             "EXIT      : fixed SL/TP" + (" atau inverse H1 EMA9/21 cross" if self.h1_exit_enabled else " (H1 exit OFF)") + "; opposite bubble cancels pending only",
             f"BATCH     : {batch_number:02d} / COIN #{batch_start:04d}–#{batch_end:04d}",
@@ -7536,57 +7510,8 @@ class TradingEngine:
                 trend_length, ema_filter_label(ema_filter_length), supertrend_atr_length, supertrend_factor,
                 len(universe), SCAN_MAX_PAIRS_PER_CYCLE, self._scan_resume_cursor,
             )
-            # The BTC H4 reference is fetched once per scan cycle, not once per
-            # altcoin. A dual /EMA pair is required because this market-regime
-            # gate is mandatory even when the per-altcoin filter is single/OFF.
             btc_h4_closed = None
-            btc_filter_status = "NEED /EMA FAST SLOW"
-            if isinstance(ema_filter_length, tuple):
-                try:
-                    btc_h4_closed = await self.rest.get_klines(
-                        BTC_EMA_FILTER_SYMBOL,
-                        "4h",
-                        self._h4_ema_history_limit(ema_filter_length),
-                        volumatic.TIMEFRAME_MS["H4"],
-                        force_refresh=False,
-                    )
-                    if btc_h4_closed is None or len(btc_h4_closed) < 3:
-                        raise RuntimeError("Riwayat H4 BTC tidak cukup.")
-                    required_bars = max(ema_filter_length)
-                    if len(btc_h4_closed) < required_bars:
-                        btc_filter_status = f"WARMUP {len(btc_h4_closed)}/{required_bars} H4"
-                    else:
-                        btc_filter_status = (
-                            f"EMA{ema_filter_length[0]}/EMA{ema_filter_length[1]} DATA READY"
-                        )
-                    log.info(
-                        "[BTC EMA] H4 reference loaded once | symbol=%s | periods=%s/%s | candles=%s | status=%s",
-                        BTC_EMA_FILTER_SYMBOL, ema_filter_length[0], ema_filter_length[1],
-                        len(btc_h4_closed), btc_filter_status,
-                    )
-                except BinanceRateLimitError as exc:
-                    self._scan_interrupted_by_cooldown = True
-                    self._scan_trigger_now = True
-                    await self._notify_binance_cooldown(
-                        exc, source="BTC H4 EMA REFERENCE", symbol=BTC_EMA_FILTER_SYMBOL
-                    )
-                    await self.reply(
-                        "⚠️ VOL / SCANNER PAUSED BEFORE BATCH\n"
-                        f"CAUSE     : BTC H4 reference tertahan REST cooldown ({self._short_duration(self._binance_cooldown_remaining())})\n"
-                        f"CURSOR    : coin #{self._scan_resume_cursor + 1:04d} belum diproses pada siklus ini\n"
-                        "DATA      : metadata universe tetap disimpan; tidak ada candle lama yang akan dipakai untuk entry\n"
-                        "RESUME    : otomatis setelah cooldown; scanner memakai candle M15 terbaru yang masih valid."
-                    )
-                    return
-                except Exception as exc:
-                    btc_h4_closed = None
-                    btc_filter_status = f"DATA UNAVAILABLE: {str(exc)[:90]}"
-                    log.exception("[BTC EMA] mandatory BTC H4 filter data unavailable; all new signals will fail closed.")
-            else:
-                log.warning(
-                    "[BTC EMA] new entries are blocked until /EMA FAST SLOW is configured; current=%s",
-                    ema_filter_label(ema_filter_length),
-                )
+            btc_filter_status = "OFF (trend H4 ALT)"
 
             await self._expire_due_pending()
             offset = self._scan_resume_cursor
@@ -7658,7 +7583,7 @@ class TradingEngine:
                             # Include all completed candles only; the last row is still forming.
                             await self._refresh_signal_trace_state(symbol, m15[:-1], trend_length)
                         h4 = await self.rest.get_klines(
-                            symbol, "4h", self._h4_ema_history_limit(ema_filter_length),
+                            symbol, "4h", volumatic.H4_TREND_HISTORY,
                             volumatic.TIMEFRAME_MS["H4"],
                         )
                         if (
@@ -7764,10 +7689,8 @@ class TradingEngine:
                         elif outcome in {"DUPLICATE", "IGNORED_TIMEFRAME", "EXCHANGE_SLOT_EXISTS"}: stats["duplicate"] += 1
                         stats["details"].append(
                             f"#{absolute_index+1:04d} {symbol} {bubble}/{direction} M15LEN{trend_length} "
-                            f"H4EMA={ema_filter_values_label(ema_filter_length, signal.get('ema_filter_value'), signal.get('ema_filter_slow_value'))} "
+                            f"H4TREND={signal.get('h4_trend')} ST={signal.get('ema_filter_value')} EMA100={signal.get('ema_filter_slow_value')} "
                             f"H1EMA={signal.get('h1_ema_filter_value')}/{signal.get('h1_ema_filter_slow_value')}({signal.get('h1_ema_filter_reason', '-')}) "
-                            f"BTCEMA={signal.get('btc_ema_fast_value')}/{signal.get('btc_ema_slow_value')} "
-                            f"BTC={signal.get('btc_ema_filter_reason', 'UNKNOWN')} "
                             f"ENTRY={signal.get('entry_price')} SL={signal.get('stop_loss')} "
                             f"TP={signal.get('take_profit')} RR={signal.get('take_profit_rr')} "
                             f"SRC={signal.get('take_profit_source')} {outcome}"[:230]
@@ -8225,8 +8148,8 @@ class TradingEngine:
                                          ema_filter_value=decimal_to_str(filter_value),
                                          ema_filter_slow_value=decimal_to_str(filter_slow_value), reason=reason)
                 await self.reply(
-                    f"⛔ SINYAL {direction} DIBLOKIR H4 EMA • {pair}\n"
-                    f"Filter: {ema_filter_values_label(filter_length, filter_value, filter_slow_value)}\n"
+                    f"⛔ SINYAL {direction} DIBLOKIR TREND H4 • {pair}\n"
+                    f"ST: {filter_value} · EMA100: {filter_slow_value}\n"
                     f"Alasan: {reason}. Tidak ada order yang dibuat."
                 )
                 return "EMA_BLOCKED"
@@ -8260,49 +8183,6 @@ class TradingEngine:
                         f"Alasan: {h1_reason}. Tidak ada order yang dibuat."
                     )
                     return "H1_EMA_BLOCKED"
-
-            btc_filter_length_raw = signal.get("btc_ema_filter_length")
-            try:
-                btc_filter_length = volumatic.normalize_ema_filter_length(btc_filter_length_raw)
-            except (TypeError, ValueError):
-                btc_filter_length = None
-            btc_fast_value = positive_decimal(signal.get("btc_ema_fast_value"))
-            btc_slow_value = positive_decimal(signal.get("btc_ema_slow_value"))
-            btc_filter_ready = bool(signal.get("btc_ema_filter_ready", False))
-            btc_filter_passed = bool(signal.get("btc_ema_filter_passed", False))
-            if not isinstance(filter_length, tuple):
-                btc_reason = "BTC_EMA_REQUIRES_DUAL_EMA_CONFIG"
-            elif btc_filter_length != filter_length:
-                btc_reason = "BTC_EMA_CONFIG_MISMATCH"
-            elif not btc_filter_ready or btc_fast_value is None or btc_slow_value is None:
-                btc_reason = str(signal.get("btc_ema_filter_reason") or "BTC_H4_EMA_NOT_READY")
-            elif not btc_filter_passed:
-                btc_reason = str(signal.get("btc_ema_filter_reason") or "BTC_H4_EMA_DIRECTION_NOT_ALIGNED")
-            else:
-                btc_reason = "OK"
-            if btc_reason != "OK":
-                await self._record_event(
-                    "SIGNAL_REJECTED_BY_BTC_H4_EMA", None,
-                    pair=pair, direction=direction,
-                    btc_ema_filter_length=(list(btc_filter_length) if isinstance(btc_filter_length, tuple) else None),
-                    btc_ema_fast_value=decimal_to_str(btc_fast_value),
-                    btc_ema_slow_value=decimal_to_str(btc_slow_value),
-                    btc_ema_filter_ready=btc_filter_ready,
-                    btc_ema_filter_passed=btc_filter_passed,
-                    btc_ema_h4_open_time_ms=signal.get("btc_ema_h4_open_time_ms"),
-                    reason=btc_reason,
-                )
-                btc_label = (
-                    f"EMA{filter_length[0]}/EMA{filter_length[1]}"
-                    if isinstance(filter_length, tuple) else "DUAL EMA NOT CONFIGURED"
-                )
-                await self.reply(
-                    f"⛔ SINYAL {direction} DIBLOKIR BTC H4 EMA • {pair}\n"
-                    f"Filter BTCUSDT.P: {btc_label}\n"
-                    f"Fast: {fmt_price(btc_fast_value)} · Slow: {fmt_price(btc_slow_value)}\n"
-                    f"Alasan: {btc_reason}. Tidak ada order yang dibuat."
-                )
-                return "BTC_EMA_BLOCKED"
 
             meta = self.symbols.get(pair)
             if meta is None:
@@ -10038,6 +9918,8 @@ class TradingEngine:
             move = exit_price - trade.fill_price if trade.direction == "LONG" else trade.fill_price - exit_price
             trade.pnl_percent = (move / trade.fill_price * Decimal("100")) if trade.fill_price > 0 else Decimal("0")
             trade.pnl_usdt = move * (trade.quantity or Decimal("0"))
+            if not trade.real_enabled:
+                trade.pnl_usdt -= (trade.fill_price + exit_price) * (trade.quantity or Decimal("0")) * PAPER_TAKER_FEE
             if trade.initial_risk is not None and trade.initial_risk > 0:
                 trade.realized_r = move / trade.initial_risk
             if trade.real_enabled and self._real_equity_baseline is not None:
@@ -10662,9 +10544,9 @@ class TradingEngine:
                 )
                 if real_route_needed:
                     PROXY_MANAGER.tick()  # REAL lane only when REAL mode/exposure needs it
-                PAPER_PROXY_MANAGER.tick() # PAPER lane: ProxyScrape-only continuous failover
                 # Local-only guard runs even while Binance REST is rate-limited.
                 await self._autostop_check()
+                await self._check_stop_balance()
                 cooldown = self._binance_cooldown_remaining()
                 if cooldown > 0:
                     self._was_in_binance_cooldown = True
@@ -12891,7 +12773,9 @@ class TradingEngine:
             if not trade.real_enabled:
                 # Paper mirrors backtest's H1-close price. Earlier local SL/TP
                 # handling removes the trade before this callback can reach it.
-                await self._finalize_trade(trade, "CLOSED", close_price, reason)
+                live = self.prices.get(symbol)
+                fresh = live is not None and int(time.time() * 1000) - live.event_time_ms < 10_000
+                await self._finalize_trade(trade, "CLOSED", live.price if fresh else close_price, reason)
             else:
                 await self.reply(
                     f"🔔 EMA H1 EXIT DETECTED • {trade.pair} {trade.direction}\n"
@@ -12971,7 +12855,24 @@ class TradingEngine:
         self._last_market_event_key[symbol] = key
         self.prices[symbol] = PriceSnapshot(symbol, price, int(event_time_ms), now_utc())
         self._check_loss_cut(symbol, price)
+        if aggregate_trade_id >= 0:
+            self._check_paper_sltp(symbol, price, int(event_time_ms))
         await self._check_signal_trace_touch(symbol, price)
+
+    def _check_paper_sltp(self, symbol: str, price: Decimal, event_time_ms: int) -> None:
+        """SL/TP paper dipicu harga transaksi live; fill di harga tick pemicu."""
+        for trade in list(self.active_trades.values()):
+            if trade.pair != symbol or trade.status != "FILLED" or trade.real_enabled or trade.trade_id in self._paper_closing:
+                continue
+            if event_time_ms < int((trade.filled_at or trade.created_at).timestamp() * 1000):
+                continue
+            reason = self._exit_by_levels(trade.direction, price, trade.stop_loss or trade.reference_sl, trade.take_profit)
+            if reason is None:
+                continue
+            self._paper_closing.add(trade.trade_id)
+            task = asyncio.create_task(self._finalize_trade(trade, "CLOSED", price, reason))
+            self._paper_close_tasks.add(task)
+            task.add_done_callback(self._paper_close_tasks.discard)
 
     async def _check_signal_trace_touch(self, symbol: str, price: Decimal) -> None:
         """Watch target retests independently while new-entry scanning is armed."""
@@ -14235,7 +14136,7 @@ class TradingEngine:
         elif arg == "off":
             self.real_mode = False
             await self._reconnect_market_ws_for_mode("/real off → PAPER")
-            await self.reply("🟡 REAL OFF untuk entry baru. Public market data kembali memakai proxy ProxyScrape PAPER; posisi REAL yang sudah ada tetap dikelola melalui REST/private WebSocket REAL dan tidak disentuh oleh proxy PAPER.")
+            await self.reply("🟡 REAL OFF untuk entry baru. PAPER dan REAL public market data sama-sama tetap memakai IP publik VPS secara DIRECT (tanpa proxy). Posisi REAL yang sudah ada tetap dikelola melalui REST/private WebSocket Binance.")
         else:
             await self.reply(f"REAL: {'ON' if self.real_mode else 'OFF'}\nGunakan /real on atau /real off.")
 
@@ -14348,8 +14249,8 @@ class TradingEngine:
 
     async def _handle_timeframe(self, text: str) -> None:
         await self.reply(
-            "Timeframe strategi tetap: sinyal M15; filter ALT/BTC H4 EMA9/21; entry gate dan forced exit H1 EMA9/21.\n"
-            "Volumatic LEN40; M15 Supertrend ATR10 Factor3; TP awal 3R dan ekstensi liquidity sampai 4R sebelum mirror.\n"
+            "Timeframe strategi tetap: sinyal M15; filter ALT H4 ST14x2.5+EMA100; entry gate dan forced exit H1 EMA9/21.\n"
+            "Volumatic LEN32; M15 Supertrend ATR14 Factor2.5; TP awal 3R dan ekstensi liquidity sampai 4R sebelum mirror.\n"
             "Arah transaksi di-mirror, SL/TP ditukar dan dipertahankan pada harga absolut setelah fill; tidak ada ST trailing."
         )
 
@@ -14368,7 +14269,7 @@ class TradingEngine:
             await self.reply(
                 "VOLUMATIC SCAN STATUS\n\n"
                 f"State: {state}\n"
-                f"Strategy: M15 Volumatic LEN40 + ALT/BTC H4 EMA9/21 + H1 EMA9/21\n"
+                f"Strategy: M15 Volumatic LEN32 + ALT H4 ST14x2.5+EMA100 + H1 EMA9/21\n"
                 "Entry: confirmed M15 bubble → mirror direction, SL/TP swap, market-on-touch\n"
                 "Exit: fixed SL/TP atau inverse H1 EMA9/21 cross; no ST trailing / M15 forced close\n"
                 f"Active positions: {positions}/{self.max_active_trades}\n"
@@ -14499,7 +14400,7 @@ class TradingEngine:
             )
             await self.reply(
                 f"🟢 Scanner ON • batch {SCAN_MAX_PAIRS_PER_CYCLE}\n"
-                "M15 Volumatic LEN40 mirror · ALT/BTC H4 EMA9/21 · H1 EMA9/21 · fixed swapped SL/TP. "
+                "M15 Volumatic LEN32 mirror · ALT H4 ST14x2.5+EMA100 · H1 EMA9/21 · fixed swapped SL/TP. "
                 "Forced exit: inverse H1 EMA9/21; bubble lawan hanya membatalkan pending. Pending tidak memakai slot."
             )
         else:
@@ -14562,7 +14463,7 @@ class TradingEngine:
 
     async def _handle_len(self, text: str) -> None:
         """Analysis parameters are fixed in strategy.py; Telegram cannot change LEN."""
-        await self.reply("LEN dikunci permanen: Volumatic M15 LEN40. Tidak dapat diubah melalui Telegram.")
+        await self.reply("LEN dikunci permanen: Volumatic M15 LEN32. Tidak dapat diubah melalui Telegram.")
 
     async def _handle_rr(self, text: str) -> None:
         """RR is fixed: 3R base, with Volume Liquidity extension up to 4R."""
@@ -14799,7 +14700,7 @@ class TradingEngine:
             st.alert = False
 
     def _check_loss_cut(self, symbol: str, price: Decimal) -> None:
-        if not LOSS_CUT_ENABLED or price <= 0:
+        if not self.loss_cut_enabled or price <= 0:
             return
         now = time.monotonic()
         if now - self._losscut_last.get(symbol, 0.0) < 1.0:
@@ -14819,12 +14720,12 @@ class TradingEngine:
             if not entry or entry <= 0:
                 continue
             adverse = (entry - price) / entry * Decimal("100") if trade.direction == "LONG" else (price - entry) / entry * Decimal("100")
-            if adverse < LOSS_CUT_PCT:
+            if adverse < self.loss_cut_pct:
                 continue
             if trade.real_enabled and self._binance_cooldown_remaining() > 0:
                 continue
             self._losscut_retry[trade.trade_id] = now + 30.0
-            log.warning("[LOSS CUT] %s %s %s floating -%.2f%% >= -%s%% | cut market", "REAL" if trade.real_enabled else "PAPER", trade.pair, trade.direction, adverse, LOSS_CUT_PCT)
+            log.warning("[LOSS CUT] %s %s %s floating -%.2f%% >= -%s%% | cut market", "REAL" if trade.real_enabled else "PAPER", trade.pair, trade.direction, adverse, self.loss_cut_pct)
             self._fc_launch(LOSS_CUT_REASON, [trade], f"{trade.pair} floating -{adverse:.2f}%")
 
     def _fc_launch(self, reason: str, victims: list[Trade], detail: str) -> None:
@@ -15347,7 +15248,7 @@ class TradingEngine:
         lines = [
             f"ACTIVE POSITIONS • {slot_count}/{self.max_active_trades}\n"
             f"PENDING SETUPS (NOT COUNTED): {pending_slots} • LIVE LIMITS (NOT COUNTED): {live_limits}\n"
-            "Strategy: M15 Volumatic LEN40 mirror + ALT/BTC H4 EMA9/21 + H1 EMA9/21\n"
+            "Strategy: M15 Volumatic LEN32 mirror + ALT H4 ST14x2.5+EMA100 + H1 EMA9/21\n"
             "Entry: confirmed bubble → mirrored side; absolute switched SL/TP\n"
             "Exit: fixed SL/TP atau inverse H1 EMA9/21; M15 opposite bubble cancels pending only\n"
             f"Permanent bans: {len(self.banned_symbols)}\n"
@@ -15510,6 +15411,67 @@ class TradingEngine:
         await self.reply(
             "\n\n".join(lines)
             + "\n\nExit v2.4.0: fixed SL/TP atau inverse H1 EMA9/21 cross; opposite M15 bubble hanya membatalkan pending setup."
+        )
+
+    async def _handle_losscut(self, text: str) -> None:
+        parts = text.split()
+        arg = parts[1].strip().lower().rstrip("%").replace(",", ".") if len(parts) > 1 else ""
+        if arg in ("on", "off"):
+            self.loss_cut_enabled = arg == "on"
+        elif arg:
+            try:
+                value = Decimal(arg)
+            except InvalidOperation:
+                value = Decimal("0")
+            if not value.is_finite() or not 0 < value < 100:
+                await self.reply("Gunakan /losscut on, /losscut off, atau /losscut 8 (persen gerak harga).")
+                return
+            self.loss_cut_pct, self.loss_cut_enabled = value, True
+        if arg:
+            await self._save_runtime_settings()
+        state = "ON" if self.loss_cut_enabled else "OFF"
+        await self.reply(f"LOSS CUT: {state} · -{self.loss_cut_pct}% gerak harga dari entry")
+
+    async def _handle_stop(self, text: str) -> None:
+        parts = text.split()
+        equity = self._autostop_equity()
+        now_text = fmt_num(equity, 4) if equity is not None else "—"
+        if len(parts) < 2:
+            current = f"{fmt_num(self.stop_balance, 2)} USDT" if self.stop_balance is not None else "OFF"
+            await self.reply(f"STOP SALDO: {current} · equity {now_text} USDT\nGunakan /stop 90, /stop 120, atau /stop off.")
+            return
+        value = parts[1].strip().lstrip("$").replace(",", ".")
+        if value.lower() == "off":
+            self.stop_balance = None
+            await self.reply("STOP SALDO: OFF")
+            return
+        try:
+            target = Decimal(value)
+        except InvalidOperation:
+            target = Decimal("0")
+        if not target.is_finite() or target <= 0:
+            await self.reply("Gunakan /stop <saldo dalam $>, contoh /stop 90.")
+            return
+        if equity is None:
+            await self.reply("Equity belum bisa dihitung (harga belum lengkap). Coba lagi sebentar.")
+            return
+        self.stop_balance, self.stop_above = target, target > equity
+        arrow = "naik ke" if self.stop_above else "turun ke"
+        await self.reply(f"STOP SALDO aktif: scan berhenti saat equity {arrow} {fmt_num(target, 2)} USDT (sekarang {now_text}).")
+
+    async def _check_stop_balance(self) -> None:
+        target = self.stop_balance
+        if target is None:
+            return
+        equity = self._autostop_equity()
+        if equity is None or (equity < target if self.stop_above else equity > target):
+            return
+        self.stop_balance = None
+        if self.scan_enabled:
+            await self._handle_scan("/scan off")
+        await self.reply(
+            f"🛑 STOP SALDO tercapai: equity {fmt_num(equity, 4)} USDT (batas {fmt_num(target, 2)}). "
+            "Scanner OFF; posisi terbuka tetap dijaga SL/TP."
         )
 
     def _autostop_source_name(self) -> str:
@@ -16051,7 +16013,7 @@ class TradingEngine:
             ("TP", "Kena TP", "harga tembus take profit"),
             ("SL", "Kena SL", "harga tembus stop loss"),
             ("EMA", "EMA H1 Cross", "H1 EMA9/21 cross berlawanan posisi, ditutup market"),
-            ("LOSSCUT", "Loss Cut", f"floating <= -{LOSS_CUT_PCT}% dipotong otomatis"),
+            ("LOSSCUT", "Loss Cut", f"floating <= -{self.loss_cut_pct}% dipotong otomatis"),
             ("WASPADA", "Forced waspada", "ATR M1 melonjak, close M5 melawan posisi"),
             ("BUBBLE", "Bubble lawan", "bubble M15 arah lawan memicu exit"),
             ("MANUAL", "Close manual", "/close manual / posisi flat di exchange tanpa TP/SL"),
@@ -16237,9 +16199,9 @@ class TradingEngine:
             f"PENDING TRACE {pending_count}   •   LIVE ENTRY ORDERS {live_limits}   •   PRICE STALE {stale_position_prices}",
             f"SCANNER {scan_line}",
             f"MODE {'MIRROR' if self.mirror_enabled else 'NORMAL'}  •  H1 EMA EXIT {'ON' if self.h1_exit_enabled else 'OFF'}  •  FORCED WASPADA {'ON' if self.fc_enabled else 'OFF'}",
-            (f"LOSS CUT ON -{LOSS_CUT_PCT}%  •  TERPOTONG {int(exit_stats['LOSSCUT'][0])}x ({exit_stats['LOSSCUT'][1]:+.4f}U)  •  TERBURUK {min((i['pnl_pct'] for i in positions_view), default=0.0):+.2f}%"
-             if LOSS_CUT_ENABLED else "LOSS CUT OFF"),
-            f"M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} · ALT/BTC H4 EMA9/21 · H1 EMA9/21",
+            (f"LOSS CUT ON -{self.loss_cut_pct}%  •  TERPOTONG {int(exit_stats['LOSSCUT'][0])}x ({exit_stats['LOSSCUT'][1]:+.4f}U)  •  TERBURUK {min((i['pnl_pct'] for i in positions_view), default=0.0):+.2f}%"
+             if self.loss_cut_enabled else "LOSS CUT OFF"),
+            f"M15 Volumatic LEN32 {'mirror' if self.mirror_enabled else 'normal'} · ALT H4 ST14x2.5+EMA100 · H1 EMA9/21",
             ("Fixed swapped SL/TP" if self.mirror_enabled else "Fixed SL ST / TP RR-liquidity") + " · inverse H1 EMA9/21 exit (/h1) · opposite bubble cancels pending only",
         ]
         if positions_view:
@@ -16397,7 +16359,7 @@ class TradingEngine:
             "VOLUMATIC STATUS\n\n"
             f"Main: {'ONLINE' if self._running else 'OFFLINE'}\n"
             f"Strategy: {volumatic.STRATEGY_NAME} {volumatic.STRATEGY_VERSION}\n"
-            f"M15 Volumatic LEN40 {'mirror' if self.mirror_enabled else 'normal'} · ALT/BTC H4 EMA9/21 · H1 EMA9/21\n"
+            f"M15 Volumatic LEN32 {'mirror' if self.mirror_enabled else 'normal'} · ALT H4 ST14x2.5+EMA100 · H1 EMA9/21\n"
             f"Entry: confirmed M15 bubble; {'arah mirror; SL/TP absolut ditukar' if self.mirror_enabled else 'arah sesuai sinyal; SL ST, TP RR/liquidity'}\nExit: fixed SL/TP{' atau inverse H1 EMA9/21' if self.h1_exit_enabled else ' (H1 exit OFF)'}; opposite bubble hanya membatalkan pending\nScanner: " + ('ON' if self.scan_enabled else ('WAITING' if self.scan_schedule_waiting else 'OFF')) + "\n"
             f"Scan schedule: {', '.join(self.scan_schedule_slots) + ' WIB' if self.scan_schedule_slots else ('ACTIVATED ' + self.scan_schedule_activated_at if self.scan_schedule_activated_at else 'OFF')}\n"
             f"Universe: {len(self.symbols)} | Market WS: {self.ws.status} | User WS: {self.user_ws.status} | Fresh prices: {fresh}\n"
@@ -16499,7 +16461,7 @@ class TradingEngine:
             "/scan schedule - jadwal scanner WIB; pilih dengan /scan schedule 1,3,6\n"
             "/timeframe - lihat timeframe dan parameter strategi yang dikunci\n"
             "/RR - lihat RR tetap (3R base, 4R liquidity extension)\n"
-            "/len - lihat LEN tetap (M15 LEN40)\n"
+            "/len - lihat LEN tetap (M15 LEN32)\n"
             "/max [angka] - batas posisi aktif Binance/PAPER\n"
             "/trade - lihat pending trace, posisi, TP/SL tetap, dan status H1 EMA exit\n"
             "/banned [PAIR ...] - tambah ban permanen; tanpa argumen tampilkan daftar\n"
@@ -16517,6 +16479,8 @@ class TradingEngine:
             "/remove TRADE_ID|PAIR - hapus record statistik (audit tetap)\n"
             "/real on|off - aktif/nonaktifkan entry baru REAL\n"
             "/autostop [persen|off|reset] - hentikan scanner saat equity turun dari peak\n"
+            "/stop [saldo$|off] - hentikan scanner saat equity mencapai nilai tersebut\n"
+            "/losscut [on|off|persen] - saklar dan nilai loss cut (default 10)\n"
             "/margin [USDT] - margin target entry baru (dipakai saat /min off)\n"
             "/min on|off - gunakan margin minimum valid Binance atau margin tetap\n"
             "/leverage [angka] - leverage entry baru\n"
@@ -16527,8 +16491,8 @@ class TradingEngine:
             "/resetstats - arsipkan lalu reset statistik trade\n"
             "/reset CONFIRM - reset history/event/catatan (tanpa mengubah posisi)\n"
             "/status - status sistem\n/help - bantuan\n\n"
-            "CONFIG FIXED: M15 Volumatic LEN40 · ALT H4 EMA9/21 · BTC H4 EMA9/21 · H1 EMA9/21 entry gate.\n"
-            "M15 Supertrend ATR10 Factor3: original TP 3R–4R liquidity extension; after mirror, direction and absolute SL/TP swap.\n"
+            "CONFIG FIXED: M15 Volumatic LEN32 · ALT H4 ST14x2.5+EMA100 · H1 EMA9/21 entry gate.\n"
+            "M15 Supertrend ATR14 Factor2.5: original TP 3R–4R liquidity extension; after mirror, direction and absolute SL/TP swap.\n"
             "Exit only fixed SL/TP or inverse H1 EMA9/21 cross. No ST trailing and no M15 opposite-bubble force close; opposite M15 bubble cancels pending setup only.\n"
             "Forced Close mode waspada (ATR M1 → close M5 0.8%) tetap aktif lewat /forced.\n"
             "/stats menampilkan rincian exit: TP, SL, forced waspada, bubble lawan, close manual."
@@ -16556,6 +16520,8 @@ class TradingEngine:
                 await self._cancel_queued_real_on()
             await self._set_real(text)
         elif command == "/autostop": await self._handle_autostop_command(text)
+        elif command == "/stop": await self._handle_stop(text)
+        elif command == "/losscut": await self._handle_losscut(text)
         elif command == "/trade": await self.show_trades()
         elif command in {"/banned", "/ban"}: await self._handle_banned(text)
         elif command in {"/unbanned", "/unban"}: await self._handle_unbanned(text)
