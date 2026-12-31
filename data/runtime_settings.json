@@ -15,7 +15,7 @@
   "h1_exit_enabled_v2": true,
   "mirror_enabled": false,
   "mtm_peak": "100.0416553047634366120056447",
-  "mtm_max_dd": "0.0152196929592376919004765",
+  "mtm_max_dd": "0.07658720361582062065063331",
   "mtm_source": "PAPER",
   "supertrend_atr_length": 14,
   "supertrend_factor": 2.5,
@@ -23,7 +23,7 @@
   "rr_min": "3",
   "rr_max": "3",
   "max_active_trades": 10,
-  "margin_usdt": "0.5",
+  "margin_usdt": "5",
   "leverage": 10,
   "min_margin_enabled": false,
   "last_processed_candles": {
@@ -544,5 +544,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-31T17:33:04.674473+00:00"
+  "updated_at": "2026-12-31T17:33:53.829067+00:00"
 }
