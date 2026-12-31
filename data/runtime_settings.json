@@ -520,12 +520,24 @@
     "M15:ZAMAUSDT": 1798734600000,
     "M15:ZBTUSDT": 1798734600000,
     "M15:ZECUSDT": 1798734600000,
-    "M15:ZENUSDT": 1798734600000
+    "M15:ZENUSDT": 1798734600000,
+    "M15:ZEREBROUSDT": 1798734600000,
+    "M15:ZESTUSDT": 1798734600000,
+    "M15:ZETAUSDT": 1798734600000,
+    "M15:ZILUSDT": 1798734600000,
+    "M15:ZKCUSDT": 1798734600000,
+    "M15:ZKPUSDT": 1798734600000,
+    "M15:ZKUSDT": 1798734600000,
+    "M15:ZORAUSDT": 1798734600000,
+    "M15:ZROUSDT": 1798734600000,
+    "M15:ZRXUSDT": 1798734600000,
+    "M15:\u725b\u6765USDT": 1798734600000,
+    "M15:\u9f99\u867eUSDT": 1798734600000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 500,
-  "scan_resume_boundary_ms": 1798732800000,
+  "scan_resume_cursor": 0,
+  "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2026-12-31T16:35:01.483571+00:00"
+  "updated_at": "2026-12-31T16:35:24.578726+00:00"
 }
