@@ -588,3 +588,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T19:30:00.139465+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DATAIPUSDT LONG — CANCELED
+- Trade ID: `DATAIPUSDT-20270102-023129-AE2982`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T19:31:29.766810+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
