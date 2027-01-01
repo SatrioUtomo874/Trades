@@ -84,3 +84,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T02:00:24.347353+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## VELVETUSDT SHORT — CANCELED
+- Trade ID: `VELVETUSDT-20270101-093102-5DA97D`
+- Timeframe: M15 | Signal: RED
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T02:31:02.816385+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
