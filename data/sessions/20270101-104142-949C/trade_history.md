@@ -624,3 +624,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T20:15:02.318743+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DYMUSDT LONG — CANCELED
+- Trade ID: `DYMUSDT-20270102-032019-E855F9`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T20:20:22.340338+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
