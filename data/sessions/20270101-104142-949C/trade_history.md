@@ -144,3 +144,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T10:35:31.823321+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## SEIUSDT LONG — EXPIRED
+- Trade ID: `SEIUSDT-20270101-170047-0DD539`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T10:45:00.148455+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
