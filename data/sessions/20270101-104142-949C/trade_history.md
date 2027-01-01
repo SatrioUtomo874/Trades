@@ -522,3 +522,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:31:43.112625+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## EDGEUSDT LONG — EXPIRED
+- Trade ID: `EDGEUSDT-20270102-000727-BD32AB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:45:00.198140+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
