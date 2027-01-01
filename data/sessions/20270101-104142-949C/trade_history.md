@@ -684,3 +684,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T20:45:51.041979+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## REZUSDT LONG — CANCELED
+- Trade ID: `REZUSDT-20270102-034600-782F9D`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T20:46:00.858253+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
