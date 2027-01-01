@@ -516,3 +516,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:30:00.901276+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## XMRUSDT LONG — CANCELED
+- Trade ID: `XMRUSDT-20270102-003141-CDFDBF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:31:43.112625+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
