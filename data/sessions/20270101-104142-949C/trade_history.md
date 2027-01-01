@@ -450,3 +450,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:08:06.913059+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BERAUSDT LONG — EXPIRED
+- Trade ID: `BERAUSDT-20270101-233033-C956DD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:15:00.130698+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## MYXUSDT LONG — EXPIRED
+- Trade ID: `MYXUSDT-20270101-233108-7740D6`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:15:00.397937+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ORDIUSDT LONG — EXPIRED
+- Trade ID: `ORDIUSDT-20270101-233111-5D8C95`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:15:00.743105+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
