@@ -138,3 +138,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T10:16:40.472053+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## TOWNSUSDT LONG — CANCELED
+- Trade ID: `TOWNSUSDT-20270101-173531-99E70A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T10:35:31.823321+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
