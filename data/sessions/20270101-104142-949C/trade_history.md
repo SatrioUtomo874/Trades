@@ -480,3 +480,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:17:04.904702+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FIDAUSDT LONG — CANCELED
+- Trade ID: `FIDAUSDT-20270102-001727-BEE236`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:17:28.243424+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
