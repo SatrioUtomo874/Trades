@@ -282,3 +282,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T14:15:00.608857+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## 1000CATUSDT LONG — CANCELED
+- Trade ID: `1000CATUSDT-20270101-211516-3BB1CD`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T14:20:05.653951+00:00 | Reason: FORCED_CLOSE_ALT_SPIKE
