@@ -414,3 +414,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T16:31:03.916719+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## AXLUSDT LONG — EXPIRED
+- Trade ID: `AXLUSDT-20270101-230107-3F247A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T16:45:01.151647+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
