@@ -198,3 +198,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T11:16:01.836732+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MASKUSDT LONG — EXPIRED
+- Trade ID: `MASKUSDT-20270101-180028-9F038A`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T11:45:00.621378+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
