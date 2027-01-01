@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "timeframe": "M15",
-  "trend_length": 32,
+  "trend_length": 40,
   "len_override": null,
   "ema_filter_length": [
     9,
@@ -17,8 +17,8 @@
   "mtm_peak": "100.5359943960947001831089487",
   "mtm_max_dd": "6.13113797478259049011391338",
   "mtm_source": "PAPER",
-  "supertrend_atr_length": 14,
-  "supertrend_factor": 2.5,
+  "supertrend_atr_length": 10,
+  "supertrend_factor": 3.0,
   "rr_target": "3",
   "rr_min": "3",
   "rr_max": "3",
@@ -27,12 +27,12 @@
   "leverage": 1,
   "min_margin_enabled": false,
   "last_processed_candles": {
-    "M15:0GUSDT": 1798803000000,
-    "M15:1000000MOGUSDT": 1798801200000,
+    "M15:0GUSDT": 1798805700000,
+    "M15:1000000MOGUSDT": 1798805700000,
     "M15:1000BONKUSDT": 1798805700000,
     "M15:1000CATUSDT": 1798805700000,
     "M15:1000CHEEMSUSDT": 1798805700000,
-    "M15:1000FLOKIUSDT": 1798804800000,
+    "M15:1000FLOKIUSDT": 1798805700000,
     "M15:1000LUNCUSDT": 1798805700000,
     "M15:1000PEPEUSDT": 1798805700000,
     "M15:1000RATSUSDT": 1798805700000,
@@ -545,5 +545,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2027-01-01T12:22:43.059103+00:00"
+  "updated_at": "2027-01-01T12:23:30.423780+00:00"
 }
