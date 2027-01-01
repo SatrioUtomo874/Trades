@@ -24,7 +24,7 @@
   "rr_max": "3",
   "max_active_trades": 10,
   "margin_usdt": "5",
-  "leverage": 10,
+  "leverage": 1,
   "min_margin_enabled": false,
   "last_processed_candles": {
     "M15:0GUSDT": 1798776000000,
@@ -545,5 +545,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2027-01-01T04:11:50.815072+00:00"
+  "updated_at": "2027-01-01T04:12:43.933330+00:00"
 }
