@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2027-01-01T01:10:00.123900+00:00",
+  "updated_at": "2027-01-01T01:10:00.662110+00:00",
   "active_trades": [
     {
       "trade_id": "COLLECTUSDT-20270101-003051-ABC35D",
@@ -1384,8 +1384,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2027-01-01T01:09:59.772592+00:00",
-      "entry_trigger_price": "12.409",
+      "entry_triggered_at": "2027-01-01T01:10:00.398079+00:00",
+      "entry_trigger_price": "12.407",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
