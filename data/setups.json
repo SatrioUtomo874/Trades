@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2027-01-01T02:55:03.070924+00:00",
+  "updated_at": "2027-01-01T03:00:00.061355+00:00",
   "active_trades": [
     {
       "trade_id": "COLLECTUSDT-20270101-003051-ABC35D",
@@ -53,9 +53,9 @@
       "ema_exit_slow_length": 21,
       "ema_exit_config_source": "V2_4_H1_EMA9_21",
       "ema_exit_state": "ACTIVE",
-      "ema_exit_last_open_ms": 1798765200000,
-      "ema_exit_last_fast": "0.042288059416406815",
-      "ema_exit_last_slow": "0.04156901600941742",
+      "ema_exit_last_open_ms": 1798768800000,
+      "ema_exit_last_fast": "0.04225044753312545",
+      "ema_exit_last_slow": "0.041617287281288565",
       "ema_exit_last_close": null,
       "ema_exit_ignore_cross_until_ms": 0,
       "ema_exit_trigger_close_ms": null,
