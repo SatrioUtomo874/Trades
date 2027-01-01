@@ -594,3 +594,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T19:31:29.766810+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## KATUSDT LONG — CANCELED
+- Trade ID: `KATUSDT-20270102-023259-608595`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T19:33:00.161961+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
