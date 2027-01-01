@@ -510,3 +510,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:24:46.474639+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ONUSDT LONG — EXPIRED
+- Trade ID: `ONUSDT-20270101-234813-28F87C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:30:00.901276+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
