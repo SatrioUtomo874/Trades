@@ -384,3 +384,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T16:15:00.052822+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## ANIMEUSDT LONG — CANCELED
+- Trade ID: `ANIMEUSDT-20270101-233023-97604C`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T16:30:23.907624+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## BABYUSDT LONG — CANCELED
+- Trade ID: `BABYUSDT-20270101-233031-E210B8`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T16:30:32.211673+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
