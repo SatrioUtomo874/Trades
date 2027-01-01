@@ -600,3 +600,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T19:33:00.161961+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ASRUSDT LONG — CANCELED
+- Trade ID: `ASRUSDT-20270102-024528-A5C335`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T19:45:29.410816+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
