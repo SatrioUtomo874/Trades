@@ -666,3 +666,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T20:36:01.520815+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ANIMEUSDT LONG — EXPIRED
+- Trade ID: `ANIMEUSDT-20270102-030410-8990AB`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T20:45:00.136873+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
