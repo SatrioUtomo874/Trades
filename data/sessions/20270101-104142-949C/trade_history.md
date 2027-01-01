@@ -192,3 +192,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T11:15:40.687134+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## XTZUSDT LONG — CANCELED
+- Trade ID: `XTZUSDT-20270101-181601-7568DF`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T11:16:01.836732+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
