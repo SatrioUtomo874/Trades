@@ -150,3 +150,15 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T10:45:00.148455+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## DYDXUSDT LONG — CANCELED
+- Trade ID: `DYDXUSDT-20270101-174541-DAAC80`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T10:45:41.612023+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FIDAUSDT LONG — CANCELED
+- Trade ID: `FIDAUSDT-20270101-174544-9A76A0`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T10:45:44.723789+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
