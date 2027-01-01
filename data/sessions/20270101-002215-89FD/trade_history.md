@@ -72,3 +72,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T01:46:00.818322+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## CHIPUSDT LONG — EXPIRED
+- Trade ID: `CHIPUSDT-20270101-081524-B32D6E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T02:00:00.135570+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
