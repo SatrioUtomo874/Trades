@@ -606,3 +606,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T19:45:29.410816+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## STRKUSDT LONG — CANCELED
+- Trade ID: `STRKUSDT-20270102-024643-185851`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T19:46:44.190805+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
