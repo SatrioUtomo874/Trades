@@ -492,3 +492,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:17:37.595390+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## LUNA2USDT LONG — CANCELED
+- Trade ID: `LUNA2USDT-20270102-001847-402CA1`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:18:48.125884+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
