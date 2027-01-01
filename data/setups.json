@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2027-01-01T11:25:03.871442+00:00",
+  "updated_at": "2027-01-01T11:30:03.348568+00:00",
   "active_trades": [
     {
       "trade_id": "CTKUSDT-20270101-110205-296158",
@@ -1384,8 +1384,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2027-01-01T11:25:03.121883+00:00",
-      "entry_trigger_price": "0.21775",
+      "entry_triggered_at": "2027-01-01T11:30:02.486205+00:00",
+      "entry_trigger_price": "0.2178",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
@@ -1512,8 +1512,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2027-01-01T11:25:03.363883+00:00",
-      "entry_trigger_price": "0.20965785",
+      "entry_triggered_at": "2027-01-01T11:30:02.739086+00:00",
+      "entry_trigger_price": "0.20960019",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
