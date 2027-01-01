@@ -396,3 +396,21 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T16:30:32.211673+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ENAUSDT LONG — CANCELED
+- Trade ID: `ENAUSDT-20270101-233044-677F97`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T16:30:45.786819+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## IMXUSDT LONG — CANCELED
+- Trade ID: `IMXUSDT-20270101-233053-2379C5`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T16:30:54.916889+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## MIRAUSDT LONG — CANCELED
+- Trade ID: `MIRAUSDT-20270101-233103-0E01D2`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T16:31:03.916719+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
