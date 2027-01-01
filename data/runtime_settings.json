@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "timeframe": "M15",
-  "trend_length": 40,
+  "trend_length": 32,
   "len_override": null,
   "ema_filter_length": [
     9,
@@ -32,5 +32,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2027-01-01T03:42:15.381335+00:00"
+  "updated_at": "2027-01-01T03:42:23.346353+00:00"
 }
