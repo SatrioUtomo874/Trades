@@ -498,3 +498,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:18:48.125884+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## METISUSDT LONG — CANCELED
+- Trade ID: `METISUSDT-20270102-001901-342CB7`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:19:02.177867+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
