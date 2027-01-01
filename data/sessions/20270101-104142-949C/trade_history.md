@@ -468,3 +468,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:15:00.743105+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## AGLDUSDT LONG — CANCELED
+- Trade ID: `AGLDUSDT-20270102-001516-00425E`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:15:17.695262+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
