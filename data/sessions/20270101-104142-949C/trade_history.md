@@ -486,3 +486,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:17:28.243424+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## FORMUSDT LONG — CANCELED
+- Trade ID: `FORMUSDT-20270102-001737-A09A43`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:17:37.595390+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
