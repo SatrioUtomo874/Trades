@@ -504,3 +504,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:19:02.177867+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
+## ZKPUSDT LONG — CANCELED
+- Trade ID: `ZKPUSDT-20270102-002444-0732F4`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T17:24:46.474639+00:00 | Reason: MAX_ACTIVE_POSITIONS_REACHED
