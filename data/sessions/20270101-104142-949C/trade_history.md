@@ -528,3 +528,9 @@
 - Entry: None | Exit: None
 - PnL: None USDT (None%) | R: None
 - Closed: 2027-01-01T17:45:00.198140+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
+## QTUMUSDT LONG — EXPIRED
+- Trade ID: `QTUMUSDT-20270102-002002-E0CF00`
+- Timeframe: M15 | Signal: BLUE
+- Entry: None | Exit: None
+- PnL: None USDT (None%) | R: None
+- Closed: 2027-01-01T18:00:00.081220+00:00 | Reason: SIGNAL_TRACE_EXPIRED_4_M15_CANDLES
