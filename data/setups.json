@@ -1,7 +1,7 @@
 {
   "strategy": "VOLUMATIC_TREND",
   "version": "2.4.0",
-  "updated_at": "2027-01-01T17:20:52.748834+00:00",
+  "updated_at": "2027-01-01T17:22:02.447092+00:00",
   "active_trades": [
     {
       "trade_id": "CROSSUSDT-20270101-193121-CCCF07",
@@ -1384,8 +1384,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2027-01-01T17:20:52.365956+00:00",
-      "entry_trigger_price": "0.07701",
+      "entry_triggered_at": "2027-01-01T17:22:02.437779+00:00",
+      "entry_trigger_price": "0.07706",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
@@ -1640,8 +1640,8 @@
       "exchange_adopted": false,
       "exchange_adoption_source": null,
       "real_intent": false,
-      "entry_triggered_at": "2027-01-01T17:20:04.339263+00:00",
-      "entry_trigger_price": "0.5661",
+      "entry_triggered_at": "2027-01-01T17:22:02.179991+00:00",
+      "entry_trigger_price": "0.56603188",
       "strategy_name": "VOLUMATIC_TREND",
       "strategy_version": "2.4.0",
       "entry_touch_armed": true,
