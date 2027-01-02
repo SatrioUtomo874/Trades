@@ -194,7 +194,7 @@ AUTOSTOP_PERSIST_SECONDS = 60.0
 STATS_REFRESH_SECONDS = 15.0  # Telegram dashboard refresh; uses local caches only
 MEMORY_SOFT_LIMIT_MB = float(os.getenv("MEMORY_SOFT_LIMIT_MB", "360") or "360")
 
-DEFAULT_MARGIN_USDT = Decimal(os.getenv("DEFAULT_MARGIN_USDT", "0.5") or "0.5")
+DEFAULT_MARGIN_USDT = Decimal(os.getenv("DEFAULT_MARGIN_USDT", "0.55") or "0.55")
 DEFAULT_LEVERAGE = int(os.getenv("DEFAULT_LEVERAGE", "10") or "10")
 SIM_START_BALANCE = Decimal(os.getenv("SIM_START_BALANCE", "100") or "100")
 PAPER_TAKER_FEE = Decimal(os.getenv("PAPER_TAKER_FEE_PCT", "0.05") or "0.05") / Decimal("100")
@@ -211,7 +211,7 @@ MARKET_ENTRY_PROTECTION_ATTEMPTS = 3
 MARKET_ENTRY_MAX_PRESEND_ATTEMPTS = 3
 LEVERAGE_CACHE_SECONDS = 900.0
 QTY_FILTER_CODES = (-1013, -1111, -4004, -4005, -4164)
-MAX_ACTIVE_TRADES = max(1, int(os.getenv("MAX_ACTIVE_TRADES", "100") or "100"))
+MAX_ACTIVE_TRADES = max(1, int(os.getenv("MAX_ACTIVE_TRADES", "10") or "10"))
 SCAN_MAX_PAIRS_PER_CYCLE = 50
 UNIVERSE_REFRESH_SECONDS = 60 * 60  # refresh symbol/filter metadata hourly; retain cache during recovery
 SCAN_PAIR_DELAY_SECONDS = float(os.getenv("SCAN_PAIR_DELAY_SECONDS", "0.15") or "0.15")
@@ -4010,6 +4010,22 @@ class BinanceRealClient:
         payload = await self._request("DELETE", "/fapi/v1/algoOrder", params)
         if not isinstance(payload, dict):
             raise BinanceAPIError("Respons cancel Algo Order Binance tidak valid.", endpoint="/fapi/v1/algoOrder")
+        return payload
+
+    async def place_limit_entry(
+        self, *, symbol: str, side: str, quantity: Decimal, price: Decimal,
+        position_side: str, client_order_id: str,
+    ) -> dict[str, Any]:
+        params: dict[str, Any] = {
+            "symbol": symbol, "side": side, "type": "LIMIT", "timeInForce": "GTC",
+            "quantity": format_qty(quantity), "price": decimal_to_str(price),
+            "newClientOrderId": client_order_id, "newOrderRespType": "RESULT",
+        }
+        if position_side:
+            params["positionSide"] = position_side
+        payload = await self._request("POST", "/fapi/v1/order", params)
+        if not isinstance(payload, dict):
+            raise BinanceAPIError("Respons limit entry Binance tidak valid.", endpoint="/fapi/v1/order")
         return payload
 
     async def place_market_entry(
@@ -8379,8 +8395,7 @@ class TradingEngine:
             else:
                 trade.quantity = (trade.target_notional or (trade.margin_usdt * trade.leverage)) / trade.entry
                 trade.actual_notional = trade.quantity * trade.entry
-            # No exchange order is created here. REAL setups only store the entry
-            # level; the WebSocket price watch sends one MARKET order on touch.
+            # REAL: LIMIT dikirim setelah pesan sinyal, atau saat level tersentuh.
             trade.real_enabled = False
             trade.real_intent = bool(self.real_mode)
             trade.real_state = "REAL_WAITING_TRIGGER" if trade.real_intent else "PAPER_PENDING"
@@ -8390,7 +8405,7 @@ class TradingEngine:
             try:
                 await self._record_event(
                     "M15_ENTRY_PENDING_CREATED", trade,
-                    order_type="MARKET_ON_TOUCH" if trade.real_intent else "PAPER_TOUCH",
+                    order_type="LIMIT_GTC" if trade.real_intent else "PAPER_TOUCH",
                     signal_mode="CONFIRMED_M15_NEXT_OPEN",
                     entry=decimal_to_str(trade.entry), stop_loss=decimal_to_str(trade.stop_loss),
                     take_profit=decimal_to_str(trade.take_profit),
@@ -8413,7 +8428,7 @@ class TradingEngine:
                     f"H4 EMA: {ema_filter_values_label(trade.ema_filter_length, trade.ema_filter_value, trade.ema_filter_slow_value)}\n"
                     f"H1 EMA: {ema_filter_values_label(trade.ema_filter_length, h1_fast_value, h1_slow_value)}\n"
                     f"Entry level (next M15 OPEN): {fmt_price(trade.entry)}\n"
-                    f"Eksekusi: {'MARKET saat harga menyentuh level (dipantau WebSocket)' if trade.real_intent else 'PAPER saat harga menyentuh level'}\n"
+                    f"Eksekusi: {'LIMIT GTC di level entry' if trade.real_intent else 'PAPER saat harga menyentuh level'}\n"
                     + (f"MIRROR: {trade.signal_direction} → {trade.direction}\n" if trade.mirror_trade else f"MODE: NORMAL • {trade.direction}\n") +
                     f"SL fixed: {fmt_price(trade.stop_loss)} • TP fixed: {fmt_price(trade.take_profit)}\n"
                     f"Effective RR from reference entry: 1:{fmt_num(trade.take_profit_rr, 3)}\n"
@@ -8457,6 +8472,9 @@ class TradingEngine:
                     trade.entry_cross_from = "ABOVE" if observed > trade.entry else "BELOW"
             else:
                 marketable_now = observed is not None and (observed <= trade.entry if direction == "LONG" else observed >= trade.entry)
+            if trade.real_intent and observed is not None:
+                if observed >= trade.entry if direction == "LONG" else observed <= trade.entry:
+                    marketable_now = True
             if marketable_now:
                 if trade.real_intent:
                     self._schedule_market_entry(trade, observed, "SIGNAL_TIME_TOUCH")
@@ -8573,6 +8591,22 @@ class TradingEngine:
                 except Exception as exc:
                     log.warning("[SCAN OFF] deferred pending cleanup %s belum terkonfirmasi: %s", trade.pair, exc)
 
+    @staticmethod
+    def _is_resting_limit(trade: Trade) -> bool:
+        return bool(
+            trade.status == "PENDING" and trade.real_enabled
+            and not trade.entry_order_terminal and not trade.exchange_adopted
+        )
+
+    async def _cancel_resting_limit(self, trade: Trade, reason: str) -> None:
+        if not self._is_resting_limit(trade) or trade.entry_inflight:
+            return
+        try:
+            await self._cancel_pending_trade(trade, reason)
+        except Exception as exc:
+            trade.real_state = "REAL_CANCEL_UNKNOWN"  # diulang oleh rekonsiliasi
+            log.warning("[LIMIT] cancel %s belum terkonfirmasi: %s", trade.pair, exc)
+
     async def _abort_market_entry(self, trade: Trade, rejection: MarketEntryRejected) -> None:
         if trade.status != "PENDING":
             return
@@ -8654,7 +8688,7 @@ class TradingEngine:
         uncertain_entry = next((
             other for other in self.active_trades.values()
             if other is not trade and other.status == "PENDING" and other.real_intent and other.real_enabled
-            and (other.real_submit_ambiguous or other.real_state in {"REAL_SUBMITTING", "REAL_SUBMIT_UNKNOWN", "REAL_PENDING"})
+            and (other.real_submit_ambiguous or other.real_state in {"REAL_SUBMITTING", "REAL_SUBMIT_UNKNOWN"})
         ), None)
         if uncertain_entry is not None:
             raise MarketEntryRejected(
@@ -8692,7 +8726,10 @@ class TradingEngine:
                     f"{trade.pair} masih punya posisi Binance; entry baru diblokir untuk mencegah order ganda.",
                 )
 
-        live_position_count = self._count_active_binance_positions(account_positions)
+        live_position_count = self._count_active_binance_positions(account_positions) + sum(
+            1 for other in self.active_trades.values()
+            if other is not trade and self._is_resting_limit(other)
+        )
         if live_position_count >= self.max_active_trades:
             await self._record_event(
                 "ENTRY_BLOCKED_MAX_ACTIVE_POSITIONS", trade,
@@ -8746,18 +8783,21 @@ class TradingEngine:
                 "PRICE_BEYOND_SL_BEFORE_ENTRY",
                 f"Harga {fmt_price(live)} sudah melewati SL {fmt_price(stop)}; setup dibatalkan.",
             )
+        meta = self.symbols.get(trade.pair)
+        tick = meta.tick_size if meta is not None else Decimal(str(filters.get("tick_size") or "0"))
+        limit_price = (quantized_price if direction == "LONG" else quantized_price_ceiling)(trade.entry, tick)
         symbol_max = Decimal(str(filters.get("max_notional") or "0"))
         if leverage_max_notional is not None:
             filters["max_notional"] = min(symbol_max, leverage_max_notional) if symbol_max > 0 else leverage_max_notional
         if trade.min_margin_mode:
             quantity, notional, minimum_margin, reason = compute_minimum_order(
-                live, trade.leverage, filters, sizing_available, leverage_max_notional
+                limit_price, trade.leverage, filters, sizing_available, leverage_max_notional
             )
             if quantity is None or notional is None or minimum_margin is None:
                 raise MarketEntryRejected("MIN_MARGIN_REJECTED", f"Minimum margin ditolak: {reason}")
             trade.margin_usdt, trade.target_notional = minimum_margin, notional
         else:
-            quantity, reason = compute_quantity(live, trade.margin_usdt, trade.leverage, filters, sizing_available)
+            quantity, reason = compute_quantity(limit_price, trade.margin_usdt, trade.leverage, filters, sizing_available)
             if quantity is None:
                 raise MarketEntryRejected(
                     "SIZE_REJECTED",
@@ -8765,10 +8805,6 @@ class TradingEngine:
                     f"{REAL_NOTIONAL_MIN_RATIO * 100:.0f}–{REAL_NOTIONAL_MAX_RATIO * 100:.0f}% dari target; "
                     "order ditolak bila aturan LOT_SIZE memaksa margin terlalu jauh.",
                 )
-        market_cap = Decimal(str(filters.get("market_max_qty") or "0"))
-        if market_cap > 0 and quantity > market_cap:
-            raise MarketEntryRejected("QTY_ABOVE_MARKET_MAX", f"Qty {format_qty(quantity)} melebihi batas MARKET {format_qty(market_cap)}.")
-
         # Last synchronous safety gate immediately before committing the
         # MARKET submission. /scan off and /banned update their gates before this
         # execution lock, so a preflight already in progress is stopped here.
@@ -8787,7 +8823,7 @@ class TradingEngine:
         identity = f"{trade.pair}|{direction}|M15|{int(trade.signal_time.timestamp() * 1000)}|MARKET"
         trade.entry_client_order_id = "VT" + hashlib.sha256(identity.encode("utf-8")).hexdigest()[:28]
         trade.quantity = quantity
-        trade.actual_notional = quantity * live
+        trade.actual_notional = quantity * limit_price
         # Synchronous commit point: from here on an exchange order may exist, so
         # the trade is REAL, matched by clientOrderId, and never POSTed again.
         trade.real_enabled = True
@@ -8800,8 +8836,8 @@ class TradingEngine:
         response: dict[str, Any] | None = None
         error: Exception | None = None
         try:
-            response = await self.real.place_market_entry(
-                symbol=trade.pair, side=trade.entry_side, quantity=quantity,
+            response = await self.real.place_limit_entry(
+                symbol=trade.pair, side=trade.entry_side, quantity=quantity, price=limit_price,
                 position_side=trade.position_side, client_order_id=trade.entry_client_order_id,
             )
         except BinanceRateLimitError as exc:
@@ -8830,7 +8866,7 @@ class TradingEngine:
             except BinanceAPIError as lookup_exc:
                 if lookup_exc.code == -2013 and definitive:
                     self._revert_unsent_entry(trade)
-                    raise MarketEntryRejected("BINANCE_MARKET_REJECTED", str(error)[:400]) from error
+                    raise MarketEntryRejected("BINANCE_LIMIT_REJECTED", str(error)[:400]) from error
                 response = None
             except Exception:
                 response = None
@@ -8839,10 +8875,10 @@ class TradingEngine:
                 trade.real_state = "REAL_SUBMIT_UNKNOWN"
                 trade.real_error = str(error)[:500]
                 await self._save_active_state()
-                log.warning("[ENTRY] %s hasil POST market tidak pasti; hanya lookup clientOrderId=%s, tidak ada POST ulang | %s",
+                log.warning("[ENTRY] %s hasil POST limit tidak pasti; hanya lookup clientOrderId=%s, tidak ada POST ulang | %s",
                             trade.pair, trade.entry_client_order_id, error)
                 await self.reply(
-                    "╔══ VOL / REAL MARKET ENTRY ══╗\n"
+                    "╔══ VOL / REAL LIMIT ENTRY ══╗\n"
                     f"PAIR      : {trade.pair} · {trade.direction}\n"
                     f"CLIENT ID : {trade.entry_client_order_id}\n"
                     "STATE     : ACK BINANCE BELUM PASTI\n"
@@ -8868,7 +8904,7 @@ class TradingEngine:
         if response.get("orderId") is not None:
             trade.entry_order_id = int(response["orderId"])
         # RESULT normally carries the final MARKET state; confirm by GET if not.
-        if status not in terminal_states or (status == "FILLED" and avg <= 0):
+        if status not in terminal_states | {"NEW"} or (status == "FILLED" and avg <= 0):
             for _ in range(3):
                 try:
                     polled = await self.real.get_order(
@@ -8911,8 +8947,7 @@ class TradingEngine:
         if status in terminal_states:
             self._revert_unsent_entry(trade)
             raise MarketEntryRejected(f"BINANCE_MARKET_{status}", f"Order market berakhir {status} tanpa eksekusi.")
-        # Unexpected live MARKET order without execution: keep it as a REAL pending
-        # order; the existing reconcile path polls it by clientOrderId.
+        # LIMIT belum terisi: direkonsiliasi lewat user stream / polling.
         trade.real_state = "REAL_PENDING"
         await self._save_active_state()
 
@@ -10020,6 +10055,10 @@ class TradingEngine:
                 await self._save_active_state()
                 log.info("[REAL] %s GTC REST protection cleared; one-hour expiry handling resumed", trade.pair)
 
+            if self._autostop_triggered and self._is_resting_limit(trade):
+                await self._cancel_resting_limit(trade, "AUTOSTOP_BEFORE_ENTRY")
+                continue
+
             if trade.status == "PENDING" and now >= trade.expires_at:
                 if trade.real_enabled:
                     cooldown_active = self._binance_cooldown_remaining() > 0
@@ -10788,9 +10827,8 @@ class TradingEngine:
                 or trade.status != "PENDING"
                 or (trade.signal_direction or ("LONG" if trade.signal == "BLUE" else "SHORT")) == direction
                 or trade.entry_inflight
-                or trade.real_enabled
                 or trade.exchange_adopted
-                or bool(trade.entry_order_id or trade.entry_client_order_id)
+                or (not trade.real_enabled and bool(trade.entry_order_id or trade.entry_client_order_id))
             ):
                 continue
             old_bubble_time = trade.bubble_time or (
@@ -10800,7 +10838,12 @@ class TradingEngine:
             expiry_ms = int(trade.expires_at.timestamp() * 1000)
             if bubble_time_ms <= old_bubble_ms or bubble_time_ms >= expiry_ms:
                 continue  # only an opposite bubble formed inside the trace's own one-hour window cancels it
-            await self._cancel_pending_trade(trade, "SIGNAL_TRACE_OPPOSITE_BUBBLE")
+            if trade.real_enabled:
+                await self._cancel_resting_limit(trade, "SIGNAL_TRACE_OPPOSITE_BUBBLE")
+                if trade.status == "PENDING":
+                    continue
+            else:
+                await self._cancel_pending_trade(trade, "SIGNAL_TRACE_OPPOSITE_BUBBLE")
             await self._record_event(
                 "SIGNAL_TRACE_CANCELED_OPPOSITE_BUBBLE", None, pair=pair,
                 old_direction=(trade.signal_direction or ("LONG" if trade.signal == "BLUE" else "SHORT")), new_direction=direction,
@@ -12896,6 +12939,13 @@ class TradingEngine:
         now = now_utc()
         for trade in list(self.active_trades.values()):
             if (
+                trade.pair == symbol and self._is_resting_limit(trade)
+                and not trade.pending_cancel_reason and trade.take_profit is not None
+                and (price >= trade.take_profit if trade.direction == "LONG" else price <= trade.take_profit)
+            ):
+                await self._cancel_resting_limit(trade, "TP_REACHED_BEFORE_LIMIT_FILL")
+                continue
+            if (
                 trade.pair != symbol or trade.status != "PENDING"
                 or trade.entry_inflight or trade.real_enabled or trade.entry_touch_missed
                 or trade.pending_cancel_reason == "SCANNER_OFF"
@@ -12971,7 +13021,7 @@ class TradingEngine:
             await self._record_event(
                 "M15_SIGNAL_TRACE_TOUCHED", trade,
                 entry_price=decimal_to_str(target), live_price=decimal_to_str(price),
-                execution="MARKET" if trade.real_intent else "PAPER_MARKET_SIM",
+                execution="LIMIT" if trade.real_intent else "PAPER_MARKET_SIM",
             )
             if trade.real_intent:
                 self._schedule_market_entry(trade, price, volumatic.SIGNAL_MODE)
@@ -13992,6 +14042,10 @@ class TradingEngine:
                 "REAL_PARTIAL_TERMINAL" if terminal else
                 ("REAL_EXCHANGE_ADOPTED_PARTIAL" if trade.exchange_adopted else "REAL_PARTIALLY_FILLED")
             )
+            if not trade.exchange_adopted and trade.status == "FILLED":
+                task = asyncio.create_task(self._install_protection_now(trade), name=f"protect-{trade.pair}")
+                self._entry_tasks.add(task)
+                task.add_done_callback(self._entry_tasks.discard)
             if terminal:
                 trade.pending_cancel_reason = None
             elif trade.expires_at <= now_utc() and not trade.preserve_gtc_after_cooldown:
@@ -14104,6 +14158,14 @@ class TradingEngine:
             account_snapshot = await self.real.get_account_info()
             all_open_orders = await self.real.get_open_orders(None)
             await self.real.get_account_config()
+            known_ids = {t.entry_client_order_id for t in self.active_trades.values() if t.entry_client_order_id}
+            for row in list(all_open_orders):
+                client_id = str(row.get("clientOrderId") or "")
+                if not client_id.startswith("VT") or client_id in known_ids or str(row.get("type")) != "LIMIT":
+                    continue
+                await self.real.cancel_order(normalize_symbol(str(row.get("symbol"))), client_order_id=client_id)
+                all_open_orders.remove(row)
+                log.warning("[REAL ON] limit entry yatim dibatalkan: %s", row.get("symbol"))
             balance_baseline_created = False
             if self._real_equity_baseline is None:
                 balance_rows = await self.real.get_futures_balance()
@@ -14142,7 +14204,7 @@ class TradingEngine:
             await self._save_runtime_settings()
             await self._save_real_guard_checkpoint()
             await self.reply(
-                "🟢 REAL ON. Entry baru: satu MARKET order dikirim segera saat harga retest menyentuh close candle visual bubble M15. Tidak ada LIMIT entry. Harga fill mengikuti average fill Binance.\n"
+                "🟢 REAL ON. Entry baru: LIMIT GTC di level entry M15. Bila harga masih di sisi seberang, LIMIT dikirim saat level tersentuh.\n"
                 f"Live snapshot : {adopted_positions} posisi · {adopted_orders} open order dimuat dari Binance.\n"
                 f"Equity baseline: {'baru diambil dari Binance' if balance_baseline_created else 'checkpoint lokal dipertahankan'}; selanjutnya dihitung lokal dari PnL + floating.\n"
                 f"Private User Data WS: {self.user_ws.status}. ORDER_TRADE_UPDATE + ACCOUNT_UPDATE menjaga /trade realtime; /trade tidak memanggil REST.\n"
@@ -14151,6 +14213,8 @@ class TradingEngine:
         elif arg == "off":
             self.real_mode = False
             await self._reconnect_market_ws_for_mode("/real off → PAPER")
+            for trade in list(self.active_trades.values()):
+                await self._cancel_resting_limit(trade, "REAL_OFF")
             await self.reply("🟡 REAL OFF untuk entry baru. PAPER dan REAL public market data sama-sama tetap memakai IP publik VPS secara DIRECT (tanpa proxy). Posisi REAL yang sudah ada tetap dikelola melalui REST/private WebSocket Binance.")
         else:
             await self.reply(f"REAL: {'ON' if self.real_mode else 'OFF'}\nGunakan /real on atau /real off.")
@@ -15378,14 +15442,14 @@ class TradingEngine:
                     pnl_usdt = move * (t.quantity or Decimal("0"))
                 remainder_note = ""
                 if matching_order:
-                    order_label = "MARKET" if t.strategy_version == volumatic.STRATEGY_VERSION else "LIMIT"
+                    order_label = "LIMIT"
                     remainder_note = (
                         f"\nENTRY {order_label} REMAINDER: {matching_order['status']}"
                         f" • Remaining {format_qty(matching_order['remaining_qty'])}"
                         f" • Order ID {matching_order['order_id'] or '-'}"
                     )
                 elif t.real_enabled and not t.entry_order_terminal:
-                    order_label = "MARKET" if t.strategy_version == volumatic.STRATEGY_VERSION else "LIMIT"
+                    order_label = "LIMIT"
                     remainder_note = f"\nEntry {order_label} remainder: status menunggu konfirmasi exchange"
                 lines.append(
                     f"{'🟢' if t.direction == 'LONG' else '🔴'} {t.pair} • {t.direction} FILLED ({t.timeframe} • LEN {t.trend_length})\n"
