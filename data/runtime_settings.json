@@ -12,7 +12,7 @@
   "loss_cut_enabled": true,
   "loss_cut_pct": "10",
   "h1_enabled": true,
-  "h1_exit_enabled_v2": true,
+  "h1_exit_enabled_v2": false,
   "mirror_enabled": false,
   "mtm_peak": "100.5359943960947001831089487",
   "mtm_max_dd": "6.13113797478259049011391338",
@@ -545,5 +545,5 @@
   "scan_resume_cursor": 0,
   "scan_resume_boundary_ms": 0,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2027-01-02T01:23:25.402242+00:00"
+  "updated_at": "2027-01-02T01:23:29.356140+00:00"
 }
