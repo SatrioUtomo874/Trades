@@ -210,12 +210,18 @@
     "M15:EULUSDT": 1798884900000,
     "M15:EVAAUSDT": 1798884900000,
     "M15:FARTCOINUSDT": 1798884900000,
-    "M15:FETUSDT": 1798884900000
+    "M15:FETUSDT": 1798884900000,
+    "M15:FFUSDT": 1798884900000,
+    "M15:FHEUSDT": 1798884900000,
+    "M15:FIDAUSDT": 1798884900000,
+    "M15:FIGHTUSDT": 1798884900000,
+    "M15:FILUSDT": 1798884900000,
+    "M15:FLOCKUSDT": 1798884900000
   },
   "last_position_candles": {},
   "signal_retries": {},
-  "scan_resume_cursor": 184,
+  "scan_resume_cursor": 190,
   "scan_resume_boundary_ms": 1798884900000,
   "scan_resume_timeframe": "M15",
-  "updated_at": "2027-01-02T10:27:50.597080+00:00"
+  "updated_at": "2027-01-02T10:28:00.606258+00:00"
 }
